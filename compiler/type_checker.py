@@ -1003,7 +1003,7 @@ class TypeChecker:
         d'une fonction anonyme : `numbers.map(fun(x) => x * 2)`."""
         if node is None:
             return T_ANY
-        if isinstance(node, (Lambda, Call, IfExpression, MatchExpr)):
+        if isinstance(node, (Lambda, Call, IfExpression, MatchExpr, ListLiteral)):
             node.expected = expected
         t = self._infer(node)
         node.ty = t
@@ -1025,7 +1025,9 @@ class TypeChecker:
             return T_STRING
 
         if isinstance(node, ListLiteral):
-            return AirType("List", [self._unify_elements(node.elements, "liste")])
+            exp = getattr(node, "expected", None)
+            want = exp.params[0] if exp is not None and exp.name == "List" and exp.params else None
+            return AirType("List", [self._unify_elements(node.elements, "liste", want)])
 
         if isinstance(node, MapLiteral):
             keys = [k for k, _ in node.pairs]
@@ -1246,9 +1248,23 @@ class TypeChecker:
                 s.lambda_node.uses_self = True
             s = s.parent
 
-    def _unify_elements(self, elems: List[Node], what: str) -> AirType:
+    def _common_ancestor(self, a: AirType, b: AirType) -> Optional[AirType]:
+        """Premier ancêtre (blueprint) de `a` auquel `b` est aussi assignable, sinon None."""
+        if isinstance(self.global_scope.resolve_blueprint(a.name), BlueprintInfo):
+            for anc in self._bp_chain(a.name):
+                cand = AirType(anc, [], a.optional)
+                if self.assignable(b, cand) and self.assignable(a, cand):
+                    return cand
+        return None
+
+    def _unify_elements(self, elems: List[Node], what: str, want: Optional[AirType] = None) -> AirType:
         if not elems:
-            return T_ANY
+            return want if want is not None and want.name != "Any" else T_ANY
+        if want is not None and want.name != "Any":      # le contexte impose le type des éléments
+            for e in elems:
+                t = self.infer(e, want)
+                self._expect(e, t, want, hint="les éléments de la liste doivent convenir au type annoncé")
+            return want
         result = self.infer(elems[0])
         for e in elems[1:]:
             t = self.infer(e)
@@ -1256,6 +1272,10 @@ class TypeChecker:
                 continue
             if self.assignable(result, t):
                 result = t
+                continue
+            common = self._common_ancestor(result, t)
+            if common is not None:                       # [carré, cercle] -> List[Forme]
+                result = common
             else:
                 self._type_err(e, f"élément de type `{t}` dans une {what} de `{result}`",
                                hint="tous les éléments doivent avoir le même type")
