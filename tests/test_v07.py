@@ -190,3 +190,99 @@ def test_test_programs_identical_under_gc_stress(path):
     out, err, code = run(exe, AIR_GC_STRESS=1)
     assert code == 0, err
     assert out == expected
+
+
+# ── Traits comme types de valeur ─────────────────────────────────────────────
+
+from compiler.driver import CompileErrors
+
+TRAIT_TOP = '''trait Named
+    fun label() -> String
+    fun scaled(k: Int) -> Int
+end
+blueprint Dog implements Named
+    fun label() -> String
+        return "Dog"
+    end
+    fun scaled(k: Int) -> Int
+        return k * 2
+    end
+end
+blueprint Puppy extends Dog
+    fun label() -> String
+        return "Puppy"
+    end
+end
+blueprint Rock
+    fun weight() -> Int
+        return 9
+    end
+end
+'''
+
+
+def run_main(body: str, top: str = TRAIT_TOP):
+    src = top + "\nfun main()\n" + "".join("    " + l + "\n" for l in body.strip().splitlines()) + "end\nmain()\n"
+    exe = build(src)
+    return run(exe), run(exe, AIR_GC_STRESS=1)
+
+
+def test_trait_param_variable_list_and_dynamic_dispatch():
+    (o, e, c), (o2, e2, c2) = run_main('''x: Named = Puppy.new()
+items: List[Named] = [Dog.new(), Puppy.new()]
+t = 0
+for it in items
+    print(it.label())
+    t += it.scaled(21)
+end
+print(x.label(), t)''')
+    assert c == 0 and o.splitlines() == ["Dog", "Puppy", "Puppy 84"], e
+    assert (o2, c2) == (o, c)                      # identique avec une collecte à chaque allocation
+
+
+def test_trait_function_arguments_and_returns():
+    top = TRAIT_TOP + '''fun pick(flag: Bool) -> Named
+    if flag
+        return Dog.new()
+    end
+    return Puppy.new()
+end
+fun describe(n: Named) -> String
+    return "<{n.label()}>"
+end
+'''
+    (o, e, c), _ = run_main('print(describe(pick(true)), describe(pick(false)), describe(Dog.new()))', top)
+    assert c == 0 and o.strip() == "<Dog> <Puppy> <Dog>", e
+
+
+def test_trait_errors():
+    with pytest.raises(CompileErrors):                           # Rock n'implémente pas Named
+        driver.compile_to_c(TRAIT_TOP + "x: Named = Rock.new()\n", "t.air")
+    with pytest.raises(CompileErrors) as ei:                    # méthode inconnue
+        driver.compile_to_c(TRAIT_TOP + "x: Named = Dog.new()\nprint(x.nope())\n", "t.air")
+    assert "n'a pas de méthode `nope`" in str(ei.value.errors[0])
+    with pytest.raises(CompileErrors) as ei:                    # optionnel : pas encore
+        driver.compile_to_c(TRAIT_TOP + "x: Named? = null\n", "t.air")
+    assert "optionnel" in str(ei.value.errors[0])
+
+
+def test_trait_exported_from_module():
+    tmp = tempfile.mkdtemp()
+    with open(os.path.join(tmp, "shapes.air"), "w", encoding="utf-8") as f:
+        f.write('''export trait Named
+    fun label() -> String
+end
+export blueprint Cat implements Named
+    fun label() -> String
+        return "Cat"
+    end
+end
+export fun show(n: Named) -> String
+    return "[{n.label()}]"
+end
+''')
+    main = os.path.join(tmp, "main.air")
+    src = 'import "./shapes"\nx: shapes.Named = shapes.Cat.new()\nprint(shapes.show(x), x.label())\n'
+    exe = build(src, main)
+    o, e, c = run(exe)
+    assert c == 0 and o.strip() == "[Cat] Cat", e
