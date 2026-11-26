@@ -36,7 +36,8 @@ fmt: air
 fmt-check: air
 	tools/air/target/release/air fmt --check examples tests/programs
 
-# Mémoire : détecte accès hors limites et comportements indéfinis (les fuites sont connues : pas encore de comptage de références).
+# Mémoire : détecte accès hors limites et comportements indéfinis. `AIR_GC_STRESS=1 make sanitize` collecte à chaque allocation
+# (détecte une libération trop précoce du GC). Les fuites ne sont pas testées : le GC les récupère.
 sanitize:
 	@mkdir -p build/san
 	@for f in tests/programs/collections tests/programs/inheritance tests/programs/loops tests/programs/v04 examples/modules/main examples/students; do \

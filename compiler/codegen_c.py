@@ -239,6 +239,7 @@ class CCodegen:
 
         self.emit("int main(void) {")
         self.indent += 1
+        self.emit("air_gc_init(__builtin_frame_address(0));")
         self._try_depth, self._loop_try, self._volatile = 0, [], self._try_assigned(toplevel)
         for st in toplevel:
             self.stmt(st, top=True)
