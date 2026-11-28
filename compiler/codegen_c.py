@@ -86,7 +86,7 @@ class CCodegen:
                 hint="ajoutez une annotation de type, ex : `x: Int`")
         if t.name == "Null":
             return "void*"
-        if t.optional and t.name not in self._blueprints and t.name not in ("List", "Map"):
+        if t.optional and t.name not in self._blueprints and t.name not in self._traits and t.name not in ("List", "Map"):
             if not self._is_value_opt(t):
                 self.unsupported(node, f"le type optionnel `{t}`")
             base = AirType(t.name, t.params, False)
@@ -561,6 +561,8 @@ class CCodegen:
     def _default(self, t: AirType, node: Node) -> str:
         if self._is_value_opt(t):
             return f"(({self.ctype(t, node)}){{ .has = false }})"
+        if t.optional and t.name in self._traits:
+            return f"((tr_{t.name}){{ 0 }})"
         if t.optional and t.name in ("List", "Map") or t.optional and t.name in self._blueprints:
             return "NULL"
         if t.name == "Int":    return "0"
@@ -831,7 +833,9 @@ class CCodegen:
             if (src.name != dst.name and src.name in self._blueprints
                     and dst.name in self._blueprints):
                 return f"((bp_{dst.name}*)({code}))"      # enfant → parent
-            if dst.name in self._traits and not dst.optional and src.name in self._blueprints:
+            if dst.name in self._traits and src.name == "Null":
+                return f"((tr_{dst.name}){{ 0 }})"                                              # null
+            if dst.name in self._traits and src.name in self._blueprints:
                 return f"((tr_{dst.name}){{ (void*)({code}), &trv_{dst.name}_{src.name} }})"   # blueprint → trait
         return code
 
@@ -1116,6 +1120,10 @@ class CCodegen:
         if op in ("==", "!=") and (self._is_value_opt(lt) or self._is_value_opt(rt)):
             return self._opt_equals(op, l, lt, r, rt, node)
         if op in ("==", "!=") and ("Null" in (lt.name, rt.name)):
+            if lt.name in self._traits:
+                return f"(({l}).self {op} NULL)"               # trait optionnel : `self` vaut NULL
+            if rt.name in self._traits:
+                return f"(({r}).self {op} NULL)"
             return f"({l} {op} {r})"                           # pointeur comparé à NULL
         if op in ("<", ">", "<=", ">=") and lt.name == "String" and rt.name == "String":
             return f"(air_str_cmp({l}, {r}) {op} 0)"
