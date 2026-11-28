@@ -80,8 +80,8 @@ def test_missing_end_is_a_syntax_error():
 
 def test_unsupported_feature_is_reported_not_miscompiled():
     try:
-        # une fonction déclarée dans un bloc n'est pas encore supportée
-        driver.compile_to_c("fun main()\n    fun inner()\n        print(1)\n    end\nend\nmain()\n", "main.air")
+        # un blueprint déclaré dans un bloc n'est pas encore supporté
+        driver.compile_to_c("fun main()\n    blueprint B\n        x: Int = 1\n    end\nend\nmain()\n", "main.air")
     except CompileErrors as ce:
         assert "pas encore supporté" in ce.errors[0].message
         assert "ROADMAP.md" in ce.errors[0].hint
