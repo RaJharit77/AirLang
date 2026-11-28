@@ -22,54 +22,10 @@ from .ast_nodes import (BlueprintDecl, Call, ExportDecl, ForStmt, FunDecl, Ident
 from .errors import AirError, AirNameError
 from .lexer import Lexer
 from .parser import Parser
+from .astutil import binders as _binders, walk_replace as _walk_replace
 
 STDLIB_DIR = os.path.normpath(os.path.join(os.path.dirname(__file__), "..", "stdlib"))
 SUPPORTED = ("io", "math", "string", "list")   # modules de la bibliothèque standard
-
-
-def _children(node: Node):
-    for f in dataclasses.fields(node):
-        if f.name == "ty":
-            continue
-        yield f.name, getattr(node, f.name)
-
-
-def _walk_replace(value, fn):
-    """Applique `fn` à chaque nœud (bas en haut) et remplace le résultat dans son parent."""
-    if isinstance(value, Node):
-        for name, child in _children(value):
-            new = _walk_replace(child, fn)
-            if new is not child:
-                setattr(value, name, new)
-        return fn(value)
-    if isinstance(value, list):
-        for i, item in enumerate(value):
-            value[i] = _walk_replace(item, fn)
-        return value
-    if isinstance(value, tuple):
-        items = tuple(_walk_replace(v, fn) for v in value)
-        return items if any(a is not b for a, b in zip(items, value)) else value
-    return value
-
-
-def _binders(root) -> Set[str]:
-    """Noms liés localement (paramètres, variables, boucles, catch, motifs) : jamais renommés."""
-    names: Set[str] = set()
-
-    def collect(n):
-        if isinstance(n, (VarDecl, Param)):
-            names.add(n.name)
-        elif isinstance(n, ForStmt):
-            names.add(n.var)
-            if n.index_var:
-                names.add(n.index_var)
-        elif isinstance(n, TryCatch):
-            names.add(n.error_var)
-        elif isinstance(n, ResultPattern):
-            names.add(n.var)
-        return n
-    _walk_replace(root, collect)
-    return names
 
 
 def _local_names(fun: FunDecl) -> Set[str]:
