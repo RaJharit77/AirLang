@@ -550,7 +550,7 @@ class CCodegen:
         elif isinstance(node, TryCatch):
             self._try_catch(node)
         elif isinstance(node, (FunDecl, BlueprintDecl)):
-            self.unsupported(node, "une déclaration imbriquée dans un bloc", "v0.3")
+            self.unsupported(node, "un blueprint déclaré dans un bloc (les fonctions imbriquées existent depuis la v0.8)", "v0.9")
         elif isinstance(node, (ImportDecl, TraitDecl)):
             pass
         elif isinstance(node, ExportDecl):

@@ -91,7 +91,8 @@ class Parser:
         stmts = []
         while not self.at(TokenType.EOF):
             stmts.append(self.parse_statement())
-        return Program(statements=stmts, **self._pos())
+        from .lift import lift_nested               # fonctions imbriquées -> premier niveau
+        return lift_nested(Program(statements=stmts, **self._pos()), self.source, self.filename)
 
     # ── Statements ─────────────────────────────────────────────────────────────
 
