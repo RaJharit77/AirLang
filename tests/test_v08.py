@@ -188,3 +188,48 @@ def test_optional_trait_program_identical_under_gc_stress():
         env = dict(os.environ, AIR_GC_STRESS="1")
         r = subprocess.run([exe], capture_output=True, text=True, env=env, timeout=60)
     assert r.returncode == 0 and r.stdout == open(path[:-4] + ".expected", encoding="utf-8").read()
+
+
+# ── REPL ─────────────────────────────────────────────────────────────────────
+
+def repl(session: str):
+    r = subprocess.run([sys.executable, "-m", "compiler", "repl"], input=session, capture_output=True,
+                       text=True, cwd=ROOT, timeout=180)
+    assert r.returncode == 0, r.stderr
+    return r.stdout
+
+
+def test_repl_expressions_definitions_variables_and_blocks():
+    out = repl('''x = 5
+x * 2
+fun double(n: Int) -> Int
+    return n * 2
+end
+double(x) + 1
+s = "a\\"b \\{c}"
+print(s.length(), s)
+xs = [1, 2]
+xs.append(3)
+print(xs)
+for i in [7, 8]
+    print(i)
+end
+:vars
+''')
+    lines = out.splitlines()
+    assert lines[:2] == ["10", "11"]
+    assert '4 a"b {c}' in lines or "6 a\"b {c}" in lines or any(l.endswith('a"b {c}') for l in lines)
+    assert "[1, 2, 3]" in lines and "7" in lines and "8" in lines
+    assert "x : Int = 5" in lines and any(l.startswith("xs : List[Int]") for l in lines)
+
+
+def test_repl_errors_point_at_the_input_and_session_survives():
+    out = repl('x = 1\nnope + 1\nx + 1\nbad(\n\nx + 2\n:reset\n:vars\n')
+    assert "variable inconnue `nope`" in out and "<repl>:1:1" in out
+    assert "\n2\n" in "\n" + out and "\n3\n" in "\n" + out         # x + 1 puis x + 2
+    assert "session effacée" in out and "(aucune variable)" in out
+
+
+def test_repl_does_not_register_invalid_definitions():
+    out = repl('fun f() -> Int\n    return "x"\nend\n:defs\n')
+    assert "(aucune définition)" in out
