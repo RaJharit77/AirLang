@@ -40,7 +40,7 @@ fmt-check: air
 # (détecte une libération trop précoce du GC). Les fuites ne sont pas testées : le GC les récupère.
 sanitize:
 	@mkdir -p build/san
-	@for f in tests/programs/collections tests/programs/inheritance tests/programs/loops tests/programs/v04 tests/programs/traits examples/modules/main examples/students; do \
+	@for f in tests/programs/collections tests/programs/inheritance tests/programs/loops tests/programs/v04 tests/programs/traits tests/programs/optional_traits examples/modules/main examples/students; do \
 	  n=$$(basename $$f); \
 	  $(PY) -m compiler build --emit-c $$f.air > build/san/$$n.c 2>/dev/null || $(PY) -c "import sys;sys.path.insert(0,'.');from compiler import driver;print(driver.compile_to_c(open('$$f.air').read(),'$$f.air'))" > build/san/$$n.c; \
 	  gcc -std=gnu11 -g -O1 -fsanitize=address,undefined -w -Iruntime build/san/$$n.c runtime/air_runtime.c runtime/air_stdlib.c -lm -o build/san/$$n && \

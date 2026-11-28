@@ -131,3 +131,60 @@ end
     main = os.path.join(tmp, "main.air")
     o, e, c = run_src('import "./m"\nprint(m.min(3, 2), m.use())\n', main)
     assert c == 0 and o.strip() == "2 6", e
+
+
+# ── traits optionnels ────────────────────────────────────────────────────────
+
+TRAIT = '''trait Named
+    fun label() -> String
+end
+blueprint Dog implements Named
+    fun label() -> String
+        return "Dog"
+    end
+end
+'''
+
+
+def test_optional_trait_null_checks_and_narrowing():
+    o, e, c = run_src(TRAIT + '''fun find(flag: Bool) -> Named?
+    if flag
+        return Dog.new()
+    end
+    return null
+end
+fun describe(n: Named?) -> String
+    if n == null
+        return "personne"
+    end
+    return n.label()
+end
+a = find(true)
+b = find(false)
+print(describe(a), describe(b), describe(null), a != null, b == null)
+c: Named? = null
+c = Dog.new()
+if c != null and c.label() == "Dog"
+    print("ok")
+end
+items: List[Named?] = [Dog.new(), null]
+print(items.length())
+''')
+    assert c == 0 and o.splitlines() == ["Dog personne personne true true", "ok", "2"], e
+
+
+def test_optional_trait_use_without_check_is_an_error():
+    e = errors_of(TRAIT + "x: Named? = null\nprint(x.label())\n")
+    assert "null" in e and "x" in e
+
+
+def test_optional_trait_program_identical_under_gc_stress():
+    path = os.path.join(ROOT, "tests", "programs", "optional_traits.air")
+    src = open(path, encoding="utf-8").read()
+    c = driver.compile_to_c(src, path)
+    with tempfile.TemporaryDirectory() as tmp:
+        exe = os.path.join(tmp, "p")
+        driver.build_binary(c, exe)
+        env = dict(os.environ, AIR_GC_STRESS="1")
+        r = subprocess.run([exe], capture_output=True, text=True, env=env, timeout=60)
+    assert r.returncode == 0 and r.stdout == open(path[:-4] + ".expected", encoding="utf-8").read()
