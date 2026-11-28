@@ -652,3 +652,13 @@ unless    while     _
 - **`then`** : optionnel après `if` / `else if` ; indispensable pour écrire `if c then … end` sur une ligne.
 - **Chaînes** : `"texte" + entier` est interdit (pas de coercition) ; interpolez avec `"{x}"`.
 - **Mémoire** : pas encore libérée automatiquement.
+
+## Annexe — Nouveautés v0.8
+
+- **Fonctions imbriquées** : une `fun` déclarée dans une fonction ou une méthode est locale à celle-ci
+  (récursivité possible). Elle ne peut pas utiliser les variables de la fonction englobante : passez-les en
+  paramètre ou utilisez une fonction anonyme.
+- **Traits optionnels** : `Named?`, `x == null`, promotion après un test, comme pour les autres types.
+- **`air repl`** : console interactive. Les définitions et les variables Int/Float/Bool/String/List de nombres
+  persistent d'une entrée à l'autre ; une expression seule est affichée.
+- Le périmètre de la syntaxe 1.0 est décrit dans `docs/syntax-freeze.md`.
