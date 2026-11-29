@@ -1,3 +1,6 @@
+> **Archive** — ancienne spécification (v0.1), conservée pour mémoire. Elle contient des idées abandonnées
+> (`net.http`, décorateurs `@strict`, etc.). La référence actuelle est `docs/spec.md`.
+
 # AirLang — Spécification du Langage v0.1
 
 > *Simple comme respirer. Léger comme l'air.*
