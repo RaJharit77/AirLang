@@ -25,6 +25,7 @@ Usage :
     air build <fichier.air> [-o sortie]  Compile vers un exécutable
     air check <fichier.air>            Vérifie sans compiler
     air test  <fichier|dossier>        Exécute les fonctions test_* (assert, assert_eq)
+    air repl                           Console interactive (définitions et variables conservées)
     air emit-c <fichier.air>           Affiche le C généré
     air tokens <fichier.air>           Affiche les tokens
     air ast   <fichier.air>            Affiche l'AST
@@ -33,7 +34,7 @@ Usage :
 (`airc fichier.air [--ast|--tokens|--check]` reste accepté.)
 """
 
-COMMANDS = {"run", "build", "check", "test", "emit-c", "tokens", "ast", "version", "help"}
+COMMANDS = {"run", "build", "check", "test", "repl", "emit-c", "tokens", "ast", "version", "help"}
 
 
 def _color() -> bool:
@@ -102,6 +103,9 @@ def main(argv: Optional[List[str]] = None) -> int:
         args = [cmd, args[0]] + [a for a in args[1:] if a not in legacy]
 
     cmd, rest = args[0], args[1:]
+    if cmd == "repl":
+        from .repl import run_repl
+        return run_repl()
     out_path = None
     if "-o" in rest:
         i = rest.index("-o")
