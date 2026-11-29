@@ -1,0 +1,8 @@
+ok 8
+erreur division par zéro
+Ok(3) true 3 -1 true
+e=division par zéro
+3
+capturé : négatif : -1
+capturé : division par zéro
+assert : pas vrai (ligne 53)

@@ -1,0 +1,38 @@
+# Syntaxe figée : optionnels et promotion après test null
+fun half(s: String) -> Float?
+    n = s.to_float()
+    if n == null
+        return null
+    end
+    return n / 2.0
+end
+
+fun describe(x: Int?) -> String
+    if x == null
+        return "rien"
+    end
+    return "valeur {x + 1}"
+end
+
+fun main()
+    print(half("5"), half("zz"))
+    print(describe(null), describe(41))
+    y: Int? = null
+    print(y, y == null)
+    y = 5
+    print(y, y != null)
+    if y != null and y > 3
+        print("grand {y}")
+    end
+    for s in ["4", "oops", "10"]
+        v = s.to_float()
+        if v == null
+            print("pas un nombre : {s}")
+            continue
+        end
+        print(v + 1.0)
+    end
+    name: String? = "Ana"
+    print(name)
+end
+main()

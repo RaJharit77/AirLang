@@ -1,0 +1,58 @@
+# Syntaxe figée : Result, ?, match sur Result, try/catch/fail, assert
+fun divide(a: Int, b: Int) -> Result[Int]
+    if b == 0
+        return Err("division par zéro")
+    end
+    return Ok(a / b)
+end
+
+fun twice(a: Int, b: Int) -> Result[Int]
+    q = divide(a, b)?
+    return Ok(q * 2)
+end
+
+fun check(n: Int) -> Int
+    if n < 0
+        fail("négatif : {n}")
+    end
+    return n
+end
+
+fun main()
+    match twice(8, 2)
+        Ok(v) => print("ok {v}")
+        Err(m) => print("erreur {m}")
+    end
+    match twice(1, 0)
+        Ok(v) => print("ok {v}")
+        Err(m) => print("erreur {m}")
+    end
+    r = divide(9, 3)
+    print(r, r.is_ok(), r.unwrap(), divide(1, 0).unwrap_or(-1), divide(1, 0).is_err())
+    msg = match divide(5, 0)
+        Ok(v) => "v={v}"
+        Err(m) => "e={m}"
+    end
+    print(msg)
+    try
+        print(check(3))
+        print(check(-1))
+        print("jamais")
+    catch e
+        print("capturé : {e.message}")
+    end
+    try
+        x = 10 / 0
+        print(x)
+    catch e
+        print("capturé : {e.message}")
+    end
+    assert(1 + 1 == 2)
+    assert_eq("a" + "b", "ab")
+    try
+        assert(false, "pas vrai")
+    catch e
+        print("assert : {e.message}")
+    end
+end
+main()
