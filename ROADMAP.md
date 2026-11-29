@@ -1,6 +1,6 @@
 # AirLang — Audit de l'existant et roadmap vers 1.0.0
 
-## Statut (v0.8.0)
+## Statut (v0.9.0)
 
 | Étape | État |
 |---|---|
@@ -11,8 +11,8 @@
 | v0.6 — blueprints/traits dans les modules, `assert`/`exit`, `air test`, listes mixtes | **fait** |
 | v0.7 — ramasse-miettes conservatif (`docs/memory.md`), traits comme type de valeur | **fait** |
 | v0.8 — fonctions imbriquées, traits optionnels, REPL, document de gel de la syntaxe (`docs/syntax-freeze.md`) | **fait** |
-| v0.9 — relecture de la spec, corpus de non-régression, décisions sur le « provisoire » | à faire |
-| v0.8+ — REPL, coloration VS Code, fuzzing, gel de la syntaxe | à faire |
+| v0.9 — spec réécrite et exécutable (`tests/test_spec.py`), corpus de non-régression (`tests/syntax/`), décisions sur le « provisoire » | **fait** |
+| v1.0-rc — audit final, coloration VS Code, fuzzing | à faire |
 | 1.0.0 | à faire |
 
 *Le reste de ce document est l'audit initial (v0.1) ; les problèmes P0 et la plupart des P1 sont résolus.*
