@@ -1,5 +1,29 @@
 # Journal des changements
 
+## 0.8.0
+
+**Ajouts**
+- **Fonctions imbriquées** : `fun` dans une fonction ou une méthode, récursives, plusieurs niveaux, utilisables comme
+  valeurs (`xs.map(helper)`). Elles ne capturent pas les variables de la fonction englobante : erreur claire qui
+  nomme la variable et propose un paramètre ou une fonction anonyme.
+- **Traits optionnels** : `Named?` pour paramètres, retours, variables, champs, listes ; `== null`, promotion après test.
+- **`air repl`** : console interactive (définitions persistantes, expressions affichées, variables Int/Float/Bool/
+  String/List de nombres conservées, blocs multi-lignes, erreurs relatives à la saisie, `:help :defs :vars :reset :quit`).
+- `docs/syntax-freeze.md` : ce qui est figé, provisoire ou absent pour la 1.0.
+
+**Corrections**
+- Un module dont une fonction contient une variable locale créée par `x = ...` du même nom qu'une fonction du module
+  (`min = 5`) renommait par erreur cette variable ; les assignations comptent maintenant comme variables locales.
+
+**Changements incompatibles**
+- Aucun. (Une fonction déclarée dans une fonction, auparavant refusée, est maintenant acceptée.)
+
+**Limites connues**
+- REPL : ~1 s par entrée (compilation C) ; les variables d'autres types (objets, maps, listes de String) ne durent
+  qu'une entrée ; pas d'historique de touches ; `input` n'est pas adapté.
+- Fonctions imbriquées sans capture ; blueprint déclaré dans une fonction : toujours refusé ; pas de modules à points.
+- GC actif seulement sous Linux avec gcc/clang.
+
 ## 0.7.0
 
 **Ajouts**

@@ -1,0 +1,33 @@
+trait Named
+    fun label() -> String
+end
+blueprint Dog implements Named
+    fun label() -> String
+        return "Dog"
+    end
+end
+fun find(flag: Bool) -> Named?
+    if flag
+        return Dog.new()
+    end
+    return null
+end
+fun describe(n: Named?) -> String
+    if n == null
+        return "personne"
+    end
+    return n.label()
+end
+fun main()
+    a = find(true)
+    b = find(false)
+    print(describe(a), describe(b), describe(null), a != null, b == null)
+    c: Named? = null
+    c = Dog.new()
+    if c != null
+        print(c.label())
+    end
+    items: List[Named?] = [Dog.new(), null]
+    print(items.length())
+end
+main()

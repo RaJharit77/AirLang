@@ -261,9 +261,7 @@ def test_trait_errors():
     with pytest.raises(CompileErrors) as ei:                    # méthode inconnue
         driver.compile_to_c(TRAIT_TOP + "x: Named = Dog.new()\nprint(x.nope())\n", "t.air")
     assert "n'a pas de méthode `nope`" in str(ei.value.errors[0])
-    with pytest.raises(CompileErrors) as ei:                    # optionnel : pas encore
-        driver.compile_to_c(TRAIT_TOP + "x: Named? = null\n", "t.air")
-    assert "optionnel" in str(ei.value.errors[0])
+    driver.compile_to_c(TRAIT_TOP + "x: Named? = null\n", "t.air")   # optionnel : accepté depuis la v0.8
 
 
 def test_trait_exported_from_module():
