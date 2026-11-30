@@ -3,7 +3,7 @@
 > Simple comme respirer. Léger comme l'air.
 
 AirLang est un langage lisible, à typage progressif, qui se compile en C puis en binaire natif.
-Fichiers sources : `.air`. État actuel : **v0.8 (pré-stable, pas encore la 1.0)**.
+Fichiers sources : `.air`. État actuel : **v0.9 (pré-stable, pas encore la 1.0)**.
 
 ## Installation
 
@@ -57,7 +57,7 @@ main()
 
 AirLang ne convertit jamais implicitement : `"n=" + 1` est une erreur, utilisez `"n={x}"`.
 
-## Ce qui fonctionne en v0.8
+## Ce qui fonctionne en v0.9
 
 Variables, fonctions, `if` / `unless` / `while` / `for`, `break` / `continue`, `if … then … end` sur une ligne,
 chaînes interpolées, **listes et maps typées** (littéraux, indices, méthodes, parcours),
@@ -66,6 +66,8 @@ blueprints avec **héritage et redéfinition de méthodes**, erreurs claires (li
 **`Result[T]`** avec `Ok` / `Err` / `?`, **`match`** (instruction et expression) à motifs,
 **`try` / `catch` / `fail`**, **optionnels** `Float?` / `Int?` / `String?` avec promotion après `if x == null … return end`,
 modules standard `io` `math` `string` `list`, **imports de fichiers** (`import "./utils"`, `export` de fonctions, constantes, blueprints et traits), tests intégrés (`assert`, `assert_eq`, `air test`), **traits comme types** (`fun f(x: Named)`, `Named?`, `List[Named]`), **fonctions imbriquées**, console **`air repl`**, **mémoire récupérée automatiquement** (ramasse-miettes, `docs/memory.md`), `for ch in texte`, `"42".to_int()`, `"3.5".to_float()`, `texte.slice(a, b)`.
+
+Référence complète et vérifiée par les tests : [docs/spec.md](docs/spec.md) ; ce qui est figé pour la 1.0 : [docs/syntax-freeze.md](docs/syntax-freeze.md).
 
 ## Ce qui n'est pas encore là (voir [ROADMAP.md](ROADMAP.md))
 
