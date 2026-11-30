@@ -1,4 +1,4 @@
-# Gel de la syntaxe — candidat 1.0 (état v0.8)
+# Gel de la syntaxe — candidat 1.0 (état v0.9)
 
 Objectif : à partir de la **1.0**, un programme valide ne cesse plus de compiler (hors correction de bug de
 sécurité). Ce document dit ce qui est **figé**, ce qui est **provisoire** et ce qui est **absent**.
@@ -38,14 +38,16 @@ type (`Named`, `Named?`, `List[Named]`).
 
 **Outils** : `air run | build | check | fmt | test | repl | version | help`, `airdoc`.
 
-## Provisoire (peut encore changer avant la 1.0 ; préviendra dans le CHANGELOG)
+## Décisions v0.9 sur les points qui étaient « provisoires »
 
-- Le **format exact** des messages d'erreur (le contenu utile reste : fichier, ligne, colonne, extrait, aide).
-- Les noms et signatures de la **bibliothèque standard** (`io`, `math`, `string`, `list`) : on peut en ajouter ;
-  un renommage serait annoncé une version à l'avance.
-- `@native("symbole_c")` : réservé à la bibliothèque standard.
-- L'affichage (`print`) des objets, des maps et des `Result` imbriqués.
-- Les **limites de la capture** : les fermetures capturent par valeur ; les fonctions imbriquées ne capturent rien.
+- **Messages d'erreur** : le *contenu* (fichier, ligne, colonne, extrait, aide) est garanti ; la formulation exacte
+  peut être améliorée en 1.x. Les tests ne doivent pas dépendre d'une phrase entière.
+- **Bibliothèque standard** (`io`, `math`, `string`, `list`) : en 1.x on **ajoute** seulement. Un renommage ou une
+  suppression exige une version majeure.
+- **`@native("symbole_c")`** : réservé à la bibliothèque standard ; ce n'est pas une FFI utilisateur.
+- **Affichage par `print`** : figé pour `Int Float Bool String`, les listes, `null` et `Ok(v)` (voir `docs/spec.md`
+  et `tests/syntax/`). L'affichage des instances de blueprint et des maps n'est **pas** garanti.
+- **Capture** : les fermetures capturent par valeur (figé) ; les fonctions imbriquées ne capturent rien.
 
 ## Absent (ne fait pas partie de la 1.0)
 
@@ -53,9 +55,7 @@ Génériques définis par l'utilisateur, `async`, FFI, threads, clés de map non
 (`import net.http`), blueprints imbriqués dans une fonction, bibliothèque réseau/JSON, ramasse-miettes hors
 Linux + gcc/clang (la mémoire n'y est rendue qu'à la fin du programme).
 
-## Ce qu'il reste à faire avant de geler pour de bon
+## Ce qui reste à faire avant la 1.0
 
-1. Une passe de **relecture de la spec** (`docs/spec.md` date de la v0.1 : certains exemples y utilisent encore
-   des idées abandonnées) et alignement complet sur ce document.
-2. Tests de non-régression de syntaxe : un corpus de programmes valides qui doivent compiler en 1.x.
-3. Décision sur les points « provisoire » ci-dessus.
+1. Une passe finale d'audit (limites, messages d'erreur, exemples) et un candidat 1.0.0-rc.
+2. Toute modification de syntaxe passe par `tests/syntax/` : un programme valide du corpus ne doit jamais casser.
