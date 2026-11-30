@@ -1,0 +1,19 @@
+# Syntaxe figée : import de fichier, alias, modules standard, export de fonction/constante/blueprint/trait
+import "./lib"
+import "./lib" as l2
+import math
+import string
+import list
+
+fun show(n: lib.Named) -> String
+    return "<{n.label()}>"
+end
+
+fun main()
+    box = lib.Box.new(side: 2)
+    print(lib.scaled(5), l2.scaled(1), lib.root(16.0), box.volume(), show(box))
+    print(math.floor(2.7), math.max(1.0, 2.0), math.PI > 3.14)
+    print(string.pad_left("7", 3, "0"), string.repeat("ab", 2), string.capitalize("air"))
+    print(list.range(1, 5), list.sum([1, 2, 3]), list.max_int([3, 9, 2]))
+end
+main()

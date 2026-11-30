@@ -1,0 +1,29 @@
+import math
+
+const SCALE = 3
+
+export trait Named
+    fun label() -> String
+end
+
+export blueprint Box implements Named
+    side: Int = 1
+    fun label() -> String
+        return "boîte {side}"
+    end
+    fun volume() -> Int
+        return side * side * side
+    end
+end
+
+fun hidden() -> Int
+    return SCALE
+end
+
+export fun scaled(n: Int) -> Int
+    return n * hidden()
+end
+
+export fun root(x: Float) -> Float
+    return math.sqrt(x)
+end

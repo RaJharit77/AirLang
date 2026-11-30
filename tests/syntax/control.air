@@ -1,0 +1,45 @@
+# Syntaxe figée : if / unless / while / for / break / continue / match
+fun main()
+    n = 5
+    if n > 10
+        print("grand")
+    else if n > 3
+        print("moyen")
+    else
+        print("petit")
+    end
+    unless n == 0
+        print("non nul")
+    end
+    i = 0
+    while i < 6
+        i += 1
+        if i == 2
+            continue
+        end
+        if i == 5
+            break
+        end
+        print("i={i}")
+    end
+    for k in 0..3
+        print("k={k}")
+    end
+    for idx, v in ["a", "b"]
+        print("{idx}:{v}")
+    end
+    for ch in "hé"
+        print(ch)
+    end
+    match n
+        1 => print("un")
+        5 => print("cinq")
+        _ => print("autre")
+    end
+    label = match n
+        5 => "cinq"
+        _ => "autre"
+    end
+    print(label)
+end
+main()
