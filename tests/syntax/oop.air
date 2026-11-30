@@ -1,0 +1,63 @@
+# Syntaxe figée : blueprints, héritage, traits (valeurs, optionnels), dispatch dynamique
+trait Named
+    fun label() -> String
+    fun scaled(k: Int) -> Int
+end
+
+blueprint Animal implements Named
+    name: String = "animal"
+    legs: Int = 4
+
+    fun label() -> String
+        return "{name} ({legs} pattes)"
+    end
+
+    fun scaled(k: Int) -> Int
+        return legs * k
+    end
+
+    fun describe() -> String
+        return "Animal: {label()}"
+    end
+end
+
+blueprint Bird extends Animal
+    legs: Int = 2
+
+    fun label() -> String
+        return "oiseau {name}"
+    end
+end
+
+fun show(n: Named) -> String
+    return n.label()
+end
+
+fun find(flag: Bool) -> Named?
+    if flag
+        return Bird.new(name: "Coco")
+    end
+    return null
+end
+
+fun main()
+    a = Animal.new(name: "Rex")
+    b = Bird.new(name: "Coco")
+    print(a.label(), b.label(), a.scaled(2), b.scaled(2))
+    print(a.describe(), b.describe())
+    b.name = "Zoé"
+    print(b.name, show(b), show(a))
+    zoo: List[Animal] = [a, b]
+    for z in zoo
+        print(z.label())
+    end
+    items: List[Named] = [a, b]
+    print(items.length())
+    maybe = find(true)
+    none = find(false)
+    if maybe != null
+        print(maybe.label())
+    end
+    print(none == null)
+end
+main()

@@ -1,0 +1,14 @@
+# Syntaxe figée : module io (fichiers) et fail rattrapable
+import io
+
+fun main()
+    ok = io.write("/tmp/air_syntax_io.txt", "a\nb\n")
+    print(ok, io.exists("/tmp/air_syntax_io.txt"))
+    print(io.read("/tmp/air_syntax_io.txt").length())
+    try
+        io.read("/nonexistent/zzz")
+    catch e
+        print("capturé")
+    end
+end
+main()

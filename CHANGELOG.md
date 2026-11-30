@@ -1,5 +1,17 @@
 # Journal des changements
 
+## 0.9.0
+
+**Ajouts**
+- `docs/spec.md` réécrite : référence fidèle à la v0.9, exemples complets. L'ancienne spec (v0.1) et ses deux
+  copies sont dans `docs/archive/` (`spec_model.md` et `spec_v_1_0.md` ont été déplacés).
+- `tests/test_spec.py` : les exemples de `docs/spec.md` et du README sont vérifiés ou exécutés.
+- `tests/syntax/` : corpus de non-régression de la syntaxe (8 programmes + modules), exécuté aussi en mode
+  GC stress, formaté par `make fmt-check`, passé à ASan/UBSan par `make sanitize`.
+- `docs/syntax-freeze.md` : décisions sur les points provisoires.
+
+**Incompatibilités** : aucune dans le langage.
+
 ## 0.8.0
 
 **Ajouts**
