@@ -80,11 +80,11 @@ def test_missing_end_is_a_syntax_error():
 
 def test_unsupported_feature_is_reported_not_miscompiled():
     try:
-        # un blueprint déclaré dans un bloc n'est pas encore supporté
+        # un blueprint déclaré dans un bloc est une limite connue : erreur claire, pas de crash
         driver.compile_to_c("fun main()\n    blueprint B\n        x: Int = 1\n    end\nend\nmain()\n", "main.air")
     except CompileErrors as ce:
-        assert "pas encore supporté" in ce.errors[0].message
-        assert "ROADMAP.md" in ce.errors[0].hint
+        assert "à la racine du fichier" in ce.errors[0].message
+        assert "limite connue" in ce.errors[0].hint
     else:
         raise AssertionError
 
@@ -98,7 +98,17 @@ def test_decorator_is_a_clear_not_yet_supported_error():
     try:
         driver.parse("@native(\"x\")\nfun f()\nend\n", "main.air")
     except ParseError as e:
-        assert "décorateurs" in e.message and "v0.5" in e.hint
+        assert "décorateurs" in e.message and "bibliothèque standard" in e.hint
         assert "main.air:1:1" in e.format()
+    else:
+        raise AssertionError
+
+
+def test_blueprint_field_default_creating_itself_is_an_error_not_a_crash():
+    src = "blueprint A\n    next: A = A.new()\nend\nfun main()\n    a = A.new()\nend\nmain()\n"
+    try:
+        driver.check(src, "main.air")
+    except CompileErrors as ce:
+        assert "récursion infinie" in ce.errors[0].message
     else:
         raise AssertionError

@@ -268,6 +268,7 @@ class TypeChecker:
         self.scope        = self.global_scope
         self._fun_ctx: Optional[dict] = None     # contexte de la fonction courante
         self._current_bp: Optional[BlueprintInfo] = None
+        self._defaults_in_progress: set = set()   # garde contre un défaut de champ qui se crée lui-même
         self._infos: Dict[int, FunInfo] = {}     # id(FunDecl) -> FunInfo
         self._loop_depth = 0                     # nombre de boucles englobantes (break/continue)
 
@@ -904,6 +905,11 @@ class TypeChecker:
 
     def _check_blueprint(self, node: BlueprintDecl):
         info = self.global_scope.resolve_blueprint(node.name)
+        if info is None:
+            self._type_err(node, f"le blueprint `{node.name}` doit être déclaré à la racine du fichier",
+                           hint="sortez-le des fonctions et des blocs (`if`, `for`, `while`...) ; "
+                                "c'est une limite connue de la 1.0 (docs/spec.md, section 12)")
+            return
         if node.extends and len(self._bp_chain(node.name)) != len(set(self._bp_chain(node.name))):
             self._type_err(node, f"héritage circulaire pour `{node.name}`")
         for trait_name in node.implements:
@@ -1722,7 +1728,15 @@ class TypeChecker:
             elif fname in defaults:
                 d = defaults[fname]
                 if d.ty is None:
-                    self.infer(d)
+                    if id(d) in self._defaults_in_progress:
+                        self._type_err(node, f"la valeur par défaut du champ `{fname}` crée un `{node.blueprint}` : récursion infinie",
+                                       hint="donnez au champ une autre valeur par défaut, ou rendez-le optionnel (`T?`)")
+                        return T_ANY
+                    self._defaults_in_progress.add(id(d))
+                    try:
+                        self.infer(d)
+                    finally:
+                        self._defaults_in_progress.discard(id(d))
                 resolved.append((fname, d))
             elif ftype.optional:
                 n = NullLiteral(line=node.line, column=node.column)
