@@ -1,4 +1,4 @@
-# AirLang — Référence du langage (v0.9)
+# AirLang — Référence du langage (1.0)
 
 > *Simple comme respirer. Léger comme l'air.*
 

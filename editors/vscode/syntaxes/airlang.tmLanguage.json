@@ -1,0 +1,44 @@
+{
+  "$schema": "https://raw.githubusercontent.com/martinring/tmlanguage/master/tmlanguage.json",
+  "name": "AirLang",
+  "scopeName": "source.air",
+  "patterns": [
+    { "include": "#comment" },
+    { "include": "#string" },
+    { "include": "#number" },
+    { "include": "#declaration" },
+    { "include": "#keyword" },
+    { "include": "#constant" },
+    { "include": "#builtin" },
+    { "include": "#type" }
+  ],
+  "repository": {
+    "comment": { "name": "comment.line.number-sign.air", "match": "#.*$" },
+    "string": {
+      "name": "string.quoted.double.air",
+      "begin": "\"", "end": "\"",
+      "patterns": [
+        { "name": "constant.character.escape.air", "match": "\\\\." },
+        { "name": "meta.interpolation.air", "begin": "\\{", "end": "\\}", "patterns": [{ "include": "$self" }] }
+      ]
+    },
+    "number": { "name": "constant.numeric.air", "match": "\\b\\d+(\\.\\d+)?\\b" },
+    "declaration": {
+      "match": "\\b(fun|blueprint|trait)\\s+([A-Za-z_][A-Za-z0-9_]*)",
+      "captures": { "1": { "name": "keyword.declaration.air" }, "2": { "name": "entity.name.function.air" } }
+    },
+    "keyword": {
+      "name": "keyword.control.air",
+      "match": "\\b(and|as|blueprint|break|catch|const|continue|else|end|export|extends|for|fun|if|implements|import|in|match|new|not|or|return|then|trait|try|unless|while)\\b"
+    },
+    "constant": { "name": "constant.language.air", "match": "\\b(true|false|null)\\b" },
+    "builtin": {
+      "name": "support.function.builtin.air",
+      "match": "\\b(print|len|str|int|float|Ok|Err|fail|assert|assert_eq|exit)(?=\\()"
+    },
+    "type": {
+      "name": "support.type.air",
+      "match": "\\b(Int|Float|Bool|String|List|Map|Result|Fun|Error|Void)\\b"
+    }
+  }
+}
