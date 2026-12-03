@@ -101,9 +101,9 @@ class Parser:
 
         if tok.type == TokenType.AT:
             raise ParseError(
-                "les décorateurs (`@native`, `@strict`) ne sont pas encore supportés",
+                "les décorateurs (`@native`, `@strict`) n'existent pas dans AirLang 1.0",
                 tok.line, tok.column, filename=self.filename, source=self.source,
-                hint="prévu en v0.5 (modules et `@native`) ; voir la feuille de route (ROADMAP.md)")
+                hint="`@native` est réservé à la bibliothèque standard ; retirez la ligne qui commence par `@`")
         if tok.type == TokenType.IMPORT:
             return self.parse_import()
         if tok.type == TokenType.EXPORT:
