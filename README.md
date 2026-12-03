@@ -3,7 +3,7 @@
 > Simple comme respirer. Léger comme l'air.
 
 AirLang est un langage lisible, à typage progressif, qui se compile en C puis en binaire natif.
-Fichiers sources : `.air`. État actuel : **v0.9 (pré-stable, pas encore la 1.0)**.
+Fichiers sources : `.air`. État actuel : **1.0.0 (stable)**.
 
 ## Installation
 
@@ -57,7 +57,7 @@ main()
 
 AirLang ne convertit jamais implicitement : `"n=" + 1` est une erreur, utilisez `"n={x}"`.
 
-## Ce qui fonctionne en v0.9
+## Ce qui fonctionne en 1.0
 
 Variables, fonctions, `if` / `unless` / `while` / `for`, `break` / `continue`, `if … then … end` sur une ligne,
 chaînes interpolées, **listes et maps typées** (littéraux, indices, méthodes, parcours),

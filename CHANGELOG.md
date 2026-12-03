@@ -1,5 +1,23 @@
 # Journal des changements
 
+## 1.0.0
+
+**AirLang 1.0 : la syntaxe est gelée.** Voir `docs/syntax-freeze.md` pour l'engagement de compatibilité 1.x.
+
+**Ajouts**
+- `tests/test_fuzz.py` : fuzzing déterministe du front end (mutations des programmes de `tests/syntax/`).
+- `editors/vscode/` : extension de coloration syntaxique pour `.air` (testée contre les mots réservés du lexer).
+- Politique de compatibilité 1.x dans `docs/syntax-freeze.md`.
+
+**Corrections**
+- Un blueprint déclaré dans un bloc faisait planter le vérificateur de types (exception Python) : erreur claire.
+- Un champ dont la valeur par défaut crée son propre blueprint bouclait à l'infini : erreur claire.
+- Les messages d'erreur ne promettent plus de versions futures (« prévu en v0.5 »).
+
+**Incompatibilités** : aucune pour les programmes valides.
+
+**Limites connues** : voir `docs/spec.md`, section 12.
+
 ## 0.9.0
 
 **Ajouts**
