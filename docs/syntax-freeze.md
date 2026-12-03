@@ -1,7 +1,8 @@
-# Gel de la syntaxe — candidat 1.0 (état v0.9)
+# Gel de la syntaxe — AirLang 1.0
 
-Objectif : à partir de la **1.0**, un programme valide ne cesse plus de compiler (hors correction de bug de
-sécurité). Ce document dit ce qui est **figé**, ce qui est **provisoire** et ce qui est **absent**.
+**Engagement de la 1.0** : tout programme valide qui compile avec AirLang 1.0 compilera avec toute version 1.x
+et gardera le même comportement (hors correction de bug de sécurité ou de mémoire). Ce qui casserait un
+programme valide n'arrive que dans une version 2.0 et est annoncé dans le CHANGELOG. Ce document dit ce qui est **figé**, ce qui est **provisoire** et ce qui est **absent**.
 Tout ce qui est « figé » est couvert par des tests (`tests/`, `tests/programs/`, `examples/`).
 
 ## Figé (ne changera plus avant la 1.0, sauf bug)
@@ -55,7 +56,12 @@ Génériques définis par l'utilisateur, `async`, FFI, threads, clés de map non
 (`import net.http`), blueprints imbriqués dans une fonction, bibliothèque réseau/JSON, ramasse-miettes hors
 Linux + gcc/clang (la mémoire n'y est rendue qu'à la fin du programme).
 
-## Ce qui reste à faire avant la 1.0
+## Politique de compatibilité en 1.x
 
-1. Une passe finale d'audit (limites, messages d'erreur, exemples) et un candidat 1.0.0-rc.
-2. Toute modification de syntaxe passe par `tests/syntax/` : un programme valide du corpus ne doit jamais casser.
+- **Autorisé en 1.x** : ajouter des fonctions à la bibliothèque standard, des méthodes aux types intégrés, des
+  commandes ou options à `air`, améliorer les messages d'erreur, la vitesse, la mémoire, accepter plus de programmes
+  (par ex. lever une limite de la section « Absent »).
+- **Interdit en 1.x** : ajouter un mot réservé, changer le sens d'un programme valide, retirer ou renommer quoi que
+  ce soit de la section « Figé », refuser un programme qui compilait.
+- Le corpus `tests/syntax/` et `docs/spec.md` (exécutée par `tests/test_spec.py`) sont le contrat : s'ils changent
+  autrement que par ajout, c'est une rupture.
