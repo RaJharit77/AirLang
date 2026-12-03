@@ -1,0 +1,22 @@
+{
+  "name": "airlang",
+  "displayName": "AirLang",
+  "description": "Syntax highlighting for AirLang (.air)",
+  "version": "1.0.0",
+  "publisher": "airlang",
+  "engines": { "vscode": "^1.60.0" },
+  "categories": ["Programming Languages"],
+  "contributes": {
+    "languages": [{
+      "id": "airlang",
+      "aliases": ["AirLang", "air"],
+      "extensions": [".air"],
+      "configuration": "./language-configuration.json"
+    }],
+    "grammars": [{
+      "language": "airlang",
+      "scopeName": "source.air",
+      "path": "./syntaxes/airlang.tmLanguage.json"
+    }]
+  }
+}
