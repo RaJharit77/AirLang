@@ -112,3 +112,23 @@ def test_blueprint_field_default_creating_itself_is_an_error_not_a_crash():
         assert "récursion infinie" in ce.errors[0].message
     else:
         raise AssertionError
+
+
+def test_method_call_on_a_line_starting_with_dot_after_void_is_an_error():
+    src = 'fun main()\n    print(1)\n    .delete("a")\nend\nmain()\n'
+    try:
+        driver.compile_to_c(src, "main.air")
+    except CompileErrors as ce:
+        assert "ne produit aucune valeur" in ce.errors[0].message
+    else:
+        raise AssertionError
+
+
+def test_method_on_a_type_without_methods_is_an_error():
+    src = 'fun main()\n    x = 1.5\n    print(x.trim())\nend\nmain()\n'
+    try:
+        driver.compile_to_c(src, "main.air")
+    except CompileErrors as ce:
+        assert "n'a pas de méthode `trim`" in ce.errors[0].message
+    else:
+        raise AssertionError
