@@ -59,3 +59,19 @@ def test_mutations_never_crash_the_compiler(path):
             pytest.fail(f"recursion overflow on mutation {n}:\n{broken}")
         except Exception as e:  # noqa: BLE001
             pytest.fail(f"{type(e).__name__}: {e} on mutation {n}:\n{broken}")
+
+
+@pytest.mark.parametrize("path", FILES, ids=[os.path.basename(f) for f in FILES])
+def test_mutations_never_crash_code_generation(path):
+    """Same as above but through the whole compiler up to C (a program that checks must compile)."""
+    with open(path, encoding="utf-8") as f:
+        src = f.read()
+    rng = random.Random(11 + len(src))
+    for n in range(300):
+        broken = mutate(src, rng)
+        try:
+            driver.compile_to_c(broken, "fuzz.air")
+        except (AirError, driver.CompileErrors):
+            pass
+        except Exception as e:  # noqa: BLE001
+            pytest.fail(f"{type(e).__name__}: {e} on mutation {n}:\n{broken}")
