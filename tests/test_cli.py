@@ -14,7 +14,7 @@ def air(*args):
 
 
 def test_version_and_help():
-    assert "AirLang 1.0.0" in air("version").stdout
+    assert "AirLang 1.0.1" in air("version").stdout
     assert "air run" in air("help").stdout
 
 def test_run():

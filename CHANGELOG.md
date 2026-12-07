@@ -1,5 +1,17 @@
 # Journal des changements
 
+## 1.0.1
+
+Version de correction : aucun changement de langage, aucune incompatibilité pour les programmes valides.
+
+**Corrections**
+- Appeler une méthode sur le résultat d'une instruction sans valeur (typiquement une ligne qui commence par
+  `.delete(...)` juste après un `print(...)`) faisait planter le compilateur (exception Python) : erreur claire.
+- Appeler une méthode sur un `Int`, `Float`, `Bool` ou une fonction (`x.trim()` avec `x = 1.5`) passait la
+  vérification puis faisait planter la génération de code : erreur claire.
+
+**Tests** : le fuzzing couvre maintenant toute la chaîne jusqu'au C (`test_mutations_never_crash_code_generation`).
+
 ## 1.0.0
 
 **AirLang 1.0 : la syntaxe est gelée.** Voir `docs/syntax-freeze.md` pour l'engagement de compatibilité 1.x.
