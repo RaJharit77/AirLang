@@ -1604,6 +1604,15 @@ class TypeChecker:
 
     def _infer_method_call(self, node: MethodCall) -> AirType:
         obj_t = self.infer(node.obj)
+        if obj_t.name == "Void":
+            self._type_err(node, f"impossible d'appeler `.{node.method}()` : l'expression précédente ne produit aucune valeur",
+                           hint="une ligne qui commence par `.` continue l'expression de la ligne précédente ; "
+                                "écrivez l'objet en entier sur cette ligne",
+                           length=len(node.method))
+            for a in node.args:
+                if not isinstance(a, Lambda):
+                    self.infer(a)
+            return T_ANY
         hof = obj_t.name == "List" and bool(obj_t.params) and node.method in self.LIST_HOF
         if not hof:
             for a in node.args:
@@ -1695,6 +1704,11 @@ class TypeChecker:
             node.owner = obj_t.name
             node.resolved = self._bind_args(node.method, minfo, node, node.args, node.kwargs)
             return minfo.return_type or T_VOID
+        if obj_t.name in ("Int", "Float", "Bool", "Fun", "Null"):
+            self._type_err(node, f"`{obj_t}` n'a pas de méthode `{node.method}`",
+                           hint="les types `Int`, `Float` et `Bool` n'ont pas de méthodes ; "
+                                "utilisez `str(x)` pour convertir en texte",
+                           length=len(node.method))
         return T_ANY
 
     def _infer_new(self, node: NewInstance) -> AirType:
