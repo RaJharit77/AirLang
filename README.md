@@ -3,7 +3,7 @@
 > Simple comme respirer. Léger comme l'air.
 
 AirLang est un langage lisible, à typage progressif, qui se compile en C puis en binaire natif.
-Fichiers sources : `.air`. État actuel : **2.0.0 (stable)**.
+Fichiers sources : `.air`. État actuel : **2.1.0 (stable)**.
 
 ## Installation
 
@@ -94,5 +94,6 @@ Référence complète et vérifiée par les tests : [docs/spec.md](docs/spec.md)
 
 ## Documentation
 
-- [Spécification](docs/spec.md) · [Référence de la stdlib](docs/stdlib/) (disponible à partir de la v0.5)
-- [Audit et feuille de route vers 1.0](ROADMAP.md) · [Journal des changements](CHANGELOG.md)
+- [Guide du langage, pas à pas](docs/guide/README.md) — pour découvrir AirLang chapitre par chapitre
+- [Spécification](docs/spec.md) · [Référence de la stdlib](docs/stdlib/)
+- [Audit et feuille de route](ROADMAP.md) · [Journal des changements](CHANGELOG.md)

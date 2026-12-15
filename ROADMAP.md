@@ -18,6 +18,7 @@
 | v0.9 — spec réécrite et exécutable (`tests/test_spec.py`), corpus de non-régression (`tests/syntax/`), décisions sur le « provisoire » | **fait** |
 | 1.0.0 — fuzzing du front end, coloration VS Code, gel de la syntaxe et politique de compatibilité | **fait** |
 | 2.0.0 — compilateur réécrit en Rust (`tools/air/src/airc/`), `air emit-c`, `air test` ; Python conservé comme référence | **fait** |
+| 2.1.0 — guide du langage pas à pas (`docs/guide/`), exemples vérifiés par le compilateur | **fait** |
 | 2.x — voir « Après la 1.0 » ci-dessous (s'applique au noyau Rust) | à faire |
 
 ### Après la 1.0 (non promis, par ordre de priorité)

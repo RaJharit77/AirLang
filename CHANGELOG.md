@@ -1,5 +1,15 @@
 # Journal des changements
 
+## 2.1.0
+
+Version de la documentation : aucun changement de langage, aucune incompatibilité.
+
+**Ajouts**
+- `docs/guide/` : guide du langage en 10 chapitres, pas à pas (démarrer, types, conditions et
+  boucles, fonctions, collections, optionnels, erreurs, blueprints et traits, modules, tests et
+  outils). Chaque exemple exécutable du guide a été vérifié par le compilateur (`air run`).
+- Le README pointe vers le guide comme point d'entrée pour les nouveaux utilisateurs.
+
 ## 2.0.0
 
 Version de la réécriture : **le compilateur est maintenant écrit en Rust** (`tools/air/src/airc/`).
