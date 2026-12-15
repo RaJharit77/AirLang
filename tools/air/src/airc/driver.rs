@@ -1,0 +1,130 @@
+//! Pipeline complet du compilateur : lecture → parsing → modules → type check → C.
+//! Portage Rust de `compiler/driver.py`.
+
+use std::path::{Path, PathBuf};
+
+use super::ast::Program;
+use super::codegen::CCodegen;
+use super::errors::AirError;
+use super::modules;
+use super::parser;
+use super::typecheck::TypeChecker;
+
+pub fn check(filename: &Path, source: &str) -> Result<Program, AirError> {
+    let mut program = parser::parse_source(source, &filename.to_string_lossy())?;
+    let stdlib_dir = find_air_home().map(|root| root.join("stdlib")).ok_or_else(|| {
+        AirError::simple(
+            "Impossible de trouver le dossier d'installation d'AirLang (avec `stdlib/` et `runtime/`).\nAstuce : définissez la variable d'environnement AIR_HOME.",
+        )
+    })?;
+    let fname = filename.to_string_lossy().to_string();
+    modules::resolve_imports(&mut program, source, &fname, &stdlib_dir)?;
+    let mut checker = TypeChecker::new(source, &fname);
+    checker.check(&mut program);
+    if let Some(e) = checker.errors.into_iter().next() {
+        return Err(e);
+    }
+    Ok(program)
+}
+
+pub fn compile_to_c(filename: &Path, source: &str) -> Result<String, AirError> {
+    let mut program = check(filename, source)?;
+    let fname = filename.to_string_lossy().to_string();
+    let mut gen = CCodegen::new(source, &fname);
+    gen.generate(&mut program)
+}
+
+/// Racine d'installation AirLang (contenant `runtime/` et `stdlib/`).
+pub fn find_air_home() -> Option<PathBuf> {
+    if let Ok(home) = std::env::var("AIR_HOME") {
+        let p = PathBuf::from(home);
+        if p.join("runtime").join("air_runtime.h").exists() {
+            return Some(p);
+        }
+    }
+    // 1. à partir du répertoire courant (cas le plus courant : le projet de l'utilisateur)
+    let mut dir = std::env::current_dir().ok()?;
+    loop {
+        if dir.join("runtime").join("air_runtime.h").exists() && dir.join("stdlib").is_dir() {
+            return Some(dir);
+        }
+        if !dir.pop() {
+            break;
+        }
+    }
+    // 2. à côté de l'exécutable (installation déplacée)
+    if let Ok(exe) = std::env::current_exe() {
+        let mut dir = exe.parent().map(|p| p.to_path_buf())?;
+        for _ in 0..5 {
+            if dir.join("runtime").join("air_runtime.h").exists() && dir.join("stdlib").is_dir() {
+                return Some(dir);
+            }
+            if !dir.pop() {
+                break;
+            }
+        }
+    }
+    None
+}
+
+fn find_c_compiler() -> Option<String> {
+    if let Ok(cc) = std::env::var("CC") {
+        if !cc.trim().is_empty() {
+            return Some(cc);
+        }
+    }
+    for cc in ["gcc", "cc", "clang"] {
+        if std::process::Command::new(cc)
+            .arg("--version")
+            .stdout(std::process::Stdio::null())
+            .stderr(std::process::Stdio::null())
+            .status()
+            .map(|s| s.success())
+            .unwrap_or(false)
+        {
+            return Some(cc.to_string());
+        }
+    }
+    None
+}
+
+/// Compile le C généré avec le runtime, produit un exécutable.
+pub fn build_binary(filename: &Path, source: &str, output: &Path) -> Result<(), AirError> {
+    let c_code = compile_to_c(filename, source)?;
+    let cc = find_c_compiler().ok_or_else(|| {
+        AirError::simple("Compilateur C introuvable (gcc, cc ou clang). Installez-en un, ou définissez CC.")
+    })?;
+    let home = find_air_home().ok_or_else(|| {
+        AirError::simple("Impossible de trouver le dossier d'installation d'AirLang (avec `runtime/`).\nAstuce : définissez la variable d'environnement AIR_HOME.")
+    })?;
+    let tmp = std::env::temp_dir().join(format!(
+        "airlang_{}_{}.c",
+        std::process::id(),
+        std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map(|d| d.as_millis()).unwrap_or(0)
+    ));
+    std::fs::write(&tmp, c_code)
+        .map_err(|e| AirError::simple(format!("Impossible d'écrire le fichier temporaire {} : {e}", tmp.display())))?;
+    let runtime_c = home.join("runtime").join("air_runtime.c");
+    let stdlib_c = home.join("runtime").join("air_stdlib.c");
+    let mut cmd = std::process::Command::new(&cc);
+    cmd.args(["-std=gnu11", "-O1", "-w", "-o"])
+        .arg(output)
+        .arg("-I")
+        .arg(home.join("runtime"))
+        .arg(&tmp)
+        .arg(&runtime_c);
+    if stdlib_c.exists() {
+        cmd.arg(&stdlib_c);
+    }
+    cmd.arg("-lm");
+    let out = cmd.output().map_err(|e| AirError::simple(format!("Impossible de lancer {cc} : {e}")))?;
+    let _ = std::fs::remove_file(&tmp);
+    if !out.status.success() {
+        return Err(AirError::simple(format!(
+            "La compilation C a échoué :\n{}{}",
+            String::from_utf8_lossy(&out.stdout),
+            String::from_utf8_lossy(&out.stderr)
+        )));
+    }
+    Ok(())
+}

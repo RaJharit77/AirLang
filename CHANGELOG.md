@@ -1,5 +1,27 @@
 # Journal des changements
 
+## 2.0.0
+
+Version de la réécriture : **le compilateur est maintenant écrit en Rust** (`tools/air/src/airc/`).
+Aucun changement de langage, aucune incompatibilité pour les programmes valides de la 1.x.
+
+**Ajouts**
+- `air emit-c fichier.air` : affiche le C généré sans compiler.
+- `air test dossier` : lance les tests intégrés d'un dossier (portage de `testrunner.py`).
+- `air version` : affiche la version de la CLI.
+
+**Changements**
+- `air` (run, check, build, fmt) n'utilise plus Python : toute la chaîne lexer → parser →
+  vérificateur de types → génération de C est en Rust, avec le même pipeline C (runtime + stdlib).
+- Le compilateur Python (`compiler/`) reste dans le dépôt comme référence de la 1.x ;
+  il produit les mêmes résultats sur les programmes et la suite de tests.
+
+**Garanties conservées** : mêmes messages d'erreur (ligne, colonne, extrait, aide), même sémantique
+d'exécution, même gel de la syntaxe 1.x (`docs/syntax-freeze.md`).
+
+**Tests** : les exemples et les corpus `tests/programs/` et `tests/syntax/` donnent des sorties
+identiques entre le compilateur Rust et le compilateur Python.
+
 ## 1.0.1
 
 Version de correction : aucun changement de langage, aucune incompatibilité pour les programmes valides.

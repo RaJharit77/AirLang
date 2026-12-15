@@ -1,89 +1,364 @@
-//! `air` — point d'entrée unique d'AirLang.
+//! `air` — point d'entrée unique d'AirLang v2.0.0 (compilateur intégré, en Rust).
 //!
-//!   air fmt [--check] [--stdout] <fichiers ou dossiers>   formate (natif, ce binaire)
-//!   air run|build|check <fichier.air> [...]               délègue au compilateur (Python)
+//!   air run <fichier.air>            compile et exécute
+//!   air build <fichier.air> [-o out] produit un binaire
+//!   air check <fichier.air> [...]    vérifie sans compiler
+//!   air emit-c <fichier.air>         affiche le C généré
+//!   air test <fichier ou dossier>    exécute les fonctions test_*
+//!   air fmt [--check] [--stdout] <fichiers ou dossiers>
 //!   air version | help
-//!
-//! Le compilateur est cherché via $AIR_HOME, puis en remontant depuis le binaire et le
-//! répertoire courant jusqu'à un dossier contenant `compiler/__main__.py`.
 
+mod airc;
 mod fmt;
 mod lexer;
 
 use std::env;
 use std::fs;
 use std::path::{Path, PathBuf};
-use std::process::{exit, Command};
+use std::process::exit;
 
-const VERSION: &str = env!("CARGO_PKG_VERSION");
+use airc::ast::{self, NodeData, unwrap_export};
+use airc::driver;
+use airc::errors::AirError;
 
-const HELP: &str = "AirLang — simple comme respirer.
-
-Usage :
-  air run <fichier.air>        compile et exécute
-  air build <fichier.air>      produit un binaire
-  air check <fichier.air>      vérifie sans compiler
-  air fmt [--check] [--stdout] [--no-align] <fichiers ou dossiers>
-                               formate les fichiers .air (--check : ne modifie rien, code 1 si
-                               un fichier n'est pas formaté ; --no-align : n'aligne pas les champs)
-  air version                  affiche la version
-  air help                     affiche cette aide
-
-Les options de `run`, `build` et `check` sont celles du compilateur : `air build --help`.";
-
-fn find_compiler_root() -> Option<PathBuf> {
-    if let Ok(home) = env::var("AIR_HOME") {
-        let p = PathBuf::from(home);
-        if p.join("compiler").join("__main__.py").is_file() {
-            return Some(p);
+fn main() {
+    let args: Vec<String> = env::args().skip(1).collect();
+    let code = match args.first().map(String::as_str) {
+        None | Some("help") | Some("-h") | Some("--help") => {
+            println!("{HELP}");
+            0
         }
-    }
-    let mut starts: Vec<PathBuf> = Vec::new();
-    if let Ok(exe) = env::current_exe() {
-        starts.push(exe);
-    }
-    if let Ok(cwd) = env::current_dir() {
-        starts.push(cwd);
-    }
-    for start in starts {
-        let mut cur: Option<&Path> = Some(start.as_path());
-        while let Some(dir) = cur {
-            if dir.join("compiler").join("__main__.py").is_file() {
-                return Some(dir.to_path_buf());
-            }
-            cur = dir.parent();
+        Some("version") | Some("--version") | Some("-V") => {
+            println!("air {}", env!("CARGO_PKG_VERSION"));
+            0
         }
-    }
-    None
+        Some("fmt") => cmd_fmt(&args[1..]),
+        Some("check") => cmd_check(&args[1..]),
+        Some("emit-c") => cmd_emit_c(&args[1..]),
+        Some("build") => cmd_build(&args[1..]),
+        Some("run") => cmd_run(&args[1..]),
+        Some("test") => cmd_test(&args[1..]),
+        Some(other) if other.ends_with(".air") => cmd_run(&args),
+        Some(other) => {
+            eprintln!("Erreur : commande inconnue `{other}`\n  = aide : `air help` liste les commandes");
+            2
+        }
+    };
+    exit(code);
 }
 
-fn delegate(args: &[String]) -> i32 {
-    let root = match find_compiler_root() {
-        Some(r) => r,
+const HELP: &str = "AirLang — simple comme respirer (v2.0.0, compilateur en Rust).
+
+Usage :
+  air run <fichier.air>            compile et exécute
+  air build <fichier.air> [-o out] produit un binaire
+  air check <fichier.air> [...]    vérifie sans compiler
+  air emit-c <fichier.air>         affiche le code C généré
+  air test <fichier ou dossier>    exécute les fonctions test_*
+  air fmt [--check] [--stdout] [--no-align] <fichiers ou dossiers>
+                                   formate les fichiers .air (--check : ne modifie rien, code 1 si
+                                   un fichier n'est pas formaté ; --no-align : n'aligne pas les champs)
+  air version                      affiche la version
+  air help                         affiche cette aide";
+
+fn fail(e: &AirError) -> i32 {
+    eprint!("{}", e.format(true));
+    1
+}
+
+fn read_source(path: &Path) -> Result<String, i32> {
+    fs::read_to_string(path).map_err(|e| {
+        eprintln!("Erreur : lecture de {} impossible : {e}", path.display());
+        2
+    })
+}
+
+fn cmd_check(args: &[String]) -> i32 {
+    let files: Vec<&String> = args.iter().filter(|a| !a.starts_with('-')).collect();
+    if files.is_empty() {
+        eprintln!("Erreur : aucun fichier à vérifier\n  = aide : air check <fichier.air> [...]");
+        return 2;
+    }
+    let mut failed = 0;
+    for f in &files {
+        let path = Path::new(f);
+        let source = match read_source(path) {
+            Ok(s) => s,
+            Err(c) => return c,
+        };
+        match driver::check(path, &source) {
+            Ok(_) => println!("OK : {f}"),
+            Err(e) => {
+                failed += 1;
+                fail(&e);
+            }
+        }
+    }
+    if failed > 0 {
+        1
+    } else {
+        0
+    }
+}
+
+fn cmd_emit_c(args: &[String]) -> i32 {
+    let mut out: Option<PathBuf> = None;
+    let mut file: Option<&String> = None;
+    let mut it = args.iter();
+    while let Some(a) = it.next() {
+        match a.as_str() {
+            "-o" => match it.next() {
+                Some(o) => out = Some(PathBuf::from(o)),
+                None => {
+                    eprintln!("Erreur : -o attend un nom de fichier");
+                    return 2;
+                }
+            },
+            s if s.starts_with('-') => {
+                eprintln!("Erreur : option inconnue `{s}`");
+                return 2;
+            }
+            _ => file = Some(a),
+        }
+    }
+    let file = match file {
+        Some(f) => f,
         None => {
-            eprintln!("Erreur : compilateur AirLang introuvable.\n  = aide : définissez AIR_HOME vers le dossier du projet (celui qui contient `compiler/`)");
+            eprintln!("Erreur : aucun fichier à compiler\n  = aide : air emit-c <fichier.air>");
             return 2;
         }
     };
-    let py = ["python3", "python"]
-        .iter()
-        .find(|p| Command::new(p).arg("--version").output().is_ok())
-        .copied();
-    let py = match py {
-        Some(p) => p,
+    let path = Path::new(file);
+    let source = match read_source(path) {
+        Ok(s) => s,
+        Err(c) => return c,
+    };
+    match driver::compile_to_c(path, &source) {
+        Ok(c) => match out {
+            Some(o) => {
+                if let Err(e) = fs::write(&o, &c) {
+                    eprintln!("Erreur : écriture de {} impossible : {e}", o.display());
+                    return 2;
+                }
+                println!("C écrit dans {}", o.display());
+                0
+            }
+            None => {
+                print!("{c}");
+                0
+            }
+        },
+        Err(e) => fail(&e),
+    }
+}
+
+fn cmd_build(args: &[String]) -> i32 {
+    let mut out: Option<PathBuf> = None;
+    let mut file: Option<&String> = None;
+    let mut it = args.iter();
+    while let Some(a) = it.next() {
+        match a.as_str() {
+            "-o" => match it.next() {
+                Some(o) => out = Some(PathBuf::from(o)),
+                None => {
+                    eprintln!("Erreur : -o attend un nom de fichier");
+                    return 2;
+                }
+            },
+            s if s.starts_with('-') => {
+                eprintln!("Erreur : option inconnue `{s}`\n  = aide : air build <fichier.air> [-o sortie]");
+                return 2;
+            }
+            _ => file = Some(a),
+        }
+    }
+    let file = match file {
+        Some(f) => f,
         None => {
-            eprintln!("Erreur : Python 3 est requis pour compiler (installez python3).");
+            eprintln!("Erreur : aucun fichier à compiler\n  = aide : air build <fichier.air> [-o sortie]");
             return 2;
         }
     };
-    match Command::new(py).args(["-m", "compiler"]).args(args).env("PYTHONPATH", &root).status() {
+    let path = Path::new(file);
+    let source = match read_source(path) {
+        Ok(s) => s,
+        Err(c) => return c,
+    };
+    let output = out.unwrap_or_else(|| {
+        path.with_extension("")
+            .file_name()
+            .map(|n| PathBuf::from(n))
+            .unwrap_or_else(|| PathBuf::from("a.out"))
+    });
+    match driver::build_binary(path, &source, &output) {
+        Ok(()) => {
+            println!("binaire : {}", output.display());
+            0
+        }
+        Err(e) => fail(&e),
+    }
+}
+
+fn cmd_run(args: &[String]) -> i32 {
+    let file = match args.iter().find(|a| !a.starts_with('-')) {
+        Some(f) => f,
+        None => {
+            eprintln!("Erreur : aucun fichier à exécuter\n  = aide : air run <fichier.air>");
+            return 2;
+        }
+    };
+    let path = Path::new(file);
+    let source = match read_source(path) {
+        Ok(s) => s,
+        Err(c) => return c,
+    };
+    let exe = env::temp_dir().join(format!("airlang_run_{}", std::process::id()));
+    if let Err(e) = driver::build_binary(path, &source, &exe) {
+        return fail(&e);
+    }
+    let rest: Vec<&String> = args.iter().skip(1 + args.iter().position(|a| a == file).unwrap_or(0)).collect();
+    let status = std::process::Command::new(&exe).args(&rest).status();
+    let _ = fs::remove_file(&exe);
+    match status {
         Ok(s) => s.code().unwrap_or(1),
         Err(e) => {
-            eprintln!("Erreur : impossible de lancer Python : {e}");
+            eprintln!("Erreur : impossible de lancer le programme : {e}");
             2
         }
     }
 }
+
+// ── air test ──────────────────────────────────────────────────────────────────
+
+fn find_test_files(path: &Path) -> Vec<PathBuf> {
+    if path.is_file() {
+        return vec![path.to_path_buf()];
+    }
+    let mut found = Vec::new();
+    let mut stack = vec![path.to_path_buf()];
+    while let Some(dir) = stack.pop() {
+        let mut entries: Vec<PathBuf> = match fs::read_dir(&dir) {
+            Ok(rd) => rd.filter_map(|e| e.ok().map(|e| e.path())).collect(),
+            Err(_) => continue,
+        };
+        entries.sort();
+        for e in entries {
+            let name = e.file_name().and_then(|n| n.to_str()).unwrap_or("").to_string();
+            if e.is_dir() {
+                if !name.starts_with('.') && !name.starts_with('_') && name != "build" {
+                    stack.push(e);
+                }
+            } else if name.ends_with(".air") && (name.starts_with("test_") || name.ends_with("_test.air")) {
+                found.push(e);
+            }
+        }
+    }
+    found.sort();
+    found
+}
+
+fn test_functions(source: &str, path: &Path) -> Result<Vec<String>, AirError> {
+    let program = driver::check(path, source)?;
+    let mut names = Vec::new();
+    for st in &program.statements {
+        let d = unwrap_export(st);
+        let b = d.borrow();
+        if let NodeData::FunDecl(fd) = &b.data {
+            if fd.name.starts_with("test_") {
+                if !fd.params.is_empty() {
+                    return Err(AirError::new(
+                        "Erreur",
+                        format!("le test `{}` ne doit pas avoir de paramètres", fd.name),
+                        b.line,
+                        b.column,
+                        path.to_string_lossy(),
+                        Some(source.to_string()),
+                        Some("un test s'écrit `fun test_nom()`".into()),
+                        fd.name.len(),
+                    ));
+                }
+                names.push(fd.name.clone());
+            }
+        }
+    }
+    Ok(names)
+}
+
+fn runner_source(names: &[String]) -> String {
+    let mut out = String::from("\nfun air_run_all_tests()\n    passed = 0\n    failed = 0\n");
+    for n in names {
+        out.push_str(&format!(
+            "    try\n        {n}()\n        passed += 1\n        print(\"  ✔ {n}\")\n    catch e\n        failed += 1\n        print(\"  ✘ {n} : {{e.message}}\")\n    end\n"
+        ));
+    }
+    out.push_str("    print(\"{passed} réussi(s), {failed} échoué(s)\")\n    if failed > 0\n        exit(1)\n    end\nend\nair_run_all_tests()\n");
+    out
+}
+
+fn cmd_test(args: &[String]) -> i32 {
+    let path = match args.iter().find(|a| !a.starts_with('-')) {
+        Some(p) => PathBuf::from(p),
+        None => {
+            eprintln!("Erreur : aucun fichier ou dossier de test\n  = aide : air test <fichier.air | dossier>");
+            return 2;
+        }
+    };
+    let files = find_test_files(&path);
+    if files.is_empty() {
+        eprintln!("Erreur : aucun fichier test_*.air trouvé dans {}", path.display());
+        return 2;
+    }
+    let mut total_failed = 0;
+    let mut total = 0;
+    for f in &files {
+        let source = match read_source(f) {
+            Ok(s) => s,
+            Err(_) => return 2,
+        };
+        let names = match test_functions(&source, f) {
+            Ok(n) => n,
+            Err(e) => return fail(&e),
+        };
+        if names.is_empty() {
+            continue;
+        }
+        println!("{}", f.display());
+        let mut src = source;
+        if !src.ends_with('\n') {
+            src.push('\n');
+        }
+        src.push_str(&runner_source(&names));
+        let exe = env::temp_dir().join(format!("airlang_test_{}", std::process::id()));
+        if let Err(e) = driver::build_binary(f, &src, &exe) {
+            return fail(&e);
+        }
+        let out = std::process::Command::new(&exe).output();
+        let _ = fs::remove_file(&exe);
+        match out {
+            Ok(o) => {
+                print!("{}{}", String::from_utf8_lossy(&o.stdout), String::from_utf8_lossy(&o.stderr));
+                total += names.len();
+                if !o.status.success() {
+                    total_failed += 1;
+                }
+            }
+            Err(e) => {
+                eprintln!("Erreur : impossible de lancer les tests : {e}");
+                return 2;
+            }
+        }
+    }
+    if total == 0 {
+        println!("(aucune fonction test_* trouvée)");
+    }
+    if total_failed > 0 {
+        1
+    } else {
+        0
+    }
+}
+
+// ── air fmt (inchangé, natif) ─────────────────────────────────────────────────
 
 fn collect(path: &Path, out: &mut Vec<PathBuf>) {
     if path.is_dir() {
@@ -164,26 +439,4 @@ fn cmd_fmt(args: &[String]) -> i32 {
         return 1;
     }
     0
-}
-
-fn main() {
-    let args: Vec<String> = env::args().skip(1).collect();
-    let code = match args.first().map(String::as_str) {
-        None | Some("help") | Some("-h") | Some("--help") => {
-            println!("{HELP}");
-            0
-        }
-        Some("version") | Some("--version") | Some("-V") => {
-            println!("air {VERSION}");
-            0
-        }
-        Some("fmt") => cmd_fmt(&args[1..]),
-        Some("run") | Some("build") | Some("check") | Some("tokens") | Some("ast") => delegate(&args),
-        Some(other) if other.ends_with(".air") => delegate(&args),
-        Some(other) => {
-            eprintln!("Erreur : commande inconnue `{other}`\n  = aide : `air help` liste les commandes");
-            2
-        }
-    };
-    exit(code);
 }
