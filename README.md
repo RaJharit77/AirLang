@@ -3,17 +3,19 @@
 > Simple comme respirer. Léger comme l'air.
 
 AirLang est un langage lisible, à typage progressif, qui se compile en C puis en binaire natif.
-Fichiers sources : `.air`. État actuel : **1.0.0 (stable)**.
+Fichiers sources : `.air`. État actuel : **2.0.0 (stable)**.
 
 ## Installation
 
-Prérequis : Python 3.10+ et gcc (ou clang). Rust et Ruby sont **facultatifs** (outils).
+Prérequis : Rust (édition 2021+) et gcc (ou clang).
 
 ```bash
 git clone https://github.com/RaJharit77/AirLang.git && cd AirLang
-cd tools/air && cargo build --release && cd ../..     # facultatif : la CLI `air` (Rust)
+cd tools/air && cargo build --release && cd ../..
 export PATH="$PWD/tools/air/target/release:$PATH"
 ```
+
+À partir de la 2.0.0, le compilateur est **écrit en Rust** (`tools/air/src/airc/`) : `air` n'a plus besoin de Python.
 
 ## Utilisation
 
@@ -21,11 +23,13 @@ export PATH="$PWD/tools/air/target/release:$PATH"
 air run examples/hello.air        # compile et exécute
 air check examples/hello.air      # analyse sans compiler
 air build examples/hello.air      # produit un binaire
+air emit-c examples/hello.air     # affiche le C généré
+air test examples/tests           # lance les tests intégrés d'un dossier
 air fmt examples                  # formate (aligne les champs de blueprint)
 air fmt --check examples          # vérifie le format (utile en CI)
 ```
 
-Sans Rust : `python3 -m compiler run|check|build fichier.air` fait la même chose (sauf `fmt`).
+Le compilateur Python est conservé dans `compiler/` comme référence historique : `python3 -m compiler run|check|build fichier.air` donne les mêmes résultats (PYTHONPATH à la racine du dépôt).
 
 ## Un exemple
 
@@ -57,7 +61,7 @@ main()
 
 AirLang ne convertit jamais implicitement : `"n=" + 1` est une erreur, utilisez `"n={x}"`.
 
-## Ce qui fonctionne en 1.0
+## Ce qui fonctionne en 2.0
 
 Variables, fonctions, `if` / `unless` / `while` / `for`, `break` / `continue`, `if … then … end` sur une ligne,
 chaînes interpolées, **listes et maps typées** (littéraux, indices, méthodes, parcours),
@@ -81,9 +85,9 @@ Référence complète et vérifiée par les tests : [docs/spec.md](docs/spec.md)
 
 | Outil | Langage | Rôle |
 |---|---|---|
-| compilateur (`compiler/`) | Python | lexer → parser → type checker → génération de C |
+| compilateur (`tools/air/src/airc/`) | Rust | lexer → parser → vérificateur de types → génération de C |
+| compilateur (`compiler/`) | Python | référence historique (1.x), mêmes garanties d'erreurs |
 | runtime (`runtime/`) | C | chaînes, listes, maps, erreurs d'exécution |
-| `air` (`tools/air/`) | Rust | CLI unique, formateur `air fmt` basé sur les tokens |
 | `airdoc` (`tools/airdoc.rb`) | Ruby | génère `docs/stdlib/*.md` depuis les commentaires `##` |
 
 `make help` liste les raccourcis (`make test`, `make docs`, `make fmt`, `make sanitize`).

@@ -1,8 +1,8 @@
 [package]
 name = "air"
-version = "0.3.0"
+version = "2.0.0"
 edition = "2021"
-description = "AirLang : CLI unique (air fmt, air run, air build, air check) — sans dépendance externe"
+description = "AirLang 2.0 : compilateur complet en Rust (lexer, parser, vérificateur de types, codegen C) + CLI (run, build, check, emit-c, test, fmt)"
 license = "MIT"
 
 [dependencies]

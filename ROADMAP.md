@@ -1,5 +1,9 @@
 # AirLang — Audit de l'existant et roadmap vers 1.0.0
 
+> Mise à jour 2.0.0 : le noyau du compilateur est désormais en Rust. L'audit ci-dessous porte sur
+> l'architecture Python d'origine (1.x), conservée comme référence ; les priorités « Après la 1.0 »
+> s'appliquent désormais au noyau Rust.
+
 ## Statut (1.0.0)
 
 | Étape | État |
@@ -13,7 +17,8 @@
 | v0.8 — fonctions imbriquées, traits optionnels, REPL, document de gel de la syntaxe (`docs/syntax-freeze.md`) | **fait** |
 | v0.9 — spec réécrite et exécutable (`tests/test_spec.py`), corpus de non-régression (`tests/syntax/`), décisions sur le « provisoire » | **fait** |
 | 1.0.0 — fuzzing du front end, coloration VS Code, gel de la syntaxe et politique de compatibilité | **fait** |
-| 1.x — voir « Après la 1.0 » ci-dessous | à faire |
+| 2.0.0 — compilateur réécrit en Rust (`tools/air/src/airc/`), `air emit-c`, `air test` ; Python conservé comme référence | **fait** |
+| 2.x — voir « Après la 1.0 » ci-dessous (s'applique au noyau Rust) | à faire |
 
 ### Après la 1.0 (non promis, par ordre de priorité)
 1. Capture dans les fonctions imbriquées ; blueprints déclarés dans une fonction.
