@@ -96,4 +96,6 @@ Référence complète et vérifiée par les tests : [docs/spec.md](docs/spec.md)
 
 - [Guide du langage, pas à pas](docs/guide/README.md) — pour découvrir AirLang chapitre par chapitre
 - [Spécification](docs/spec.md) · [Référence de la stdlib](docs/stdlib/)
+- [Propositions d'évolution](docs/propositions.md) — vers les débutants, les experts et les IA
 - [Audit et feuille de route](ROADMAP.md) · [Journal des changements](CHANGELOG.md)
+- [Code de conduite](CODE_OF_CONDUCT.md) · [Politique de sécurité](SECURITY.md)
