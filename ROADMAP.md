@@ -3,6 +3,8 @@
 > Mise à jour 2.0.0 : le noyau du compilateur est désormais en Rust. L'audit ci-dessous porte sur
 > l'architecture Python d'origine (1.x), conservée comme référence ; les priorités « Après la 1.0 »
 > s'appliquent désormais au noyau Rust.
+>
+> Propositions détaillées d'évolution (débutants, experts, IA) : [docs/propositions.md](docs/propositions.md).
 
 ## Statut (1.0.0)
 
