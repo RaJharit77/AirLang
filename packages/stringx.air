@@ -1,0 +1,148 @@
+# stringx — utilitaires de texte pour AirLang
+# version : 1.0.0
+#
+# Complète le module standard `string` : répétition, inversion, comptage,
+# mise en forme, nettoyage, troncature, identifiants d'URL (slug).
+
+export fun repeat(s: String, n: Int) -> String
+    out = ""
+    for i in 0..n
+        out += s
+    end
+    return out
+end
+
+export fun reverse(s: String) -> String
+    out = ""
+    for ch in s
+        out = ch + out
+    end
+    return out
+end
+
+export fun count(s: String, needle: String) -> Int
+    if needle.length() == 0 or needle.length() > s.length()
+        return 0
+    end
+    total = 0
+    n = s.length()
+    m = needle.length()
+    i = 0
+    while i <= n - m
+        if s.slice(i, i + m) == needle
+            total += 1
+            i += m
+        else
+            i += 1
+        end
+    end
+    return total
+end
+
+export fun title(s: String) -> String
+    out = ""
+    new_word = true
+    for ch in s
+        if ch == " "
+            out += ch
+            new_word = true
+        else if new_word
+            out += ch.upper()
+            new_word = false
+        else
+            out += ch
+        end
+    end
+    return out
+end
+
+export fun pad_center(s: String, width: Int, fill: String) -> String
+    total = width - s.length()
+    if total <= 0
+        return s
+    end
+    left = total / 2
+    right = total - left
+    return repeat(fill, left) + s + repeat(fill, right)
+end
+
+export fun trim_left(s: String) -> String
+    i = 0
+    n = s.length()
+    while i < n
+        c = s.slice(i, i + 1)
+        if c == " " or c == "\t"
+            i += 1
+        else
+            break
+        end
+    end
+    return s.slice(i, n)
+end
+
+export fun trim_right(s: String) -> String
+    n = s.length()
+    i = n
+    while i > 0
+        c = s.slice(i - 1, i)
+        if c == " " or c == "\t"
+            i -= 1
+        else
+            break
+        end
+    end
+    return s.slice(0, i)
+end
+
+export fun is_blank(s: String) -> Bool
+    return trim_left(trim_right(s)).length() == 0
+end
+
+export fun starts_with_any(s: String, prefixes: List[String]) -> Bool
+    for p in prefixes
+        if s.starts_with(p)
+            return true
+        end
+    end
+    return false
+end
+
+export fun contains_any(s: String, needles: List[String]) -> Bool
+    for needle in needles
+        if s.contains(needle)
+            return true
+        end
+    end
+    return false
+end
+
+export fun truncate(s: String, max_len: Int) -> String
+    if s.length() <= max_len
+        return s
+    end
+    if max_len <= 1
+        return s.slice(0, max_len)
+    end
+    return s.slice(0, max_len - 1) + "…"
+end
+
+export fun slugify(s: String) -> String
+    out = ""
+    last_dash = false
+    for ch in s
+        c = ch.lower()
+        if (c >= "a" and c <= "z") or (c >= "0" and c <= "9")
+            out += c
+            last_dash = false
+        else if c == " " or c == "-" or c == "_"
+            if not last_dash and out.length() > 0
+                out += "-"
+                last_dash = true
+            end
+        end
+    end
+    while out.ends_with("-")
+        out = out.slice(0, out.length() - 1)
+    end
+    return out
+end

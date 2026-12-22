@@ -1,0 +1,213 @@
+# json — encodage JSON et lecture d'objets plats pour AirLang
+# version : 1.0.0
+#
+# `from_*` encode des valeurs AirLang en texte JSON.
+# `decode_flat` lit un objet JSON **plat** (sans tableaux ni objets imbriqués)
+# et renvoie un Map[String, String] : les valeurs non-chaînes sont converties
+# telles quelles (`"42"`, `"true"`, `"null"`). Entrée malformée → `Err`.
+
+export fun escape(s: String) -> String
+    out = ""
+    for ch in s
+        if ch == "\""
+            out += "\\\""
+        else if ch == "\\"
+            out += "\\\\"
+        else if ch == "\n"
+            out += "\\n"
+        else if ch == "\t"
+            out += "\\t"
+        else
+            out += ch
+        end
+    end
+    return out
+end
+
+export fun from_string(s: String) -> String
+    return "\"" + escape(s) + "\""
+end
+
+export fun from_int(v: Int) -> String
+    return str(v)
+end
+
+export fun from_float(v: Float) -> String
+    return str(v)
+end
+
+export fun from_bool(v: Bool) -> String
+    if v
+        return "true"
+    end
+    return "false"
+end
+
+export fun from_null() -> String
+    return "null"
+end
+
+export fun from_str_list(xs: List[String]) -> String
+    parts: List[String] = []
+    for x in xs
+        parts.append(from_string(x))
+    end
+    return "[" + parts.join(",") + "]"
+end
+
+export fun from_int_list(xs: List[Int]) -> String
+    parts: List[String] = []
+    for x in xs
+        parts.append(str(x))
+    end
+    return "[" + parts.join(",") + "]"
+end
+
+export fun from_map(m: Map[String, String]) -> String
+    parts: List[String] = []
+    for k in m.keys()
+        parts.append(from_string(k) + ":" + from_string(m[k]))
+    end
+    return "\{" + parts.join(",") + "\}"
+end
+
+export fun get_string(m: Map[String, String], key: String) -> String
+    return m.get_or(key, "")
+end
+
+export fun get_int(m: Map[String, String], key: String) -> Int?
+    raw = m.get_or(key, "")
+    return raw.to_int()
+end
+
+export fun get_float(m: Map[String, String], key: String) -> Float?
+    raw = m.get_or(key, "")
+    return raw.to_float()
+end
+
+export fun get_bool(m: Map[String, String], key: String) -> Bool?
+    raw = m.get_or(key, "")
+    if raw == "true"
+        return true
+    end
+    if raw == "false"
+        return false
+    end
+    return null
+end
+
+# Renvoie l'indice juste après le guillemet fermant, ou -1 si non trouvé.
+fun string_end(s: String, start: Int) -> Int
+    n = s.length()
+    i = start + 1
+    while i < n
+        c = s.slice(i, i + 1)
+        if c == "\\"
+            i += 2
+        else if c == "\""
+            return i + 1
+        else
+            i += 1
+        end
+    end
+    return -1
+end
+
+fun unescape(s: String) -> String
+    out = ""
+    n = s.length()
+    i = 0
+    while i < n
+        c = s.slice(i, i + 1)
+        if c == "\\" and i + 1 < n
+            nxt = s.slice(i + 1, i + 2)
+            if nxt == "n"
+                out += "\n"
+            else if nxt == "t"
+                out += "\t"
+            else
+                out += nxt
+            end
+            i += 2
+        else
+            out += c
+            i += 1
+        end
+    end
+    return out
+end
+
+export fun decode_flat(text: String) -> Result[Map[String, String]]
+    result: Map[String, String] = {}
+    n = text.length()
+    i = 0
+    phase = 0
+    while i < n
+        c = text.slice(i, i + 1)
+        if phase == 0
+            if c == "\{"
+                phase = 1
+            else if c == " " or c == "\t" or c == "\n"
+                i += 1
+                continue
+            else
+                return Err("JSON malformé : `\{` attendu")
+            end
+        else if phase == 1
+            if c == "\}"
+                return Ok(result)
+            end
+            if c == "\""
+                fin = string_end(text, i)
+                if fin == -1
+                    return Err("JSON malformé : guillemet non fermé (clé)")
+                end
+                key = unescape(text.slice(i + 1, fin - 1))
+                i = fin
+                colon = text.slice(i, i + 1)
+                if colon != ":"
+                    return Err("JSON malformé : `:` attendu après la clé")
+                end
+                i += 1
+                while i < n and (text.slice(i, i + 1) == " " or text.slice(i, i + 1) == "\t")
+                    i += 1
+                end
+                if i >= n
+                    return Err("JSON malformé : valeur attendue")
+                end
+                if text.slice(i, i + 1) == "\""
+                    fin2 = string_end(text, i)
+                    if fin2 == -1
+                        return Err("JSON malformé : guillemet non fermé (valeur)")
+                    end
+                    result[key] = unescape(text.slice(i + 1, fin2 - 1))
+                    i = fin2
+                else
+                    j = i
+                    while j < n and text.slice(j, j + 1) != "," and text.slice(j, j + 1) != "\}"
+                        j += 1
+                    end
+                    if j >= n
+                        return Err("JSON malformé : `,` ou `\}` attendu")
+                    end
+                    result[key] = text.slice(i, j).trim()
+                    i = j
+                end
+                while i < n and (text.slice(i, i + 1) == " " or text.slice(i, i + 1) == "\t" or text.slice(i, i + 1) == "\n")
+                    i += 1
+                end
+                if i < n and text.slice(i, i + 1) == ","
+                    i += 1
+                    while i < n and (text.slice(i, i + 1) == " " or text.slice(i, i + 1) == "\t" or text.slice(i, i + 1) == "\n")
+                        i += 1
+                    end
+                end
+                continue
+            else
+                return Err("JSON malformé : clé attendue")
+            end
+        end
+        i += 1
+    end
+    return Err("JSON malformé : `\}` attendu")
+end
