@@ -1,4 +1,4 @@
-//! `air` — point d'entrée unique d'AirLang v2.0.0 (compilateur intégré, en Rust).
+//! `air` — point d'entrée unique d'AirLang (compilateur intégré, en Rust).
 //!
 //!   air run <fichier.air>            compile et exécute
 //!   air build <fichier.air> [-o out] produit un binaire
@@ -8,9 +8,7 @@
 //!   air fmt [--check] [--stdout] <fichiers ou dossiers>
 //!   air version | help
 
-mod airc;
-mod fmt;
-mod lexer;
+use air::{airc, fmt};
 
 use std::env;
 use std::fs;
@@ -47,7 +45,7 @@ fn main() {
     exit(code);
 }
 
-const HELP: &str = "AirLang — simple comme respirer (v2.0.0, compilateur en Rust).
+const HELP: &str = "AirLang — simple comme respirer (compilateur en Rust, v2.2).
 
 Usage :
   air run <fichier.air>            compile et exécute

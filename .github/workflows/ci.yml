@@ -1,11 +1,35 @@
 name: CI
+
 on:
   push:
     branches: [main]
   pull_request:
 
 jobs:
-  test:
+  rust:
+    name: Compilateur Rust (unitaires + corpus + spec + fmt + sanitize)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Compiler la CLI et la bibliothèque
+        run: cd tools/air && cargo build --release
+      - name: Tests Rust (formateur + corpus programs/syntax + spec exécutable + erreurs d'exécution)
+        run: cd tools/air && cargo test
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: "3.3"
+      - name: Tests Ruby
+        run: ruby tools/test_airdoc.rb
+      - name: La doc de la stdlib est à jour
+        run: ruby tools/airdoc.rb --check stdlib/*.air
+      - name: Les exemples sont formatés
+        run: tools/air/target/release/air fmt --check examples tests/programs
+      - name: Mémoire (ASan + UBSan, C généré par le compilateur Rust)
+        run: make sanitize
+
+  python-reference:
+    name: Compilateur Python (référence 1.x, facultatif)
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -13,21 +37,5 @@ jobs:
         with:
           python-version: "3.12"
       - run: pip install pytest
-      - uses: dtolnay/rust-toolchain@stable
-      - uses: ruby/setup-ruby@v1
-        with:
-          ruby-version: "3.3"
-      - name: Compiler le formateur (Rust)
-        run: cd tools/air && cargo build --release
-      - name: Tests Python (lexer, parser, checker, codegen, e2e, formateur)
+      - name: Tests du compilateur de référence
         run: python -m pytest -q
-      - name: Tests Rust
-        run: cd tools/air && cargo test
-      - name: Tests Ruby
-        run: ruby tools/test_airdoc.rb
-      - name: La doc de la stdlib est à jour
-        run: ruby tools/airdoc.rb --check stdlib/*.air
-      - name: Les exemples sont formatés
-        run: tools/air/target/release/air fmt --check examples tests/programs
-      - name: Mémoire (ASan + UBSan)
-        run: make sanitize

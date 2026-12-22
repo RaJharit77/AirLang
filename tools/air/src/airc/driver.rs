@@ -97,10 +97,11 @@ pub fn build_binary(filename: &Path, source: &str, output: &Path) -> Result<(), 
     let home = find_air_home().ok_or_else(|| {
         AirError::simple("Impossible de trouver le dossier d'installation d'AirLang (avec `runtime/`).\nAstuce : définissez la variable d'environnement AIR_HOME.")
     })?;
+    static TMP_COUNTER: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
     let tmp = std::env::temp_dir().join(format!(
         "airlang_{}_{}.c",
         std::process::id(),
-        std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map(|d| d.as_millis()).unwrap_or(0)
+        TMP_COUNTER.fetch_add(1, std::sync::atomic::Ordering::Relaxed)
     ));
     std::fs::write(&tmp, c_code)
         .map_err(|e| AirError::simple(format!("Impossible d'écrire le fichier temporaire {} : {e}", tmp.display())))?;
