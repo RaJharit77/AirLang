@@ -1,5 +1,31 @@
 # Journal des changements
 
+## 2.2.0
+
+Version « Python en moins » : le compilateur Rust est désormais **auto-vérifié** — construire,
+tester et contrôler AirLang ne demande plus Python. Aucun changement de langage, aucune
+incompatibilité.
+
+**Ajouts**
+- Le compilateur est exposé comme **bibliothèque Rust** (`tools/air/src/lib.rs`) : le pipeline
+  complet est utilisable et testable sans la CLI ni Python.
+- Nouvelle suite de **tests d'intégration Rust** (`tools/air/tests/corpus.rs`), portage de
+  `test_e2e.py`, `test_syntax_corpus.py` et `test_spec.py` :
+  corpus `tests/programs/` et `tests/syntax/` contre leurs `.expected` (normalement et sous
+  `AIR_GC_STRESS=1`), programmes d'erreurs d'exécution (messages et code de sortie), les 9 exemples
+  exécutables de `docs/spec.md` (la documentation ne peut pas mentir), et compilation C stricte
+  (`-Wall -Wextra -Werror`). `cargo test` : 20 tests.
+
+**Changements**
+- `make sanitize` génère le C avec le compilateur Rust (`air emit-c`) au lieu de Python.
+- La CI est réorganisée : le job principal fait tout en Rust (+ Ruby pour airdoc) ; les tests
+  Python passent dans un job séparé « compilateur de référence (1.x), facultatif ».
+- Correction : le fichier C temporaire de `air build` utilise un compteur unique (collision
+  possible entre compilations parallèles lancées dans la même milliseconde).
+
+**Python** reste uniquement comme référence 1.x (`compiler/`, `python3 -m compiler ...`) ; il n'est
+plus nécessaire à aucune étape de développement ni de CI.
+
 ## 2.1.0
 
 Version de la documentation : aucun changement de langage, aucune incompatibilité.
