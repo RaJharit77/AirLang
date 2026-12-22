@@ -1,5 +1,27 @@
 # Journal des changements
 
+## 2.3.0
+
+Version « gestionnaire de paquets » : AirLang a désormais des paquets par défaut et un outil pour
+les installer. Aucune incompatibilité pour les programmes existants.
+
+**Ajouts**
+- **Gestionnaire de paquets intégré à la CLI** : `air init`, `air packages`, `air add <paquet>`,
+  `air remove <paquet>`, `air install`. Le manifeste `project.air` (jusqu'ici décoratif) est lu et
+  écrit : la section `[packages]` enregistre nom et version de chaque dépendance.
+- **Dossier `air_modules/`** : les paquets installés s'importent comme des modules standard
+  (`import mathx` → `mathx.gcd(48, 18)`) ; le compilateur recherche `air_modules/` en remontant
+  depuis le fichier compilé, et l'aide en cas de module inconnu suggère `air add <nom>`.
+- **Quatre paquets intégrés** (`packages/`, écrits en AirLang, zéro dépendance) :
+  `mathx` (statistiques, pgcd/ppcm, nombres premiers, clamp…), `stringx` (slugify, repeat, count,
+  title, truncate…), `csv` (parse/encode avec échappement `""`), `json` (encodage + `decode_flat`
+  pour objets plats, `Result` en cas d'entrée malformée).
+- Tests : suite d'intégration du gestionnaire (`tools/air/tests/pkg.rs`, flux complet init → add →
+  run → remove → install) et tests unitaires du manifeste. `cargo test` : 26 tests.
+
+**Changements**
+- `air help` documente les nouvelles commandes ; version 2.3.0.
+
 ## 2.2.0
 
 Version « Python en moins » : le compilateur Rust est désormais **auto-vérifié** — construire,
