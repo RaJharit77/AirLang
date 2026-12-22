@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="public/airlang-logo.svg" alt="Logo AirLang" width="96" height="96" />
+</p>
+
 # AirLang
 
 > Simple comme respirer. Léger comme l'air.
