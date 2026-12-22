@@ -295,19 +295,36 @@ impl<'a> Loader<'a> {
             let module = if !is_file && SUPPORTED.contains(&path.as_str()) {
                 self.stdlib(&path)?
             } else if !is_file {
-                return Err(AirError::new(
-                    NAME,
-                    format!("module `{path}` introuvable"),
-                    line,
-                    column,
-                    filename,
-                    Some(source.to_string()),
-                    Some(format!(
-                        "modules standard : {} ; pour un fichier, écrivez le chemin : import \"./{path}\"",
-                        SUPPORTED.join(", ")
-                    )),
-                    span,
-                ));
+                // paquets installés par `air add` : air_modules/<nom>.air (recherché vers la racine)
+                let mut air_dir = base_dir.clone();
+                let mut pkg_path: Option<PathBuf> = None;
+                loop {
+                    let cand = air_dir.join("air_modules").join(format!("{path}.air"));
+                    if cand.is_file() {
+                        pkg_path = Some(cand);
+                        break;
+                    }
+                    if !air_dir.pop() {
+                        break;
+                    }
+                }
+                if let Some(pkg) = pkg_path {
+                    self.file(&pkg)?
+                } else {
+                    return Err(AirError::new(
+                        NAME,
+                        format!("module `{path}` introuvable"),
+                        line,
+                        column,
+                        filename,
+                        Some(source.to_string()),
+                        Some(format!(
+                            "modules standard : {} ; pour un fichier, écrivez le chemin : import \"./{path}\" ; pour installer un paquet : air add {path}",
+                            SUPPORTED.join(", ")
+                        )),
+                        span,
+                    ));
+                }
             } else {
                 let mut fpath = base_dir.join(&path);
                 if fpath.extension().map_or(true, |e| e != "air") {

@@ -18,6 +18,7 @@ use std::process::exit;
 use airc::ast::{self, NodeData, unwrap_export};
 use airc::driver;
 use airc::errors::AirError;
+use airc::pkg;
 
 fn main() {
     let args: Vec<String> = env::args().skip(1).collect();
@@ -36,6 +37,11 @@ fn main() {
         Some("build") => cmd_build(&args[1..]),
         Some("run") => cmd_run(&args[1..]),
         Some("test") => cmd_test(&args[1..]),
+        Some("init") => cmd_init(&args[1..]),
+        Some("packages") => cmd_packages(),
+        Some("add") => cmd_add(&args[1..]),
+        Some("remove") => cmd_remove(&args[1..]),
+        Some("install") => cmd_install(),
         Some(other) if other.ends_with(".air") => cmd_run(&args),
         Some(other) => {
             eprintln!("Erreur : commande inconnue `{other}`\n  = aide : `air help` liste les commandes");
@@ -53,6 +59,11 @@ Usage :
   air check <fichier.air> [...]    vérifie sans compiler
   air emit-c <fichier.air>         affiche le code C généré
   air test <fichier ou dossier>    exécute les fonctions test_*
+  air init [nom]                   crée un projet (project.air + main.air)
+  air packages                     liste les paquets intégrés (installé ?)
+  air add <paquet>                 installe un paquet dans air_modules/ et l'enregistre
+  air remove <paquet>              désinstalle un paquet
+  air install                      (ré)installe tous les paquets de project.air
   air fmt [--check] [--stdout] [--no-align] <fichiers ou dossiers>
                                    formate les fichiers .air (--check : ne modifie rien, code 1 si
                                    un fichier n'est pas formaté ; --no-align : n'aligne pas les champs)
@@ -437,4 +448,107 @@ fn cmd_fmt(args: &[String]) -> i32 {
         return 1;
     }
     0
+}
+
+fn cmd_init(args: &[String]) -> i32 {
+    if pkg::find_manifest().is_some() {
+        eprintln!("Erreur : project.air existe déjà (au-dessus du dossier courant)");
+        return 1;
+    }
+    let name = args
+        .first()
+        .cloned()
+        .unwrap_or_else(|| "mon_projet".to_string());
+    let manifest = pkg::manifest_template(&name);
+    if let Err(e) = fs::write("project.air", &manifest) {
+        eprintln!("Erreur : écriture de project.air impossible : {e}");
+        return 1;
+    }
+    if !Path::new("main.air").exists() {
+        let hello = "# Projet AirLang — point d'entrée\n\nfun main()\n    print(\"Bonjour, Monde !\")\nend\n\nmain()\n";
+        let _ = fs::write("main.air", hello);
+    }
+    println!("Projet « {name} » créé.");
+    println!("Ensuite : air add mathx    # installe un paquet dans air_modules/");
+    println!("           air run main.air");
+    0
+}
+
+fn cmd_packages() -> i32 {
+    match pkg::list_builtin() {
+        Ok(list) => {
+            if list.is_empty() {
+                println!("Aucun paquet intégré trouvé (dossier packages/).");
+                return 1;
+            }
+            println!("Paquets intégrés (air add <nom> pour installer) :");
+            for (name, version, installed) in list {
+                let state = if installed { "installé" } else { "-" };
+                println!("  {name:<10} v{version:<8} {state}");
+            }
+            0
+        }
+        Err(e) => {
+            eprintln!("Erreur : {e}");
+            1
+        }
+    }
+}
+
+fn cmd_add(args: &[String]) -> i32 {
+    let name = match args.first() {
+        Some(n) => n,
+        None => {
+            eprintln!("Erreur : aucun paquet à installer\n  = aide : air add <nom> (voir : air packages)");
+            return 2;
+        }
+    };
+    match pkg::install(name) {
+        Ok(version) => {
+            println!("{name} v{version} installé dans air_modules/.");
+            println!("Utilisation : import {name}  →  {name}.fonction(...)");
+            0
+        }
+        Err(e) => {
+            eprintln!("Erreur : {e}");
+            1
+        }
+    }
+}
+
+fn cmd_remove(args: &[String]) -> i32 {
+    let name = match args.first() {
+        Some(n) => n,
+        None => {
+            eprintln!("Erreur : aucun paquet à désinstaller\n  = aide : air remove <nom>");
+            return 2;
+        }
+    };
+    match pkg::remove(name) {
+        Ok(_) => {
+            println!("{name} désinstallé.");
+            0
+        }
+        Err(e) => {
+            eprintln!("Erreur : {e}");
+            1
+        }
+    }
+}
+
+fn cmd_install() -> i32 {
+    match pkg::install_all() {
+        Ok(done) => {
+            if done.is_empty() {
+                println!("Aucun paquet dans project.air ([packages] vide).");
+            } else {
+                println!("{} paquet(s) installé(s) : {}", done.len(), done.join(", "));
+            }
+            0
+        }
+        Err(e) => {
+            eprintln!("Erreur : {e}");
+            1
+        }
+    }
 }
