@@ -96,6 +96,22 @@ Référence complète et vérifiée par les tests : [docs/spec.md](docs/spec.md)
 
 - [Guide du langage, pas à pas](docs/guide/README.md) — pour découvrir AirLang chapitre par chapitre
 - [Spécification](docs/spec.md) · [Référence de la stdlib](docs/stdlib/)
-- [Propositions d'évolution](docs/propositions.md) — vers les débutants, les experts et les IA
+- [Ce qui différencie AirLang](docs/differentiation.md) · [Propositions d'évolution](docs/propositions.md)
 - [Audit et feuille de route](ROADMAP.md) · [Journal des changements](CHANGELOG.md)
 - [Code de conduite](CODE_OF_CONDUCT.md) · [Politique de sécurité](SECURITY.md)
+
+## Structure du dépôt
+
+```
+tools/air/         compilateur Rust + CLI `air` (run, build, check, emit-c, test, fmt, version)
+compiler/          compilateur Python de référence (1.x) ; airc.py à la racine est son point d'entrée
+runtime/           runtime C lié à chaque binaire (chaînes, listes, maps, GC, erreurs)
+stdlib/            modules standard en AirLang (io, math, string, list) via @native
+docs/              spec, guide (docs/guide/), doc stdlib (docs/stdlib/), propositions, différenciation
+docs/archive/      documents et outils historiques (anciennes specs, audit 1.0, formateur airfmt)
+examples/          programmes d'exemple et tests intégrés (examples/tests/)
+tests/             corpus de non-régression (syntax/, programs/) et suites Python (test_*.py)
+editors/vscode     extension VS Code (coloration syntaxique)
+tools/airdoc.rb    générateur de doc stdlib (Ruby) ; make docs / make docs-check
+```
+

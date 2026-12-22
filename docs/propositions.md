@@ -3,7 +3,8 @@
 > Ce document **propose** ; il ne promet rien. Rien ici n'est figé dans la syntaxe tant que ce n'est
 > pas accepté dans [ROADMAP.md](../ROADMAP.md) puis implémenté et testé. Les priorités « Après la
 > 1.0 » de la roadmap restent la base (génériques, clés de map, REPL, stdlib) ; ce document les
-> prolonge en les classant par **public visé**.
+> prolonge en les classant par **public visé**. Pour la comparaison avec les autres langages et les
+> propositions les plus différenciantes, voir [differentiation.md](differentiation.md).
 
 Fil conducteur : une fonctionnalité n'est acceptée que si elle rend le langage **plus facile à
 comprendre** — pour une personne qui débute, pour une personne expérimentée, ou pour un programme
