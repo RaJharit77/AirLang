@@ -6,7 +6,7 @@
 > Simple comme respirer. Léger comme l'air.
 
 AirLang est un langage lisible, à typage progressif, qui se compile en C puis en binaire natif.
-Fichiers sources : `.air`. État actuel : **2.2.0 (stable)**.
+Fichiers sources : `.air`. État actuel : **2.3.0 (stable)**.
 
 ## Installation
 
@@ -32,7 +32,30 @@ air fmt examples                  # formate (aligne les champs de blueprint)
 air fmt --check examples          # vérifie le format (utile en CI)
 ```
 
-Le compilateur Python est conservé dans `compiler/` comme référence historique : `python3 -m compiler run|check|build fichier.air` donne les mêmes résultats (PYTHONPATH à la racine du dépôt).
+Sans Rust : `python3 -m compiler run|check|build fichier.air` — le compilateur Python est conservé
+dans `compiler/` comme référence historique (il n'est plus nécessaire à aucune étape).
+
+## Gestion des paquets
+
+Un projet AirLang est décrit par `project.air` ; les paquets installés vivent dans `air_modules/`
+et s'importent comme des modules (`import mathx` → `mathx.gcd(48, 18)`).
+
+```bash
+air init mon_projet      # crée project.air + main.air
+air packages             # liste les paquets intégrés (installé ?)
+air add mathx            # installe dans air_modules/ et enregistre la version
+air remove mathx         # désinstalle
+air install              # (ré)installe tous les paquets de project.air
+```
+
+Paquets intégrés en 2.3 (écrits en AirLang, sans dépendance externe) :
+
+| Paquet | Contenu |
+|---|---|
+| `mathx` | moyennes/median/variance/écart-type, `gcd`/`lcm`, nombres premiers, `clamp`, `pow_int`, `sqrt_of` |
+| `stringx` | `repeat`, `reverse`, `count`, `title`, `pad_center`, `truncate`, `slugify`, `trim_left/right` |
+| `csv` | lecture/écriture de CSV (`parse` → `List[Map[String, String]]`, échappement `""`) |
+| `json` | encodage JSON (`from_map`, `from_str_list`…) et lecture d'objets plats (`decode_flat`) |
 
 ## Un exemple
 

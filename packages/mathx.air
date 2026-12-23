@@ -1,0 +1,173 @@
+# mathx — utilitaires mathématiques pour AirLang
+# version : 1.0.0
+#
+# Toutes les fonctions sont pures et déterministes. Les fonctions qui peuvent
+# n'avoir pas de réponse (liste vide) renvoient un optionnel `Float?`.
+
+export const PI = 3.141592653589793
+export const E = 2.718281828459045
+
+export fun clamp(v: Float, lo: Float, hi: Float) -> Float
+    if v < lo
+        return lo
+    end
+    if v > hi
+        return hi
+    end
+    return v
+end
+
+export fun min_of(xs: List[Float]) -> Float?
+    if xs.length() == 0
+        return null
+    end
+    best = xs.first()
+    for x in xs
+        if x < best
+            best = x
+        end
+    end
+    return best
+end
+
+export fun max_of(xs: List[Float]) -> Float?
+    if xs.length() == 0
+        return null
+    end
+    best = xs.first()
+    for x in xs
+        if x > best
+            best = x
+        end
+    end
+    return best
+end
+
+export fun sum(xs: List[Float]) -> Float
+    total = 0.0
+    for x in xs
+        total += x
+    end
+    return total
+end
+
+export fun mean(xs: List[Float]) -> Float?
+    if xs.length() == 0
+        return null
+    end
+    return sum(xs) / xs.length()
+end
+
+export fun median(xs: List[Float]) -> Float?
+    n = xs.length()
+    if n == 0
+        return null
+    end
+    trie = xs.sort()
+    mid = (n - 1) / 2
+    if n % 2 == 1
+        return trie[mid]
+    end
+    return (trie[mid] + trie[mid + 1]) / 2.0
+end
+
+export fun variance(xs: List[Float]) -> Float?
+    m = mean(xs)
+    if m == null
+        return null
+    end
+    acc = 0.0
+    for x in xs
+        diff = x - m
+        acc += diff * diff
+    end
+    return acc / xs.length()
+end
+
+export fun stddev(xs: List[Float]) -> Float?
+    v = variance(xs)
+    if v == null
+        return null
+    end
+    return sqrt_of(v)
+end
+
+export fun sqrt_of(x: Float) -> Float
+    if x <= 0.0
+        return 0.0
+    end
+    guess = x
+    for i in 0..40
+        guess = (guess + x / guess) / 2.0
+    end
+    return guess
+end
+
+export fun pow_int(base: Int, exp: Int) -> Int
+    if exp < 0
+        return 0
+    end
+    result = 1
+    for i in 0..exp
+        result *= base
+    end
+    return result
+end
+
+export fun abs_int(a: Int) -> Int
+    if a < 0
+        return 0 - a
+    end
+    return a
+end
+
+export fun gcd(a: Int, b: Int) -> Int
+    x = abs_int(a)
+    y = abs_int(b)
+    while y != 0
+        r = x % y
+        x = y
+        y = r
+    end
+    return x
+end
+
+export fun lcm(a: Int, b: Int) -> Int
+    if a == 0 or b == 0
+        return 0
+    end
+    return abs_int(a) / gcd(a, b) * abs_int(b)
+end
+
+export fun is_prime(n: Int) -> Bool
+    if n < 2
+        return false
+    end
+    if n < 4
+        return true
+    end
+    if n % 2 == 0
+        return false
+    end
+    i = 3
+    while i * i <= n
+        if n % i == 0
+            return false
+        end
+        i += 2
+    end
+    return true
+end
+
+export fun primes_up_to(n: Int) -> List[Int]
+    result: List[Int] = []
+    for k in 2..n
+        if is_prime(k)
+            result.append(k)
+        end
+    end
+    if n >= 2 and is_prime(n)
+        result.append(n)
+    end
+    return result
+end
