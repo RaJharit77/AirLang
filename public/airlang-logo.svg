@@ -1,7 +1,11 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" role="img" aria-labelledby="airlang-logo-title">
   <title id="airlang-logo-title">AirLang</title>
   <rect width="48" height="48" rx="14" fill="#000000"/>
-  <path d="M9 14h16a6 6 0 0 1 0 12H9" stroke="#2DD4BF" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
-  <path d="M9 29h9" stroke="#3B82F6" stroke-width="3" stroke-linecap="round"/>
-  <path d="M15 40h16a6 6 0 0 0 0-12h-6" stroke="#E11D48" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+  <g transform="translate(2.5 2.7)">
+    <g transform="translate(21.5 21.5) scale(1.12) translate(-21.5 -21.5)">
+      <path d="M8 33 20 11a3 3 0 0 1 5 0l10 22" stroke="#2DD4BF" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+    </g>
+    <path d="M18 29v-8c0-2 2-3 4-3h2c3 0 4 2 4 5" stroke="#3B82F6" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+    <path d="M10 34c7-3 17-3 24 0" stroke="#EF4444" stroke-width="3" stroke-linecap="round" fill="none"/>
+  </g>
 </svg>
