@@ -13,9 +13,9 @@ import pytest
 
 from compiler.lexer import Lexer, TokenType
 
-ROOT = os.path.normpath(os.path.join(os.path.dirname(__file__), ".."))
-AIR = next((p for p in (os.path.join(ROOT, "tools", "air", "target", "release", "air"),
-                        os.path.join(ROOT, "tools", "air", "target", "debug", "air"))
+ROOT = os.path.normpath(os.path.join(os.path.dirname(__file__), "..", "..", ".."))
+AIR = next((p for p in (os.path.join(ROOT, "compiler", "target", "release", "air"),
+                        os.path.join(ROOT, "compiler", "target", "debug", "air"))
             if os.path.exists(p)), None)
 
 pytestmark = pytest.mark.skipif(AIR is None, reason="binaire `air` non compilé (cargo build --release)")

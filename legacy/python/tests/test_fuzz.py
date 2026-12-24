@@ -17,7 +17,7 @@ import pytest
 from compiler import driver
 from compiler.errors import AirError
 
-ROOT = os.path.join(os.path.dirname(__file__), "..")
+ROOT = os.path.join(os.path.dirname(__file__), "..", "..", "..")
 FILES = sorted(glob.glob(os.path.join(ROOT, "tests", "syntax", "*.air")))
 JUNK = ["end", "(", ")", "[", "]", "{", "}", '"', "=>", "?", "fun", "match", "null", "..", ":", ",", "@", "\\", "#", "1.5", "->"]
 

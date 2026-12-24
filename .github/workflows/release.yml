@@ -59,7 +59,7 @@ jobs:
           targets: ${{ matrix.target }}
 
       - name: Compiler air en mode release
-        working-directory: tools/air
+        working-directory: compiler
         shell: bash
         run: |
           if [ -n "${{ matrix.target }}" ]; then
@@ -74,11 +74,11 @@ jobs:
           dir="airlang-${{ matrix.name }}"
           mkdir -p "dist/$dir/bin"
           if [ -n "${{ matrix.target }}" ]; then
-            cp "tools/air/target/${{ matrix.target }}/release/air" "dist/$dir/bin/"
+            cp "compiler/target/${{ matrix.target }}/release/air" "dist/$dir/bin/"
           else
-            cp tools/air/target/release/air "dist/$dir/bin/"
+            cp compiler/target/release/air "dist/$dir/bin/"
           fi
-          cp -r runtime stdlib packages "dist/$dir/"
+          cp -r runtime stdlib packages editors "dist/$dir/"
           tar -czf "dist/airlang-${{ matrix.name }}.tar.gz" -C dist "$dir"
 
       - name: Packager (zip)
@@ -87,8 +87,8 @@ jobs:
         run: |
           $dir = "airlang-${{ matrix.name }}"
           New-Item -ItemType Directory -Force -Path "dist/$dir/bin" | Out-Null
-          Copy-Item "tools/air/target/release/air.exe" "dist/$dir/bin/"
-          Copy-Item -Recurse runtime, stdlib, packages "dist/$dir/"
+          Copy-Item "compiler/target/release/air.exe" "dist/$dir/bin/"
+          Copy-Item -Recurse runtime, stdlib, packages, editors "dist/$dir/"
           Compress-Archive -Path "dist/$dir" -DestinationPath "dist/airlang-${{ matrix.name }}.zip"
 
       - name: Publier l'archive (avec réessais)

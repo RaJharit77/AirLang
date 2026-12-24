@@ -15,7 +15,7 @@ from compiler import driver
 
 pytestmark = pytest.mark.skipif(driver.find_c_compiler() is None, reason="aucun compilateur C")
 
-ROOT = os.path.join(os.path.dirname(__file__), "..")
+ROOT = os.path.join(os.path.dirname(__file__), "..", "..", "..")
 DOCS = ["docs/spec.md", "README.md"]
 BLOCK = re.compile(r"```(air-run|air)\n(.*?)```(?:\n```text\n(.*?)```)?", re.S)
 

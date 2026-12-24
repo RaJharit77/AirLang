@@ -1,0 +1,52 @@
+{
+  "import module": {
+    "prefix": "import",
+    "body": ["import ${1:io}"],
+    "description": "Importer un module"
+  },
+  "function": {
+    "prefix": "fun",
+    "body": ["fun ${1:name}(${2:args})", "\t${3:pass}", "end"],
+    "description": "Déclaration de fonction"
+  },
+  "blueprint": {
+    "prefix": "blueprint",
+    "body": ["blueprint ${1:Name}", "\t${2:field: String}", "\tfun ${3:method}()", "\t\t${4:pass}", "\tend", "end"],
+    "description": "Blueprint (classe)"
+  },
+  "trait": {
+    "prefix": "trait",
+    "body": ["trait ${1:Name}", "\tfun ${2:method}()", "end"],
+    "description": "Trait"
+  },
+  "if/then/end": {
+    "prefix": "if",
+    "body": ["if ${1:condition} then", "\t${2:pass}", "end"],
+    "description": "Condition"
+  },
+  "if/else": {
+    "prefix": "ifelse",
+    "body": ["if ${1:condition} then", "\t${2:pass}", "else", "\t${3:pass}", "end"],
+    "description": "Condition avec sinon"
+  },
+  "for in": {
+    "prefix": "for",
+    "body": ["for ${1:x} in ${2:items}", "\t${3:pass}", "end"],
+    "description": "Boucle for"
+  },
+  "while": {
+    "prefix": "while",
+    "body": ["while ${1:condition}", "\t${2:pass}", "end"],
+    "description": "Boucle while"
+  },
+  "match": {
+    "prefix": "match",
+    "body": ["match ${1:value}", "\t${2:pattern} then", "\t\t${3:pass}", "end"],
+    "description": "Filtrage par motif"
+  },
+  "try/catch": {
+    "prefix": "try",
+    "body": ["try", "\t${1:pass}", "catch ${2:e}", "\t${3:pass}", "end"],
+    "description": "Gestion d'erreur"
+  }
+}

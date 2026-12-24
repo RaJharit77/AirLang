@@ -45,7 +45,7 @@ install_layout() {
     [ -x "$src/bin/air" ] || { log "Erreur : binaire air introuvable dans $src"; return 1; }
     mkdir -p "$DEST/bin"
     cp "$src/bin/air" "$DEST/bin/air"
-    for d in runtime stdlib packages; do
+    for d in runtime stdlib packages editors; do
         if [ -d "$src/$d" ]; then
             rm -rf "$DEST/$d"
             cp -r "$src/$d" "$DEST/$d"
@@ -74,24 +74,32 @@ build_from_source() {
     command -v git >/dev/null 2>&1 || { log "Erreur : git est requis — https://git-scm.com"; return 1; }
     command -v cargo >/dev/null 2>&1 || { log "Erreur : Rust (cargo) est requis — https://rustup.rs"; return 1; }
     tmp=$(mktemp -d)
-    if [ -d "$REPO" ]; then
+    install_vscode_extension() {
+    command -v code >/dev/null 2>&1 || return 0
+    [ -d "$DEST/editors/vscode" ] || return 0
+    if code --install-extension "$DEST/editors/vscode" >/dev/null 2>&1; then
+        log "Extension VS Code installée (coloration syntaxique et snippets AirLang)."
+    fi
+}
+
+if [ -d "$REPO" ]; then
         git clone --quiet "$REPO" "$tmp/airlang"
     else
         git clone --quiet --depth 1 "https://github.com/$REPO" "$tmp/airlang"
     fi
-    if ! (cd "$tmp/airlang/tools/air" && cargo build --release --quiet); then
+    if ! (cd "$tmp/airlang/compiler" && cargo build --release --quiet); then
         rm -rf "$tmp"
         log "Erreur : la compilation a échoué."
         return 1
     fi
-    if [ ! -x "$tmp/airlang/tools/air/target/release/air" ]; then
+    if [ ! -x "$tmp/airlang/compiler/target/release/air" ]; then
         rm -rf "$tmp"
         log "Erreur : binaire compilé introuvable."
         return 1
     fi
     mkdir -p "$tmp/pkg/bin"
-    cp "$tmp/airlang/tools/air/target/release/air" "$tmp/pkg/bin/"
-    for d in runtime stdlib packages; do
+    cp "$tmp/airlang/compiler/target/release/air" "$tmp/pkg/bin/"
+    for d in runtime stdlib packages editors; do
         cp -r "$tmp/airlang/$d" "$tmp/pkg/$d"
     done
     if ! install_layout "$tmp/pkg"; then
@@ -115,6 +123,14 @@ path_hint() {
     fi
 }
 
+install_vscode_extension() {
+    command -v code >/dev/null 2>&1 || return 0
+    [ -d "$DEST/editors/vscode" ] || return 0
+    if code --install-extension "$DEST/editors/vscode" >/dev/null 2>&1; then
+        log "Extension VS Code installée (coloration syntaxique et snippets AirLang)."
+    fi
+}
+
 if [ -d "$REPO" ]; then
     build_from_source && log "AirLang installé dans $DEST." || { log "Installation impossible."; exit 1; }
 elif try_release; then
@@ -127,4 +143,5 @@ else
 fi
 
 "$DEST/bin/air" version || true
+install_vscode_extension
 path_hint

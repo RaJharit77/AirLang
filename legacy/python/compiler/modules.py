@@ -24,7 +24,7 @@ from .lexer import Lexer
 from .parser import Parser
 from .astutil import binders as _binders, walk_replace as _walk_replace
 
-STDLIB_DIR = os.path.normpath(os.path.join(os.path.dirname(__file__), "..", "stdlib"))
+STDLIB_DIR = os.path.normpath(os.path.join(os.path.dirname(__file__), "..", "..", "..", "stdlib"))
 SUPPORTED = ("io", "math", "string", "list")   # modules de la bibliothèque standard
 
 

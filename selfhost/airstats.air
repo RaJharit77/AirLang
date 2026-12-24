@@ -1,0 +1,34 @@
+# airstats — outil de la chaîne AirLang écrit en AirLang (auto-hébergement).
+# Compte les lignes et les fonctions de la bibliothèque standard et des paquets,
+# c'est-à-dire le code AirLang embarqué dans le compilateur lui-même.
+# Exécution : air run selfhost/airstats.air
+
+import io
+import string
+
+fun stats(label: String, path: String)
+    if io.exists(path) then
+        content = io.read(path)
+        lines = io.lines(path)
+        funcs = string.count(content, "fun ")
+        padded_label = string.pad_right(label, 8, " ")
+        padded_path = string.pad_right(path, 22, " ")
+        print(padded_label + padded_path + "{len(lines)} lignes, {funcs} fonctions")
+    else
+        print(string.pad_right(label, 8, " ") + path + " : introuvable")
+    end
+end
+
+fun main()
+    print("AirLang — code AirLang embarqué dans le compilateur :")
+    stats("stdlib", "stdlib/io.air")
+    stats("stdlib", "stdlib/math.air")
+    stats("stdlib", "stdlib/string.air")
+    stats("stdlib", "stdlib/list.air")
+    stats("paquet", "packages/csv.air")
+    stats("paquet", "packages/json.air")
+    stats("paquet", "packages/mathx.air")
+    stats("paquet", "packages/stringx.air")
+end
+
+main()

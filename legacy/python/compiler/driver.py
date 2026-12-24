@@ -21,7 +21,7 @@ from .type_checker import TypeChecker
 
 __version__ = "1.0.1"
 
-RUNTIME_DIR = os.path.normpath(os.path.join(os.path.dirname(__file__), "..", "runtime"))
+RUNTIME_DIR = os.path.normpath(os.path.join(os.path.dirname(__file__), "..", "..", "..", "runtime"))
 
 
 class CompileErrors(Exception):

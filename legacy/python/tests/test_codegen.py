@@ -19,7 +19,8 @@ import traceback
 
 # ── Utilitaires ───────────────────────────────────────────────────────────────
 
-RUNTIME_DIR = os.path.join(os.path.dirname(__file__), "..", "runtime")
+ROOT = os.path.join(os.path.dirname(__file__), "..", "..", "..")
+RUNTIME_DIR = os.path.join(ROOT, "runtime")
 
 def compile_to_c(src: str) -> str:
     """Compile du code AirLang en code C (sans exécuter)."""

@@ -1,6 +1,6 @@
 [package]
 name = "air"
-version = "2.5.0"
+version = "2.6.0"
 edition = "2021"
 description = "AirLang 2.0 : compilateur complet en Rust (lexer, parser, vérificateur de types, codegen C) + CLI (run, build, check, emit-c, test, fmt)"
 license = "MIT"

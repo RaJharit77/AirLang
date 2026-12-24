@@ -72,35 +72,35 @@ pub fn find_air_home() -> Option<PathBuf> {
 pub const EMBEDDED: &[(&str, &str)] = &[
     (
         "runtime/air_runtime.h",
-        include_str!("../../../../runtime/air_runtime.h"),
+        include_str!("../../../runtime/air_runtime.h"),
     ),
     (
         "runtime/air_runtime.c",
-        include_str!("../../../../runtime/air_runtime.c"),
+        include_str!("../../../runtime/air_runtime.c"),
     ),
     (
         "runtime/air_stdlib.c",
-        include_str!("../../../../runtime/air_stdlib.c"),
+        include_str!("../../../runtime/air_stdlib.c"),
     ),
-    ("stdlib/io.air", include_str!("../../../../stdlib/io.air")),
-    ("stdlib/list.air", include_str!("../../../../stdlib/list.air")),
-    ("stdlib/math.air", include_str!("../../../../stdlib/math.air")),
+    ("stdlib/io.air", include_str!("../../../stdlib/io.air")),
+    ("stdlib/list.air", include_str!("../../../stdlib/list.air")),
+    ("stdlib/math.air", include_str!("../../../stdlib/math.air")),
     (
         "stdlib/string.air",
-        include_str!("../../../../stdlib/string.air"),
+        include_str!("../../../stdlib/string.air"),
     ),
-    ("packages/csv.air", include_str!("../../../../packages/csv.air")),
+    ("packages/csv.air", include_str!("../../../packages/csv.air")),
     (
         "packages/json.air",
-        include_str!("../../../../packages/json.air"),
+        include_str!("../../../packages/json.air"),
     ),
     (
         "packages/mathx.air",
-        include_str!("../../../../packages/mathx.air"),
+        include_str!("../../../packages/mathx.air"),
     ),
     (
         "packages/stringx.air",
-        include_str!("../../../../packages/stringx.air"),
+        include_str!("../../../packages/stringx.air"),
     ),
 ];
 

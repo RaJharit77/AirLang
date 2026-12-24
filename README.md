@@ -6,7 +6,7 @@
 > Simple comme respirer. Léger comme l'air.
 
 AirLang est un langage lisible, à typage progressif, qui se compile en C puis en binaire natif.
-Fichiers sources : `.air`. État actuel : **2.5.0 (stable)**.
+Fichiers sources : `.air`. État actuel : **2.6.0 (stable)**.
 
 ## Installation
 
@@ -43,6 +43,8 @@ binaires précompilés publiés à chaque version sur
 [GitHub Releases](https://github.com/RaJharit77/AirLang/releases) — Linux x86_64/arm64,
 macOS Intel/Apple Silicon, Windows x86_64 — et, à défaut, compile automatiquement depuis les
 sources dans un clone temporaire (git et Rust requis, rien à cloner à la main).
+Si l'interface en ligne de commande `code` (VS Code) est détectée, l'extension AirLang
+(coloration syntaxique, snippets) est installée automatiquement — voir [Extension VS Code](#extension-vs-code).
 
 ### Archive manuelle (sans script, façon Go)
 
@@ -61,11 +63,11 @@ Le dossier contient `air` ainsi que `runtime/`, `stdlib/` et `packages/` ; garde
 
 ```bash
 git clone https://github.com/RaJharit77/AirLang.git && cd AirLang
-cd tools/air && cargo build --release && cd ../..
-export PATH="$PWD/tools/air/target/release:$PATH"
+cd compiler && cargo build --release && cd ..
+export PATH="$PWD/compiler/target/release:$PATH"
 ```
 
-À partir de la 2.0.0, le compilateur est **écrit en Rust** (`tools/air/src/airc/`) : `air` n'a plus besoin de Python.
+À partir de la 2.0.0, le compilateur est **écrit en Rust** (`compiler/src/airc/`) : `air` n'a plus besoin de Python.
 
 ## Utilisation
 
@@ -79,8 +81,30 @@ air fmt examples                  # formate (aligne les champs de blueprint)
 air fmt --check examples          # vérifie le format (utile en CI)
 ```
 
-Sans Rust : `python3 -m compiler run|check|build fichier.air` — le compilateur Python est conservé
-dans `compiler/` comme référence historique (il n'est plus nécessaire à aucune étape).
+Sans Rust : `cd legacy/python && python3 -m compiler run|check|build fichier.air` — le compilateur
+Python est conservé dans `legacy/python/` comme référence historique 1.x (il n'est plus nécessaire
+à aucune étape).
+
+## Extension VS Code
+
+L'extension officielle vit dans [`editors/vscode/`](editors/vscode/) : coloration syntaxique des
+`.air` (mots-clés, types, interpolations `{x}`), snippets et appariement des blocs `fun … end`.
+Elle est installée automatiquement par `install.sh` / `install.ps1` quand VS Code est présent ;
+sinon, manuellement :
+
+```bash
+code --install-extension editors/vscode
+```
+
+Sur GitHub, les fichiers `.air` sont reconnus comme langage **AirLang** (`.gitattributes`) ; la
+couleur du langage dans la barre GitHub se fixe en amont — voir [docs/linguist.md](docs/linguist.md).
+
+## Auto-hébergement
+
+Une partie de la chaîne elle-même est écrite en AirLang : la stdlib et les paquets sont du code
+AirLang **embarqué dans le binaire du compilateur** (extraits dans `~/.airlang` au premier
+lancement), et l'outil `selfhost/airstats.air` est exécuté par `air` dans la CI pour vérifier que
+le compilateur tourne sur son propre code.
 
 ## Gestion des paquets
 
@@ -158,8 +182,8 @@ Référence complète et vérifiée par les tests : [docs/spec.md](docs/spec.md)
 
 | Outil | Langage | Rôle |
 |---|---|---|
-| compilateur (`tools/air/src/airc/`) | Rust | lexer → parser → vérificateur de types → génération de C |
-| compilateur (`compiler/`) | Python | référence historique (1.x), mêmes garanties d'erreurs |
+| compilateur (`compiler/src/airc/`) | Rust | lexer → parser → vérificateur de types → génération de C |
+| référence Python (`legacy/python/compiler/`) | Python | référence historique (1.x), mêmes garanties d'erreurs |
 | runtime (`runtime/`) | C | chaînes, listes, maps, erreurs d'exécution |
 | `airdoc` (`tools/airdoc.rb`) | Ruby | génère `docs/stdlib/*.md` depuis les commentaires `##` |
 
@@ -176,15 +200,17 @@ Référence complète et vérifiée par les tests : [docs/spec.md](docs/spec.md)
 ## Structure du dépôt
 
 ```
-tools/air/         compilateur Rust + CLI `air` (run, build, check, emit-c, test, fmt, version)
-compiler/          compilateur Python de référence (1.x) ; airc.py à la racine est son point d'entrée
+compiler/          compilateur Rust + CLI `air` (run, build, check, emit-c, test, fmt, version, add)
+legacy/python/     compilateur Python de référence (1.x) et sa suite de tests ; airc.py est son point d'entrée
 runtime/           runtime C lié à chaque binaire (chaînes, listes, maps, GC, erreurs)
 stdlib/            modules standard en AirLang (io, math, string, list) via @native
+packages/          paquets intégrés en AirLang (csv, json, mathx, stringx)
+selfhost/          outils de la chaîne écrits en AirLang (exécutés par la CI)
 docs/              spec, guide (docs/guide/), doc stdlib (docs/stdlib/), propositions, différenciation
 docs/archive/      documents et outils historiques (anciennes specs, audit 1.0, formateur airfmt)
 examples/          programmes d'exemple et tests intégrés (examples/tests/)
-tests/             corpus de non-régression (syntax/, programs/) et suites Python (test_*.py)
-editors/vscode     extension VS Code (coloration syntaxique)
+tests/             corpus de non-régression (syntax/, programs/)
+editors/vscode     extension VS Code (coloration, snippets)
 tools/airdoc.rb    générateur de doc stdlib (Ruby) ; make docs / make docs-check
 ```
 
