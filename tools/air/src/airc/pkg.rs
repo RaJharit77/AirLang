@@ -181,21 +181,35 @@ pub fn list_builtin() -> Result<Vec<(String, String, bool)>, String> {
 }
 
 pub fn installed_names() -> Result<Vec<String>, String> {
-    let manifest = load()?;
-    let mut names: Vec<String> = manifest
-        .packages
-        .iter()
-        .map(|(n, _)| n.clone())
-        .collect();
-    let dir = manifest.path.parent().unwrap_or(Path::new(".")).join("air_modules");
-    if let Ok(entries) = std::fs::read_dir(&dir) {
-        for e in entries.filter_map(|e| e.ok()) {
-            let p = e.path();
-            if p.extension().map(|x| x == "air").unwrap_or(false) {
-                let n = p.file_stem().unwrap().to_string_lossy().to_string();
-                if !names.contains(&n) {
-                    names.push(n);
+    let mut names: Vec<String> = Vec::new();
+    // entrées du manifeste, s'il existe
+    if let Some(path) = find_manifest() {
+        if let Ok(text) = std::fs::read_to_string(&path) {
+            for (n, _) in parse(&text, &path).packages {
+                names.push(n);
+            }
+        }
+    }
+    // dossier air_modules/, recherché vers la racine depuis le répertoire courant
+    if let Ok(mut dir) = std::env::current_dir() {
+        loop {
+            let mods = dir.join("air_modules");
+            if mods.is_dir() {
+                if let Ok(entries) = std::fs::read_dir(&mods) {
+                    for e in entries.filter_map(|e| e.ok()) {
+                        let p = e.path();
+                        if p.extension().map(|x| x == "air").unwrap_or(false) {
+                            let n = p.file_stem().unwrap().to_string_lossy().to_string();
+                            if !names.contains(&n) {
+                                names.push(n);
+                            }
+                        }
+                    }
                 }
+                break;
+            }
+            if !dir.pop() {
+                break;
             }
         }
     }

@@ -1,5 +1,27 @@
 # Journal des changements
 
+## 2.4.0
+
+Version « installation sans clone » : AirLang s'installe en une commande, comme les langages
+célèbres, sur n'importe quel OS. Aucun changement de langage, aucune incompatibilité.
+
+**Ajouts**
+- `install.sh` (Linux, macOS) et `install.ps1` (Windows) : installation en une commande
+  (`curl … | sh` / `iwr … | iex`). Les scripts utilisent d'abord les binaires précompilés de
+  GitHub Releases, puis retombent automatiquement sur une compilation depuis les sources dans un
+  clone **temporaire** — l'utilisateur ne clone jamais le dépôt à la main. Installation dans
+  `~/.airlang` (`%USERPROFILE%\.airlang`) : `bin/air` + `runtime/` + `stdlib/` + `packages/`,
+  avec ajout au PATH.
+- Workflow `.github/workflows/release.yml` : à chaque tag `v*`, publication de binaires
+  précompilés pour Linux x86_64/arm64, macOS Intel/Apple Silicon et Windows x86_64, chacun avec
+  le runtime C, la stdlib et les paquets embarqués (tar.gz, zip pour Windows).
+- README : section Installation réécrite (une ligne par OS, sources pour les contributeurs).
+- `air packages` fonctionne désormais hors projet (état « installé » déduit de `air_modules/`
+  ou du manifeste s'il existe).
+
+**Changements**
+- Version 2.4.0.
+
 ## 2.3.0
 
 Version « gestionnaire de paquets » : AirLang a désormais des paquets par défaut et un outil pour
