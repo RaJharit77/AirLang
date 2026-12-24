@@ -1,5 +1,36 @@
 # Journal des changements
 
+## 2.6.0
+
+Version « structure professionnelle » : le dépôt est réorganisé, le compilateur Rust est à sa
+place, le code AirLang fait partie de la chaîne, et les éditeurs reconnaissent le langage.
+Aucun changement de langage, aucune incompatibilité pour les programmes `.air`.
+
+**Restructuration du dépôt**
+- `compiler/` : le compilateur Rust et la CLI `air` (ancien `tools/air/`), avec un espace de
+  travail Cargo à la racine.
+- `legacy/python/` : le compilateur Python de référence 1.x et **toute** sa suite de tests
+  (`legacy/python/tests/`, 350 tests) — le dépôt en lui-même ne porte plus de code de
+  compilation Python.
+- `selfhost/` : outils de la chaîne écrits en AirLang. `selfhost/airstats.air` est exécuté par
+  `air` dans la CI (étape « Auto-hébergement ») : le compilateur exécute du code AirLang qui
+  mesure le code AirLang embarqué dans le compilateur (stdlib + paquets via `include_str!`).
+- `tests/` ne contient plus que le corpus (`.air` + `.expected`) ; Makefile, CI, installateurs
+  et docs mis à jour.
+
+**Éditeurs et GitHub**
+- Extension VS Code complétée (`editors/vscode/`) : snippets (`fun`, `blueprint`, `trait`,
+  `if/else`, `for`, `while`, `match`, `try/catch`, `import`), métadonnées à jour. Installée
+  **automatiquement** par `install.sh` / `install.ps1` quand la commande `code` est détectée,
+  et livrée dans les archives de release (`editors/`).
+- `.gitattributes` : `*.air linguist-language=AirLang` — GitHub affiche **AirLang** dans la
+  barre des langages ; `docs/linguist.md` documente la contribution upstream pour la couleur
+  turquoise (`#40E0D0`) dans `github-linguist/linguist`.
+
+**Interne**
+- Chemins embarqués du binaire autonome mis à jour pour la nouvelle arborescence ;
+  `cargo install --git https://github.com/RaJharit77/AirLang air` inchangé (membre `air`).
+
 ## 2.5.0
 
 Version « installation cargo » + workflow de release corrigé. Aucun changement de langage,
