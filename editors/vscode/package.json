@@ -1,8 +1,8 @@
 {
   "name": "airlang",
   "displayName": "AirLang",
-  "description": "Syntax highlighting for AirLang (.air)",
-  "version": "1.0.0",
+  "description": "AirLang language support: syntax highlighting, snippets, brackets",
+  "version": "1.1.0",
   "publisher": "airlang",
   "engines": { "vscode": "^1.60.0" },
   "categories": ["Programming Languages"],
@@ -17,6 +17,10 @@
       "language": "airlang",
       "scopeName": "source.air",
       "path": "./syntaxes/airlang.tmLanguage.json"
+    }],
+    "snippets": [{
+      "language": "airlang",
+      "path": "./snippets/air.json"
     }]
   }
 }

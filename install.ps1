@@ -14,7 +14,7 @@ $Dest = Join-Path $env:USERPROFILE ".airlang"
 function Add-Layout($src) {
     New-Item -ItemType Directory -Force -Path (Join-Path $Dest "bin") | Out-Null
     Copy-Item (Join-Path $src "bin\air.exe") (Join-Path $Dest "bin\air.exe") -Force
-    foreach ($d in @("runtime", "stdlib", "packages")) {
+    foreach ($d in @("runtime", "stdlib", "packages", "editors")) {
         $from = Join-Path $src $d
         if (Test-Path $from) {
             if (Test-Path (Join-Path $Dest $d)) {
@@ -75,5 +75,9 @@ if (($userPath -split ";") -notcontains $binDir) {
 }
 
 & (Join-Path $binDir "air.exe") version
+if ((Get-Command code -ErrorAction SilentlyContinue) -and (Test-Path (Join-Path $Dest "editors\vscode"))) {
+    code --install-extension (Join-Path $Dest "editors\vscode") 2>$null | Out-Null
+    Write-Host "Extension VS Code installée (coloration syntaxique et snippets AirLang)."
+}
 Write-Host "AirLang installé dans $Dest."
 Write-Host "Remarque : compiler des programmes nécessite gcc (MinGW-w64 — https://www.mingw-w64.org)."

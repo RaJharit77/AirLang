@@ -78,7 +78,7 @@ jobs:
           else
             cp compiler/target/release/air "dist/$dir/bin/"
           fi
-          cp -r runtime stdlib packages "dist/$dir/"
+          cp -r runtime stdlib packages editors "dist/$dir/"
           tar -czf "dist/airlang-${{ matrix.name }}.tar.gz" -C dist "$dir"
 
       - name: Packager (zip)
@@ -88,7 +88,7 @@ jobs:
           $dir = "airlang-${{ matrix.name }}"
           New-Item -ItemType Directory -Force -Path "dist/$dir/bin" | Out-Null
           Copy-Item "compiler/target/release/air.exe" "dist/$dir/bin/"
-          Copy-Item -Recurse runtime, stdlib, packages "dist/$dir/"
+          Copy-Item -Recurse runtime, stdlib, packages, editors "dist/$dir/"
           Compress-Archive -Path "dist/$dir" -DestinationPath "dist/airlang-${{ matrix.name }}.zip"
 
       - name: Publier l'archive (avec réessais)
