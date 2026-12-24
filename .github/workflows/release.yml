@@ -1,0 +1,66 @@
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    name: ${{ matrix.name }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: linux-x86_64
+            os: ubuntu-latest
+            archive: tar
+          - name: linux-aarch64
+            os: ubuntu-24.04-arm
+            archive: tar
+          - name: darwin-x86_64
+            os: macos-13
+            archive: tar
+          - name: darwin-aarch64
+            os: macos-14
+            archive: tar
+          - name: windows-x86_64
+            os: windows-latest
+            archive: zip
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Compiler air en mode release
+        run: cargo build --release --quiet
+        working-directory: tools/air
+
+      - name: Packager (tar.gz)
+        if: matrix.archive == 'tar'
+        run: |
+          dir="airlang-${{ matrix.name }}"
+          mkdir -p "dist/$dir/bin"
+          cp tools/air/target/release/air "dist/$dir/bin/"
+          cp -r runtime stdlib packages "dist/$dir/"
+          tar -czf "dist/airlang-${{ matrix.name }}.tar.gz" -C dist "$dir"
+
+      - name: Packager (zip)
+        if: matrix.archive == 'zip'
+        shell: pwsh
+        run: |
+          $dir = "airlang-${{ matrix.name }}"
+          New-Item -ItemType Directory -Force -Path "dist/$dir/bin" | Out-Null
+          Copy-Item "tools/air/target/release/air.exe" "dist/$dir/bin/"
+          Copy-Item -Recurse runtime, stdlib, packages "dist/$dir/"
+          Compress-Archive -Path "dist/$dir" -DestinationPath "dist/airlang-${{ matrix.name }}.zip"
+
+      - name: Publier sur GitHub Releases
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        shell: bash
+        run: |
+          tag="${GITHUB_REF#refs/tags/}"
+          gh release create "$tag" --generate-notes --title "$tag" 2>/dev/null || true
+          gh release upload "$tag" dist/airlang-* --clobber

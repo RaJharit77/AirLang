@@ -6,11 +6,33 @@
 > Simple comme respirer. Léger comme l'air.
 
 AirLang est un langage lisible, à typage progressif, qui se compile en C puis en binaire natif.
-Fichiers sources : `.air`. État actuel : **2.3.0 (stable)**.
+Fichiers sources : `.air`. État actuel : **2.4.0 (stable)**.
 
 ## Installation
 
-Prérequis : Rust (édition 2021+) et gcc (ou clang).
+Aucun clone nécessaire : AirLang s'installe en une commande, comme les langages célèbres.
+Compiler vos programmes nécessite gcc ou clang (sur Windows : MinGW-w64).
+
+### Linux et macOS
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/RaJharit77/AirLang/main/install.sh | sh
+```
+
+### Windows (PowerShell)
+
+```powershell
+iwr https://raw.githubusercontent.com/RaJharit77/AirLang/main/install.ps1 | iex
+```
+
+Le script installe `air` et sa bibliothèque (runtime C, stdlib, paquets) dans `~/.airlang`
+(Windows : `%USERPROFILE%\.airlang`), puis ajoute le binaire au PATH. Il utilise d'abord les
+binaires précompilés publiés à chaque version sur
+[GitHub Releases](https://github.com/RaJharit77/AirLang/releases) — Linux x86_64/arm64,
+macOS Intel/Apple Silicon, Windows x86_64 — et, à défaut, compile automatiquement depuis les
+sources dans un clone temporaire (git et Rust requis, rien à cloner à la main).
+
+### Depuis les sources (contributeurs)
 
 ```bash
 git clone https://github.com/RaJharit77/AirLang.git && cd AirLang
