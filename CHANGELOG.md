@@ -1,5 +1,30 @@
 # Journal des changements
 
+## 2.5.0
+
+Version « installation cargo » + workflow de release corrigé. Aucun changement de langage,
+aucune incompatibilité.
+
+**Ajouts**
+- Installation `cargo install --git https://github.com/RaJharit77/AirLang air` (tous OS,
+  comme les outils de l'écosystème Rust) : le binaire `air` est désormais **autonome** —
+  runtime C, stdlib et paquets intégrés sont embarqués via `include_str!` et extraits
+  automatiquement dans `~/.airlang` (`%USERPROFILE%\.airlang`) au premier lancement si
+  aucun dossier d'installation n'est trouvé. `AIR_HOME` reste prioritaire.
+- README : nouvelles sections « Via cargo » et « Archive manuelle (sans script, façon Go) ».
+
+**Corrections (CI/Release)**
+- Workflow `release.yml` : la course entre les 5 jobs de la matrice qui créaient chacun la
+  release (échec de publication, assets manquants) est éliminée — un job dédié
+  `create-release` crée la release une fois (idempotent), les builds ne font que publier
+  leur archive, avec 3 tentatives en cas d'erreur transitoire.
+- Le job macOS Intel n'utilise plus le runner `macos-13` (bloqué en file d'attente) :
+  cross-compilation `x86_64-apple-darwin` et `aarch64-apple-darwin` depuis `macos-latest`.
+
+**Interne**
+- Espace de travail Cargo à la racine (`Cargo.toml` + `Cargo.lock`, cible de build conservée
+  dans `tools/air/target`) : permet l'installation via `cargo install --git` du membre `air`.
+
 ## 2.4.0
 
 Version « installation sans clone » : AirLang s'installe en une commande, comme les langages

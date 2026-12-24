@@ -6,12 +6,24 @@
 > Simple comme respirer. Léger comme l'air.
 
 AirLang est un langage lisible, à typage progressif, qui se compile en C puis en binaire natif.
-Fichiers sources : `.air`. État actuel : **2.4.0 (stable)**.
+Fichiers sources : `.air`. État actuel : **2.5.0 (stable)**.
 
 ## Installation
 
-Aucun clone nécessaire : AirLang s'installe en une commande, comme les langages célèbres.
+Quatre façons d'installer AirLang, aucune ne demande de cloner le dépôt à la main.
 Compiler vos programmes nécessite gcc ou clang (sur Windows : MinGW-w64).
+
+### Via cargo (tous OS, façon Rust)
+
+Si Rust est installé (via [rustup](https://rustup.rs)), une commande suffit :
+
+```bash
+cargo install --git https://github.com/RaJharit77/AirLang air
+```
+
+Le binaire est **autonome** : le runtime C, la bibliothèque standard et les paquets intégrés
+sont embarqués dedans et extraits automatiquement dans `~/.airlang` au premier lancement.
+Il est installé dans `~/.cargo/bin`, déjà présent dans le PATH.
 
 ### Linux et macOS
 
@@ -31,6 +43,19 @@ binaires précompilés publiés à chaque version sur
 [GitHub Releases](https://github.com/RaJharit77/AirLang/releases) — Linux x86_64/arm64,
 macOS Intel/Apple Silicon, Windows x86_64 — et, à défaut, compile automatiquement depuis les
 sources dans un clone temporaire (git et Rust requis, rien à cloner à la main).
+
+### Archive manuelle (sans script, façon Go)
+
+Téléchargez l'archive de votre plateforme depuis
+[la dernière version](https://github.com/RaJharit77/AirLang/releases/latest)
+(`airlang-<os>-<arch>.tar.gz` ou `.zip`), décompressez-la où vous voulez, puis :
+
+```bash
+export PATH="$PWD/airlang-linux-x86_64/bin:$PATH"
+```
+
+Le dossier contient `air` ainsi que `runtime/`, `stdlib/` et `packages/` ; gardez-les ensemble
+(ou laissez `air` extraire ce qu'il faut dans `~/.airlang` automatiquement).
 
 ### Depuis les sources (contributeurs)
 
