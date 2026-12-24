@@ -25,6 +25,8 @@ jobs:
         run: ruby tools/airdoc.rb --check stdlib/*.air
       - name: Les exemples sont formatés
         run: compiler/target/release/air fmt --check examples tests/programs
+      - name: Auto-hébergement (outil de la chaîne écrit en AirLang)
+        run: compiler/target/release/air run selfhost/airstats.air
       - name: Mémoire (ASan + UBSan, C généré par le compilateur Rust)
         run: make sanitize
 
