@@ -64,7 +64,75 @@ pub fn find_air_home() -> Option<PathBuf> {
             }
         }
     }
-    None
+    // 3. binaire autonome (ex. `cargo install`) : extraire les fichiers embarqués
+    materialize_home()
+}
+
+/// Fichiers embarqués dans le binaire : runtime, stdlib et paquets.
+pub const EMBEDDED: &[(&str, &str)] = &[
+    (
+        "runtime/air_runtime.h",
+        include_str!("../../../../runtime/air_runtime.h"),
+    ),
+    (
+        "runtime/air_runtime.c",
+        include_str!("../../../../runtime/air_runtime.c"),
+    ),
+    (
+        "runtime/air_stdlib.c",
+        include_str!("../../../../runtime/air_stdlib.c"),
+    ),
+    ("stdlib/io.air", include_str!("../../../../stdlib/io.air")),
+    ("stdlib/list.air", include_str!("../../../../stdlib/list.air")),
+    ("stdlib/math.air", include_str!("../../../../stdlib/math.air")),
+    (
+        "stdlib/string.air",
+        include_str!("../../../../stdlib/string.air"),
+    ),
+    ("packages/csv.air", include_str!("../../../../packages/csv.air")),
+    (
+        "packages/json.air",
+        include_str!("../../../../packages/json.air"),
+    ),
+    (
+        "packages/mathx.air",
+        include_str!("../../../../packages/mathx.air"),
+    ),
+    (
+        "packages/stringx.air",
+        include_str!("../../../../packages/stringx.air"),
+    ),
+];
+
+fn default_home() -> Option<PathBuf> {
+    #[cfg(windows)]
+    let home = std::env::var("USERPROFILE").ok()?;
+    #[cfg(not(windows))]
+    let home = std::env::var("HOME").ok()?;
+    Some(PathBuf::from(home).join(".airlang"))
+}
+
+fn materialize_home() -> Option<PathBuf> {
+    let root = default_home()?;
+    for (rel, content) in EMBEDDED {
+        let path = root.join(rel);
+        if path.exists() {
+            continue;
+        }
+        if let Some(parent) = path.parent() {
+            if std::fs::create_dir_all(parent).is_err() {
+                return None;
+            }
+        }
+        if std::fs::write(&path, content).is_err() {
+            return None;
+        }
+    }
+    if root.join("runtime").join("air_runtime.h").exists() {
+        Some(root)
+    } else {
+        None
+    }
 }
 
 fn find_c_compiler() -> Option<String> {

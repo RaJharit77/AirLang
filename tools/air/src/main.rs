@@ -51,7 +51,7 @@ fn main() {
     exit(code);
 }
 
-const HELP: &str = "AirLang — simple comme respirer (compilateur en Rust, v2.2).
+const HELP: &str = "AirLang — simple comme respirer (compilateur en Rust, v2.5).
 
 Usage :
   air run <fichier.air>            compile et exécute

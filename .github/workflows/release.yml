@@ -8,8 +8,25 @@ permissions:
   contents: write
 
 jobs:
+  create-release:
+    name: Créer la release
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Créer la release (une seule fois, idempotent)
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          tag="${GITHUB_REF#refs/tags/}"
+          if gh release view "$tag" >/dev/null 2>&1; then
+            echo "La release $tag existe déjà."
+          else
+            gh release create "$tag" --generate-notes --title "$tag"
+          fi
+
   build:
     name: ${{ matrix.name }}
+    needs: create-release
     runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
@@ -17,32 +34,50 @@ jobs:
         include:
           - name: linux-x86_64
             os: ubuntu-latest
+            target: ""
             archive: tar
           - name: linux-aarch64
             os: ubuntu-24.04-arm
+            target: ""
             archive: tar
           - name: darwin-x86_64
-            os: macos-13
+            os: macos-latest
+            target: x86_64-apple-darwin
             archive: tar
           - name: darwin-aarch64
-            os: macos-14
+            os: macos-latest
+            target: aarch64-apple-darwin
             archive: tar
           - name: windows-x86_64
             os: windows-latest
+            target: ""
             archive: zip
     steps:
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.target }}
+
       - name: Compiler air en mode release
-        run: cargo build --release --quiet
         working-directory: tools/air
+        shell: bash
+        run: |
+          if [ -n "${{ matrix.target }}" ]; then
+            cargo build --release --quiet --target "${{ matrix.target }}"
+          else
+            cargo build --release --quiet
+          fi
 
       - name: Packager (tar.gz)
         if: matrix.archive == 'tar'
         run: |
           dir="airlang-${{ matrix.name }}"
           mkdir -p "dist/$dir/bin"
-          cp tools/air/target/release/air "dist/$dir/bin/"
+          if [ -n "${{ matrix.target }}" ]; then
+            cp "tools/air/target/${{ matrix.target }}/release/air" "dist/$dir/bin/"
+          else
+            cp tools/air/target/release/air "dist/$dir/bin/"
+          fi
           cp -r runtime stdlib packages "dist/$dir/"
           tar -czf "dist/airlang-${{ matrix.name }}.tar.gz" -C dist "$dir"
 
@@ -56,11 +91,25 @@ jobs:
           Copy-Item -Recurse runtime, stdlib, packages "dist/$dir/"
           Compress-Archive -Path "dist/$dir" -DestinationPath "dist/airlang-${{ matrix.name }}.zip"
 
-      - name: Publier sur GitHub Releases
+      - name: Publier l'archive (avec réessais)
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         shell: bash
         run: |
           tag="${GITHUB_REF#refs/tags/}"
-          gh release create "$tag" --generate-notes --title "$tag" 2>/dev/null || true
-          gh release upload "$tag" dist/airlang-* --clobber
+          asset="dist/airlang-${{ matrix.name }}"
+          if [ "${{ matrix.archive }}" = "zip" ]; then
+            asset="$asset.zip"
+          else
+            asset="$asset.tar.gz"
+          fi
+          for essai in 1 2 3; do
+            if gh release upload "$tag" "$asset" --clobber; then
+              echo "Publié : $asset"
+              exit 0
+            fi
+            echo "Tentative $essai échouée, nouvel essai dans 15 s…"
+            sleep 15
+          done
+          echo "Échec de la publication de $asset"
+          exit 1
