@@ -1,0 +1,79 @@
+# install.ps1 — installe AirLang (Windows) sans cloner le dépôt à la main.
+#
+#   iwr https://raw.githubusercontent.com/RaJharit77/AirLang/main/install.ps1 | iex
+#
+# 1. essaie le binaire précompilé de la dernière version (GitHub Releases) ;
+# 2. sinon, compile depuis les sources dans un clone temporaire (git + Rust requis).
+# Installation dans %USERPROFILE%\.airlang : bin\air.exe + runtime\ + stdlib\ + packages\,
+# puis ajout du dossier bin au PATH utilisateur.
+$ErrorActionPreference = "Stop"
+
+$Repo = "RaJharit77/AirLang"
+$Dest = Join-Path $env:USERPROFILE ".airlang"
+
+function Add-Layout($src) {
+    New-Item -ItemType Directory -Force -Path (Join-Path $Dest "bin") | Out-Null
+    Copy-Item (Join-Path $src "bin\air.exe") (Join-Path $Dest "bin\air.exe") -Force
+    foreach ($d in @("runtime", "stdlib", "packages")) {
+        $from = Join-Path $src $d
+        if (Test-Path $from) {
+            if (Test-Path (Join-Path $Dest $d)) {
+                Remove-Item -Recurse -Force (Join-Path $Dest $d)
+            }
+            Copy-Item -Recurse $from (Join-Path $Dest $d)
+        }
+    }
+}
+
+$installed = $false
+$tmp = Join-Path $env:TEMP ("airlang-install-" + [guid]::NewGuid())
+try {
+    $url = "https://github.com/$Repo/releases/latest/download/airlang-windows-x86_64.zip"
+    $zip = Join-Path $tmp "airlang.zip"
+    New-Item -ItemType Directory -Force -Path $tmp | Out-Null
+    Write-Host "Téléchargement du binaire précompilé (windows-x86_64)…"
+    Invoke-WebRequest -Uri $url -OutFile $zip -UseBasicParsing
+    Expand-Archive -Path $zip -DestinationPath $tmp -Force
+    $dir = Get-ChildItem $tmp -Directory -Filter "airlang-*" | Select-Object -First 1
+    if ($dir) {
+        Add-Layout $dir.FullName
+        $installed = $true
+    }
+} catch {
+    Write-Host "Aucun binaire précompilé : compilation depuis les sources (git + Rust requis)…"
+} finally {
+    if (Test-Path $tmp) { Remove-Item -Recurse -Force $tmp -ErrorAction SilentlyContinue }
+}
+
+if (-not $installed) {
+    if (-not (Get-Command git -ErrorAction SilentlyContinue)) {
+        throw "git est requis — https://git-scm.com"
+    }
+    if (-not (Get-Command cargo -ErrorAction SilentlyContinue)) {
+        throw "Rust (cargo) est requis — https://rustup.rs"
+    }
+    $src = Join-Path $env:TEMP ("airlang-src-" + [guid]::NewGuid())
+    git clone --quiet --depth 1 "https://github.com/$Repo" $src
+    Push-Location (Join-Path $src "tools\air")
+    cargo build --release --quiet
+    Pop-Location
+    $pkg = Join-Path $env:TEMP ("airlang-pkg-" + [guid]::NewGuid())
+    New-Item -ItemType Directory -Force -Path (Join-Path $pkg "bin") | Out-Null
+    Copy-Item (Join-Path $src "tools\air\target\release\air.exe") (Join-Path $pkg "bin\")
+    Copy-Item -Recurse (Join-Path $src "runtime") (Join-Path $pkg "runtime")
+    Copy-Item -Recurse (Join-Path $src "stdlib") (Join-Path $pkg "stdlib")
+    Copy-Item -Recurse (Join-Path $src "packages") (Join-Path $pkg "packages")
+    Add-Layout $pkg
+    Remove-Item -Recurse -Force $src, $pkg -ErrorAction SilentlyContinue
+}
+
+$binDir = Join-Path $Dest "bin"
+$userPath = [Environment]::GetEnvironmentVariable("Path", "User")
+if (($userPath -split ";") -notcontains $binDir) {
+    [Environment]::SetEnvironmentVariable("Path", "$userPath;$binDir", "User")
+    Write-Host "Ajouté au PATH utilisateur : $binDir (redémarrez le terminal pour l'utiliser)."
+}
+
+& (Join-Path $binDir "air.exe") version
+Write-Host "AirLang installé dans $Dest."
+Write-Host "Remarque : compiler des programmes nécessite gcc (MinGW-w64 — https://www.mingw-w64.org)."
