@@ -13,9 +13,9 @@ jobs:
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@stable
       - name: Compiler la CLI et la bibliothèque
-        run: cd tools/air && cargo build --release
+        run: cd compiler && cargo build --release
       - name: Tests Rust (formateur + corpus programs/syntax + spec exécutable + erreurs d'exécution)
-        run: cd tools/air && cargo test
+        run: cd compiler && cargo test
       - uses: ruby/setup-ruby@v1
         with:
           ruby-version: "3.3"
@@ -24,7 +24,7 @@ jobs:
       - name: La doc de la stdlib est à jour
         run: ruby tools/airdoc.rb --check stdlib/*.air
       - name: Les exemples sont formatés
-        run: tools/air/target/release/air fmt --check examples tests/programs
+        run: compiler/target/release/air fmt --check examples tests/programs
       - name: Mémoire (ASan + UBSan, C généré par le compilateur Rust)
         run: make sanitize
 
@@ -38,4 +38,4 @@ jobs:
           python-version: "3.12"
       - run: pip install pytest
       - name: Tests du compilateur de référence
-        run: python -m pytest -q
+        run: python -m pytest -q legacy/python/tests

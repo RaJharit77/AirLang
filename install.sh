@@ -79,18 +79,18 @@ build_from_source() {
     else
         git clone --quiet --depth 1 "https://github.com/$REPO" "$tmp/airlang"
     fi
-    if ! (cd "$tmp/airlang/tools/air" && cargo build --release --quiet); then
+    if ! (cd "$tmp/airlang/compiler" && cargo build --release --quiet); then
         rm -rf "$tmp"
         log "Erreur : la compilation a échoué."
         return 1
     fi
-    if [ ! -x "$tmp/airlang/tools/air/target/release/air" ]; then
+    if [ ! -x "$tmp/airlang/compiler/target/release/air" ]; then
         rm -rf "$tmp"
         log "Erreur : binaire compilé introuvable."
         return 1
     fi
     mkdir -p "$tmp/pkg/bin"
-    cp "$tmp/airlang/tools/air/target/release/air" "$tmp/pkg/bin/"
+    cp "$tmp/airlang/compiler/target/release/air" "$tmp/pkg/bin/"
     for d in runtime stdlib packages; do
         cp -r "$tmp/airlang/$d" "$tmp/pkg/$d"
     done

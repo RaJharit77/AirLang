@@ -19,7 +19,7 @@ from compiler import driver
 
 pytestmark = pytest.mark.skipif(driver.find_c_compiler() is None, reason="aucun compilateur C")
 
-ROOT = os.path.join(os.path.dirname(__file__), "syntax")
+ROOT = os.path.join(os.path.dirname(__file__), "..", "..", "..", "tests", "syntax")
 PROGRAMS = sorted(p for p in glob.glob(os.path.join(ROOT, "**", "*.air"), recursive=True)
                   if os.path.exists(p[:-4] + ".expected"))
 

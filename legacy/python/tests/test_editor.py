@@ -9,7 +9,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 
 from compiler.lexer import KEYWORDS
 
-ROOT = os.path.join(os.path.dirname(__file__), "..", "editors", "vscode")
+ROOT = os.path.join(os.path.dirname(__file__), "..", "..", "..", "editors", "vscode")
 
 
 def load(rel):

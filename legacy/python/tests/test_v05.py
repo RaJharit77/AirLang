@@ -155,7 +155,7 @@ print(list.range(1, 5), list.sum([1, 2, 3]), list.max_int([3, 9, 2]), list.max_i
 
 
 def test_example_modules_runs():
-    root = os.path.join(os.path.dirname(__file__), "..", "examples", "modules", "main.air")
+    root = os.path.join(os.path.dirname(__file__), "..", "..", "..", "examples", "modules", "main.air")
     with open(root, encoding="utf-8") as f:
         c = driver.compile_to_c(f.read(), root)
     with tempfile.TemporaryDirectory() as tmp:

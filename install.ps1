@@ -54,12 +54,12 @@ if (-not $installed) {
     }
     $src = Join-Path $env:TEMP ("airlang-src-" + [guid]::NewGuid())
     git clone --quiet --depth 1 "https://github.com/$Repo" $src
-    Push-Location (Join-Path $src "tools\air")
+    Push-Location (Join-Path $src "compiler")
     cargo build --release --quiet
     Pop-Location
     $pkg = Join-Path $env:TEMP ("airlang-pkg-" + [guid]::NewGuid())
     New-Item -ItemType Directory -Force -Path (Join-Path $pkg "bin") | Out-Null
-    Copy-Item (Join-Path $src "tools\air\target\release\air.exe") (Join-Path $pkg "bin\")
+    Copy-Item (Join-Path $src "compiler\target\release\air.exe") (Join-Path $pkg "bin\")
     Copy-Item -Recurse (Join-Path $src "runtime") (Join-Path $pkg "runtime")
     Copy-Item -Recurse (Join-Path $src "stdlib") (Join-Path $pkg "stdlib")
     Copy-Item -Recurse (Join-Path $src "packages") (Join-Path $pkg "packages")

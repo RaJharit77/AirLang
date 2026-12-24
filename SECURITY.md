@@ -13,7 +13,7 @@ Seule la **dernière version publiée** est prise en charge par les correctifs d
 
 Le projet se compose de :
 
-- le **compilateur Rust** (`tools/air/src/airc/`) et la CLI `air` ;
+- le **compilateur Rust** (`compiler/src/airc/`) et la CLI `air` ;
 - le **runtime C** (`runtime/`) et la **bibliothèque standard** (`stdlib/`), embarqués dans les
   programmes compilés ;
 - le **compilateur Python de référence** (`compiler/`), conservé à titre de comparaison ;

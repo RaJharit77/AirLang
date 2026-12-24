@@ -1,2 +1,2 @@
 [build]
-target-dir = "tools/air/target"
+target-dir = "compiler/target"

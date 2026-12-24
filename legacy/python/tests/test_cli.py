@@ -4,8 +4,8 @@ import os
 import subprocess
 import sys
 
-ROOT = os.path.join(os.path.dirname(__file__), "..")
-AIRC = [sys.executable, os.path.join(ROOT, "airc.py")]
+ROOT = os.path.join(os.path.dirname(__file__), "..", "..", "..")
+AIRC = [sys.executable, os.path.join(os.path.dirname(__file__), "..", "airc.py")]
 HELLO = os.path.join(ROOT, "examples", "hello.air")
 
 

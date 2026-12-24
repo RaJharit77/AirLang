@@ -6,8 +6,8 @@ Prérequis : [Rust](https://rustup.rs) et gcc (ou clang). C'est tout.
 
 ```bash
 git clone https://github.com/RaJharit77/AirLang.git && cd AirLang
-cd tools/air && cargo build --release && cd ../..
-export PATH="$PWD/tools/air/target/release:$PATH"
+cd compiler && cargo build --release && cd ..
+export PATH="$PWD/compiler/target/release:$PATH"
 ```
 
 Vérifiez l'installation :

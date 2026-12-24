@@ -14,7 +14,7 @@ from compiler.driver import CompileErrors
 
 pytestmark = pytest.mark.skipif(driver.find_c_compiler() is None, reason="aucun compilateur C")
 
-ROOT = os.path.join(os.path.dirname(__file__), "..")
+ROOT = os.path.join(os.path.dirname(__file__), "..", "..", "..")
 
 
 def run_src(src: str, filename: str = "t.air"):
@@ -31,7 +31,8 @@ def prog(body: str, top: str = "") -> str:
 
 
 def cli(*args, cwd=ROOT):
-    return subprocess.run([sys.executable, "-m", "compiler", *args], capture_output=True, text=True,
+    airc = [sys.executable, os.path.join(os.path.dirname(__file__), "..", "airc.py")]
+    return subprocess.run(airc + list(args), capture_output=True, text=True,
                           cwd=cwd, timeout=120)
 
 

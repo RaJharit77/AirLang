@@ -16,7 +16,7 @@ from compiler import driver
 pytestmark = pytest.mark.skipif(driver.find_c_compiler() is None or sys.platform != "linux",
                                 reason="le GC n'est actif que sous Linux avec gcc/clang")
 
-ROOT = os.path.join(os.path.dirname(__file__), "..")
+ROOT = os.path.join(os.path.dirname(__file__), "..", "..", "..")
 
 
 def build(src: str, filename: str = "t.air") -> str:

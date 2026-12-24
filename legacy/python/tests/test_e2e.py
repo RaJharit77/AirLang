@@ -12,8 +12,8 @@ import pytest
 
 from compiler import driver
 
-ROOT = os.path.join(os.path.dirname(__file__), "..")
-PROGRAMS = os.path.join(os.path.dirname(__file__), "programs")
+ROOT = os.path.join(os.path.dirname(__file__), "..", "..", "..")
+PROGRAMS = os.path.join(ROOT, "tests", "programs")
 
 pytestmark = pytest.mark.skipif(driver.find_c_compiler() is None, reason="aucun compilateur C")
 

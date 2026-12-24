@@ -497,7 +497,7 @@ def test_unknown_module_and_member_errors():
 
 
 def test_calculator_example():
-    exe_src = open(os.path.join(os.path.dirname(__file__), "..", "examples", "calculator.air"), encoding="utf-8").read()
+    exe_src = open(os.path.join(os.path.dirname(__file__), "..", "..", "..", "examples", "calculator.air"), encoding="utf-8").read()
     o, e, code = run_src(exe_src, "10 + 5\n7 / 0\nsqrt 16\nquit\n")
     assert code == 0, e
     assert "= 15" in o and "Division par zéro" in o and "√16 = 4" in o

@@ -5,7 +5,7 @@ PY ?= python3
 
 help:
 	@echo "make test        tous les tests (Python, Rust, Ruby)"
-	@echo "make air         compile la CLI Rust (tools/air/target/release/air)"
+	@echo "make air         compile la CLI Rust (compiler/target/release/air)"
 	@echo "make docs        régénère docs/stdlib/*.md (Ruby)"
 	@echo "make fmt         formate les .air (examples, tests/programs, tests/syntax)"
 	@echo "make sanitize    exécute les programmes de test avec ASan + UBSan"
@@ -13,16 +13,16 @@ help:
 test: air test-py test-rust test-ruby
 
 test-py:
-	$(PY) -m pytest -q
+	$(PY) -m pytest -q legacy/python/tests
 
 test-rust:
-	cd tools/air && cargo test --quiet
+	cd compiler && cargo test --quiet
 
 test-ruby:
 	ruby tools/test_airdoc.rb
 
 air:
-	cd tools/air && cargo build --release --quiet
+	cd compiler && cargo build --release --quiet
 
 docs:
 	ruby tools/airdoc.rb stdlib/*.air
@@ -31,10 +31,10 @@ docs-check:
 	ruby tools/airdoc.rb --check stdlib/*.air
 
 fmt: air
-	tools/air/target/release/air fmt examples tests/programs tests/syntax
+	compiler/target/release/air fmt examples tests/programs tests/syntax
 
 fmt-check: air
-	tools/air/target/release/air fmt --check examples tests/programs tests/syntax
+	compiler/target/release/air fmt --check examples tests/programs tests/syntax
 
 # Mémoire : détecte accès hors limites et comportements indéfinis. `AIR_GC_STRESS=1 make sanitize` collecte à chaque allocation
 # (détecte une libération trop précoce du GC). Les fuites ne sont pas testées : le GC les récupère.
@@ -43,10 +43,10 @@ sanitize: air
 	@mkdir -p build/san
 	@for f in tests/programs/collections tests/programs/inheritance tests/programs/loops tests/programs/v04 tests/programs/traits tests/programs/optional_traits tests/syntax/functions tests/syntax/collections tests/syntax/oop tests/syntax/errors tests/syntax/optionals examples/modules/main examples/students; do \
 	  n=$$(basename $$f); \
-	  tools/air/target/release/air emit-c $$f.air > build/san/$$n.c; \
+	  compiler/target/release/air emit-c $$f.air > build/san/$$n.c; \
 	  gcc -std=gnu11 -g -O1 -fsanitize=address,undefined -w -Iruntime build/san/$$n.c runtime/air_runtime.c runtime/air_stdlib.c -lm -o build/san/$$n && \
 	  ASAN_OPTIONS=detect_leaks=0 build/san/$$n > /dev/null && echo "ok  $$n"; \
 	done
 
 clean:
-	rm -rf build tools/air/target .pytest_cache
+	rm -rf build compiler/target .pytest_cache

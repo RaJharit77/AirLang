@@ -14,7 +14,7 @@ from compiler.driver import CompileErrors
 
 pytestmark = pytest.mark.skipif(driver.find_c_compiler() is None, reason="aucun compilateur C")
 
-ROOT = os.path.join(os.path.dirname(__file__), "..")
+ROOT = os.path.join(os.path.dirname(__file__), "..", "..", "..")
 
 
 def run_src(src: str, filename: str = "t.air"):
@@ -193,7 +193,8 @@ def test_optional_trait_program_identical_under_gc_stress():
 # ── REPL ─────────────────────────────────────────────────────────────────────
 
 def repl(session: str):
-    r = subprocess.run([sys.executable, "-m", "compiler", "repl"], input=session, capture_output=True,
+    airc = os.path.join(os.path.dirname(__file__), "..", "airc.py")
+    r = subprocess.run([sys.executable, airc, "repl"], input=session, capture_output=True,
                        text=True, cwd=ROOT, timeout=180)
     assert r.returncode == 0, r.stderr
     return r.stdout

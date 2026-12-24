@@ -10,7 +10,7 @@ use std::process::Command;
 
 use air::airc::driver;
 
-const REPO: &str = concat!(env!("CARGO_MANIFEST_DIR"), "/../..");
+const REPO: &str = concat!(env!("CARGO_MANIFEST_DIR"), "/..");
 
 fn repo_path(rel: &str) -> PathBuf {
     Path::new(REPO).join(rel)
