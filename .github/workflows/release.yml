@@ -28,58 +28,69 @@ jobs:
     name: ${{ matrix.name }}
     needs: create-release
     runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
     strategy:
       fail-fast: false
       matrix:
         include:
           - name: linux-x86_64
             os: ubuntu-latest
-            target: ""
+            targets: ""
             archive: tar
           - name: linux-aarch64
             os: ubuntu-24.04-arm
-            target: ""
+            targets: ""
             archive: tar
-          - name: darwin-x86_64
+          # Un seul job macOS pour les deux cibles : une seule acquisition de runner,
+          # donc deux fois moins d'exposition à la saturation des runners arm64.
+          - name: darwin (x86_64 + aarch64)
             os: macos-latest
-            target: x86_64-apple-darwin
-            archive: tar
-          - name: darwin-aarch64
-            os: macos-latest
-            target: aarch64-apple-darwin
+            targets: "x86_64-apple-darwin aarch64-apple-darwin"
             archive: tar
           - name: windows-x86_64
             os: windows-latest
-            target: ""
+            targets: ""
             archive: zip
     steps:
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@stable
         with:
-          targets: ${{ matrix.target }}
+          targets: ${{ replace(matrix.targets, ' ', ',') }}
 
       - name: Compiler air en mode release
         working-directory: compiler
         shell: bash
         run: |
-          if [ -n "${{ matrix.target }}" ]; then
-            cargo build --release --quiet --target "${{ matrix.target }}"
-          else
-            cargo build --release --quiet
-          fi
+          for t in ${{ matrix.targets }}; do
+            if [ -n "$t" ]; then
+              echo "Compilation pour $t…"
+              cargo build --release --quiet --target "$t"
+            else
+              cargo build --release --quiet
+            fi
+          done
 
       - name: Packager (tar.gz)
         if: matrix.archive == 'tar'
         run: |
-          dir="airlang-${{ matrix.name }}"
-          mkdir -p "dist/$dir/bin"
-          if [ -n "${{ matrix.target }}" ]; then
-            cp "compiler/target/${{ matrix.target }}/release/air" "dist/$dir/bin/"
-          else
-            cp compiler/target/release/air "dist/$dir/bin/"
-          fi
-          cp -r runtime stdlib packages editors "dist/$dir/"
-          tar -czf "dist/airlang-${{ matrix.name }}.tar.gz" -C dist "$dir"
+          for t in ${{ matrix.targets }}; do
+            if [ -n "$t" ]; then
+              arch=$(echo "$t" | cut -d- -f1)
+              name="darwin-$arch"
+            else
+              name="${{ matrix.name }}"
+            fi
+            dir="airlang-$name"
+            mkdir -p "dist/$dir/bin"
+            if [ -n "$t" ]; then
+              cp "compiler/target/$t/release/air" "dist/$dir/bin/"
+            else
+              cp compiler/target/release/air "dist/$dir/bin/"
+            fi
+            cp -r runtime stdlib packages editors "dist/$dir/"
+            tar -czf "dist/airlang-$name.tar.gz" -C dist "$dir"
+          done
+          ls -la dist/
 
       - name: Packager (zip)
         if: matrix.archive == 'zip'
@@ -91,25 +102,20 @@ jobs:
           Copy-Item -Recurse runtime, stdlib, packages, editors "dist/$dir/"
           Compress-Archive -Path "dist/$dir" -DestinationPath "dist/airlang-${{ matrix.name }}.zip"
 
-      - name: Publier l'archive (avec réessais)
+      - name: Publier les archives (avec réessais)
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         shell: bash
         run: |
           tag="${GITHUB_REF#refs/tags/}"
-          asset="dist/airlang-${{ matrix.name }}"
-          if [ "${{ matrix.archive }}" = "zip" ]; then
-            asset="$asset.zip"
-          else
-            asset="$asset.tar.gz"
-          fi
+          assets=$(ls dist/airlang-*)
           for essai in 1 2 3; do
-            if gh release upload "$tag" "$asset" --clobber; then
-              echo "Publié : $asset"
+            if gh release upload "$tag" $assets --clobber; then
+              echo "Publié : $assets"
               exit 0
             fi
             echo "Tentative $essai échouée, nouvel essai dans 15 s…"
             sleep 15
           done
-          echo "Échec de la publication de $asset"
+          echo "Échec de la publication de $assets"
           exit 1

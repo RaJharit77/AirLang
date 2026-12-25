@@ -1,5 +1,19 @@
 # Journal des changements
 
+## 2.6.1
+
+Correctif CI uniquement ; aucun changement de langage, aucune incompatibilité.
+
+**Corrections (Release)**
+- Les jobs macOS (`darwin-x86_64`, `darwin-aarch64`) de la release 2.6.0 ont échoué sans
+  s'exécuter : « The job was not acquired by Runner of type hosted » — saturation des runners
+  macOS arm64 de GitHub (15 min de file d'attente, deux jobs en concurrence). La release
+  v2.6.0 est donc sortie sans les archives macOS.
+- Le workflow fusionne désormais les deux builds macOS en **un seul job** sur `macos-latest`
+  qui cross-compile `x86_64-apple-darwin` et `aarch64-apple-darwin`, puis publie les deux
+  archives : une seule acquisition de runner, deux fois moins d'exposition à la saturation.
+- `timeout-minutes: 30` sur les builds et publication groupée des archives d'un même job.
+
 ## 2.6.0
 
 Version « structure professionnelle » : le dépôt est réorganisé, le compilateur Rust est à sa
