@@ -74,15 +74,7 @@ build_from_source() {
     command -v git >/dev/null 2>&1 || { log "Erreur : git est requis — https://git-scm.com"; return 1; }
     command -v cargo >/dev/null 2>&1 || { log "Erreur : Rust (cargo) est requis — https://rustup.rs"; return 1; }
     tmp=$(mktemp -d)
-    install_vscode_extension() {
-    command -v code >/dev/null 2>&1 || return 0
-    [ -d "$DEST/editors/vscode" ] || return 0
-    if code --install-extension "$DEST/editors/vscode" >/dev/null 2>&1; then
-        log "Extension VS Code installée (coloration syntaxique et snippets AirLang)."
-    fi
-}
-
-if [ -d "$REPO" ]; then
+    if [ -d "$REPO" ]; then
         git clone --quiet "$REPO" "$tmp/airlang"
     else
         git clone --quiet --depth 1 "https://github.com/$REPO" "$tmp/airlang"
