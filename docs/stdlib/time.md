@@ -1,6 +1,6 @@
 # time
 
-Temps : horloges, durées et pauses.
+Temps : horloges, durées, pauses et formatage de dates.
 Import : `import time`
 
 > Généré par `tools/airdoc.rb` depuis `stdlib/time.air` — ne pas modifier à la main.
