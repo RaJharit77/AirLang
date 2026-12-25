@@ -31,8 +31,10 @@ Contrepartie : les pauses de collecte (marquage de tout le tas) et un peu de mé
 
 ## Limites
 
-- **Linux + gcc/clang uniquement** (racines globales via `__data_start`/`_end`). Ailleurs le GC reste inactif et
-  le programme se comporte comme avant la v0.7 : la mémoire est rendue à la fin du processus.
+- **Linux, macOS et Windows/MinGW** (gcc ou clang). Racines globales : symboles éditeur de liens
+  `__data_start`/`_end` sous Linux, segment `__DATA` Mach-O sous macOS, sections `.data`/`.bss` du
+  PE sous Windows. Avec MSVC, le GC reste inactif et le programme se comporte comme avant la v0.7 :
+  la mémoire est rendue à la fin du processus.
 - Mono-thread (AirLang n'a pas de threads).
 - Pas de collecte incrémentale : une collecte parcourt tout le tas vivant.
 - Les exécutables ASan utilisent `detect_stack_use_after_return=0` (la « fausse pile » d'ASan est sur le tas et
