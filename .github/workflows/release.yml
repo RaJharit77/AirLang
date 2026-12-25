@@ -115,10 +115,15 @@ jobs:
         shell: bash
         run: |
           tag="${GITHUB_REF#refs/tags/}"
-          assets=$(ls dist/airlang-*)
+          assets=$(find dist -maxdepth 1 -type f -name 'airlang-*' | sort)
+          if [ -z "$assets" ]; then
+            echo "Erreur : aucune archive à publier dans dist/"
+            exit 1
+          fi
           for essai in 1 2 3; do
             if gh release upload "$tag" $assets --clobber; then
-              echo "Publié : $assets"
+              echo "Publié :"
+              echo "$assets"
               exit 0
             fi
             echo "Tentative $essai échouée, nouvel essai dans 15 s…"

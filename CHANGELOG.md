@@ -1,5 +1,18 @@
 # Journal des changements
 
+## 2.6.3
+
+Correctif CI uniquement ; aucun changement de langage.
+
+**Corrections (Release)**
+- La release **v2.6.2** est sortie sans assets : l'étape de publication construisait la liste
+  des archives avec `ls dist/airlang-*`, qui capturait aussi le **dossier** de packaging
+  (`dist/airlang-<cible>/`) et son contenu — `gh release upload` recevait un pseudo-fichier
+  `dist/…:` et échouait sur toutes les plateformes après 3 tentatives.
+- La liste est désormais construite avec `find dist -maxdepth 1 -type f -name 'airlang-*'` :
+  seules les archives (fichiers) sont publiées, et un manque d'archive échoue immédiatement
+  avec un message clair.
+
 ## 2.6.2
 
 Republication : la release **v2.6.1** est sortie sans aucun asset (tag pointant sur le workflow
