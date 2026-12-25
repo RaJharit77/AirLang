@@ -21,13 +21,16 @@
 | 1.0.0 — fuzzing du front end, coloration VS Code, gel de la syntaxe et politique de compatibilité | **fait** |
 | 2.0.0 — compilateur réécrit en Rust (`compiler/src/airc/`), `air emit-c`, `air test` ; Python conservé comme référence | **fait** |
 | 2.1.0 — guide du langage pas à pas (`docs/guide/`), exemples vérifiés par le compilateur | **fait** |
+| 2.7.0 — module standard `time` (horloges, durées, dates), ramasse-miettes étendu à macOS et Windows/MinGW | **fait** |
 | 2.x — voir « Après la 1.0 » ci-dessous (s'applique au noyau Rust) | à faire |
 
 ### Après la 1.0 (non promis, par ordre de priorité)
 1. Capture dans les fonctions imbriquées ; blueprints déclarés dans une fonction.
 2. Types génériques définis par l'utilisateur ; clés de `Map` non `String`.
-3. REPL plus rapide (compilation incrémentale) ; ramasse-miettes hors Linux.
-4. Bibliothèque standard : JSON, temps, expressions régulières.
+3. REPL plus rapide (compilation incrémentale) ; ramasse-miettes hors Linux — **fait pour macOS et
+   Windows/MinGW (2.7.0)** ; reste MSVC.
+4. Bibliothèque standard : JSON (**fait**, paquet `json`), temps (**fait**, module `time`, 2.7.0),
+   expressions régulières.
 
 *Le reste de ce document est l'audit initial (v0.1) ; les problèmes P0 et la plupart des P1 sont résolus.*
 

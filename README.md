@@ -6,7 +6,7 @@
 > Simple comme respirer. Léger comme l'air.
 
 AirLang est un langage lisible, à typage progressif, qui se compile en C puis en binaire natif.
-Fichiers sources : `.air`. État actuel : **2.6.3 (stable)**.
+Fichiers sources : `.air`. État actuel : **2.7.0 (stable)**.
 
 ## Installation
 
@@ -172,10 +172,13 @@ Référence complète et vérifiée par les tests : [docs/spec.md](docs/spec.md)
 
 ## Ce qui n'est pas encore là (voir [ROADMAP.md](ROADMAP.md))
 
-- v0.9 : relecture de la spec, corpus de non-régression de syntaxe, blueprints déclarés dans une fonction ; puis 1.0 (voir `docs/syntax-freeze.md`).
+- Capture dans les fonctions imbriquées ; blueprints déclarés dans une fonction (priorité 1 « après la 1.0 »).
   Un module utilisateur ne peut contenir que des fonctions, constantes et imports ;
   `@native("symbole_c")` n'est utilisable que comme unique corps d'une fonction.
-- Le ramasse-miettes n'est actif que sous Linux avec gcc/clang ; ailleurs la mémoire n'est rendue qu'à la fin du programme.
+- Types génériques définis par l'utilisateur ; clés de `Map` non `String` ; REPL par compilation
+  incrémentale ; expressions régulières dans la bibliothèque standard.
+- Le ramasse-miettes est actif sous **Linux, macOS et Windows (MinGW)** ; il reste inactif avec MSVC
+  (la mémoire n'est alors rendue qu'à la fin du programme).
 - `Int / Int` est une division entière (comme en C) ; `float(x) / y` pour une division décimale.
 
 ## Outils
