@@ -4,4 +4,4 @@ version = 4
 
 [[package]]
 name = "air"
-version = "2.6.1"
+version = "2.6.2"
