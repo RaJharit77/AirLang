@@ -218,7 +218,40 @@ double air_math_atan2(double y, double x) { return atan2(y, x); }
  * ═══════════════════════════════════════════════════════════════════════════ */
 
 int64_t air_time_now(void)  { return (int64_t)time(NULL); }
+
+int64_t air_time_now_ms(void) {
+#ifdef _WIN32
+    FILETIME ft;
+    ULARGE_INTEGER u;
+    GetSystemTimeAsFileTime(&ft);
+    u.LowPart = ft.dwLowDateTime;
+    u.HighPart = ft.dwHighDateTime;
+    return (int64_t)((u.QuadPart - 116444736000000000ULL) / 10000ULL);
+#else
+    struct timespec ts;
+    clock_gettime(CLOCK_REALTIME, &ts);
+    return (int64_t)ts.tv_sec * 1000 + (int64_t)ts.tv_nsec / 1000000;
+#endif
+}
+
+double air_time_monotonic(void) {
+#ifdef _WIN32
+    LARGE_INTEGER f, c;
+    QueryPerformanceFrequency(&f);
+    QueryPerformanceCounter(&c);
+    return (double)c.QuadPart / (double)f.QuadPart;
+#else
+    struct timespec ts;
+    clock_gettime(CLOCK_MONOTONIC, &ts);
+    return (double)ts.tv_sec + (double)ts.tv_nsec / 1e9;
+#endif
+}
+
 void    air_time_sleep(int64_t ms) { AIR_SLEEP(ms); }
+void    air_time_sleep_s(double seconds) {
+    if (seconds <= 0) return;
+    AIR_SLEEP(seconds * 1000.0);
+}
 
 AirStr air_time_format(int64_t ts) {
     time_t t = (time_t)ts;

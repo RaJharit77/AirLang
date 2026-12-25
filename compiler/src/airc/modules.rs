@@ -15,7 +15,7 @@ use super::errors::{AirError, NAME};
 use super::lexer::Lexer;
 use super::parser::Parser;
 
-pub const SUPPORTED: [&str; 4] = ["io", "math", "string", "list"];
+pub const SUPPORTED: [&str; 5] = ["io", "math", "string", "list", "time"];
 
 pub struct Roots {
     pub stdlib_dir: PathBuf,

@@ -1,0 +1,39 @@
+## Module : time
+## Temps : horloges, durées, pauses et formatage de dates.
+## Import : import time
+
+## Retourne l'heure actuelle en secondes depuis le 1er janvier 1970 (UTC).
+## Exemple : t = time.now()
+export fun now() -> Int
+    @native("air_time_now")
+end
+
+## Retourne l'heure actuelle en millisecondes depuis le 1er janvier 1970 (UTC).
+## Exemple : t = time.now_ms()
+export fun now_ms() -> Int
+    @native("air_time_now_ms")
+end
+
+## Retourne une horloge monotone en secondes (ne recule jamais) : idéale pour mesurer une durée.
+## Exemple : debut = time.monotonic()
+export fun monotonic() -> Float
+    @native("air_time_monotonic")
+end
+
+## Suspend l'exécution pendant le nombre de secondes indiqué (peut être fractionnaire).
+## Exemple : time.sleep(0.5)
+export fun sleep(seconds: Float)
+    @native("air_time_sleep_s")
+end
+
+## Met le programme en pause pendant `ms` millisecondes.
+## Exemple : time.sleep_ms(250)
+export fun sleep_ms(ms: Int)
+    @native("air_time_sleep")
+end
+
+## Formate un timestamp (secondes depuis le 1er janvier 1970) en « AAAA-MM-JJ HH:MM:SS » (heure locale).
+## Exemple : print(time.format(time.now()))
+export fun format(timestamp: Int) -> String
+    @native("air_time_format")
+end
