@@ -23,8 +23,9 @@
  * Aucune modification du code généré n'est nécessaire (variables, listes, maps, fermetures,
  * optionnels, try/catch, cycles). Un « faux positif » (un entier qui ressemble à une adresse)
  * ne fait que retarder une libération, jamais en provoquer une trop tôt.
- * Le GC n'est actif que si air_gc_init() a été appelé (le main généré le fait) ; hors Linux
- * il reste désactivé et le programme se comporte comme avant (mémoire rendue à la fin).
+ * Le GC n'est actif que si air_gc_init() a été appelé (le main généré le fait) ; sur les
+ * plateformes où les racines globales ne sont pas identifiables (MSVC) il reste désactivé et le
+ * programme se comporte comme avant (mémoire rendue à la fin).
  * Variables d'environnement : AIR_GC_STATS=1 (bilan sur stderr), AIR_GC_STRESS=N (collecte tous
  * les N allocations, pour les tests), AIR_GC=0 (désactive).
  */
@@ -36,8 +37,46 @@ typedef struct { char* base; size_t size; uint8_t mark; uint8_t atomic; } AirBlo
 #  define AIR_GC_AVAILABLE 1
 extern char __data_start[] __attribute__((weak));
 extern char _end[] __attribute__((weak));
+static int gc_data_range(char** lo, char** hi) {
+    *lo = __data_start; *hi = _end;
+    return __data_start != NULL && _end != NULL;
+}
+#elif defined(__APPLE__) && (defined(__GNUC__) || defined(__clang__))
+#  define AIR_GC_AVAILABLE 1
+#  include <mach-o/getsect.h>
+#  include <mach-o/ldsyms.h>
+static int gc_data_range(char** lo, char** hi) {
+    unsigned long sz = 0;
+    char* base = (char*)getsegmentdata(&_mh_execute_header, "__DATA", &sz);
+    *lo = base; *hi = base + sz;
+    return base != NULL && sz > 0;
+}
+#elif defined(__MINGW32__) && defined(__GNUC__)
+#  define AIR_GC_AVAILABLE 1
+#  include <string.h>
+#  include <windows.h>
+static char* gc_pe_lo = NULL, *gc_pe_hi = NULL;
+static int gc_data_range(char** lo, char** hi) {
+    if (gc_pe_lo == NULL) {
+        HMODULE base = GetModuleHandleA(NULL);
+        IMAGE_DOS_HEADER* dos = (IMAGE_DOS_HEADER*)base;
+        IMAGE_NT_HEADERS* nt = (IMAGE_NT_HEADERS*)((char*)base + dos->e_lfanew);
+        IMAGE_SECTION_HEADER* sec = IMAGE_FIRST_SECTION(nt);
+        for (int i = 0; i < nt->FileHeader.NumberOfSections; i++) {
+            if (memcmp(sec[i].Name, ".data", 5) == 0 || memcmp(sec[i].Name, ".bss", 4) == 0) {
+                char* s = (char*)base + sec[i].VirtualAddress;
+                char* e = s + sec[i].Misc.VirtualSize;
+                if (gc_pe_lo == NULL || s < gc_pe_lo) gc_pe_lo = s;
+                if (gc_pe_hi == NULL || e > gc_pe_hi) gc_pe_hi = e;
+            }
+        }
+    }
+    *lo = gc_pe_lo; *hi = gc_pe_hi;
+    return gc_pe_lo != NULL && gc_pe_hi != NULL;
+}
 #else
 #  define AIR_GC_AVAILABLE 0
+static int gc_data_range(char** lo, char** hi) { (void)lo; (void)hi; return 0; }
 #endif
 
 static AirBlock* gc_blocks = NULL;
@@ -66,7 +105,10 @@ void air_gc_init(void* stack_base) {
     const char* off = getenv("AIR_GC");
     if (off && off[0] == '0') return;
     gc_stack_base = (char*)stack_base;
-    gc_enabled = (__data_start != NULL && _end != NULL);
+    {
+        char* dlo = NULL, *dhi = NULL;
+        gc_enabled = gc_data_range(&dlo, &dhi);
+    }
     const char* st = getenv("AIR_GC_STRESS");
     if (st && atol(st) > 0) gc_stress = (size_t)atol(st);
     const char* th = getenv("AIR_GC_THRESHOLD");
@@ -138,7 +180,10 @@ static void gc_collect_inner(void) {
 
     GcStack st = {NULL, 0, 0};
     gc_scan_range(sp, gc_stack_base + 256, &st, lo, hi);       /* pile (+ marge pour le cadre de main) */
-    gc_scan_range(__data_start, _end, &st, lo, hi);            /* globales */
+    {
+        char* dlo = NULL, *dhi = NULL;
+        if (gc_data_range(&dlo, &dhi)) gc_scan_range(dlo, dhi, &st, lo, hi);   /* globales */
+    }
     while (st.n) {
         AirBlock* b = &gc_blocks[st.items[--st.n]];
         gc_scan_range(b->base + sizeof(AirBlockHdr), b->base + sizeof(AirBlockHdr) + b->size, &st, lo, hi);

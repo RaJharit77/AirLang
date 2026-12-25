@@ -89,6 +89,7 @@ pub const EMBEDDED: &[(&str, &str)] = &[
         "stdlib/string.air",
         include_str!("../../../stdlib/string.air"),
     ),
+    ("stdlib/time.air", include_str!("../../../stdlib/time.air")),
     ("packages/csv.air", include_str!("../../../packages/csv.air")),
     (
         "packages/json.air",

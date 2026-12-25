@@ -1,0 +1,13 @@
+import time
+
+fun main()
+    print(time.now() > 1000000000)
+    print(time.now_ms() > 1000000000000)
+    start = time.monotonic()
+    time.sleep(0.02)
+    print(time.monotonic() - start >= 0.02)
+    time.sleep_ms(1)
+    print(time.format(1700000000) != "")
+end
+
+main()

@@ -1,5 +1,29 @@
 # Journal des changements
 
+## 2.7.0
+
+Fermeture de deux points « pas encore là » du README (voir ROADMAP « Après la 1.0 »).
+Aucune incompatibilité pour les programmes `.air` existants.
+
+**Nouveau module standard `time`**
+- `time.now()` (secondes epoch), `time.now_ms()` (millisecondes), `time.monotonic()`
+  (horloge monotone pour mesurer des durées), `time.sleep(secondes)` / `time.sleep_ms(ms)`
+  (pauses), `time.format(timestamp)` (« AAAA-MM-JJ HH:MM:SS » locale).
+- Natives C portables : `clock_gettime` (POSIX) et `QueryPerformanceCounter`/`GetSystemTimeAsFileTime`
+  (Windows). Doc générée : `docs/stdlib/time.md` ; test corpus `tests/programs/time.air` ;
+  couvert par `make sanitize` ; embarqué dans le binaire autonome (`cargo install`).
+
+**Ramasse-miettes hors Linux**
+- Le GC conservatif (docs/memory.md) était actif uniquement sous Linux + gcc/clang, faute de
+  racines globales identifiables ailleurs. Il est désormais actif aussi :
+  - **macOS** (gcc/clang) : racines globales via le segment Mach-O `__DATA` (`getsegmentdata`) ;
+  - **Windows/MinGW** : racines globales via les sections `.data`/`.bss` du PE (parcours de la
+    table des sections du module).
+- Reste inactif avec MSVC (comportement inchangé : mémoire rendue à la fin du processus).
+
+**Interne**
+- `modules.rs` : liste des modules standard étendue à `time` (messages d'aide inclus).
+
 ## 2.6.3
 
 Correctif CI uniquement ; aucun changement de langage.
