@@ -5,6 +5,9 @@
 Correctif CI uniquement ; aucun changement de langage, aucune incompatibilité.
 
 **Corrections (Release)**
+- Le workflow de release 2.6.1 utilisait une expression `${{ replace(...) }}` inexistante dans
+  GitHub Actions : le fichier était rejeté à la volée (runs échouant en 0 s, aucune job lancé).
+  Les cibles macOS sont désormais passées en virgules, converties en espaces par le shell.
 - Les jobs macOS (`darwin-x86_64`, `darwin-aarch64`) de la release 2.6.0 ont échoué sans
   s'exécuter : « The job was not acquired by Runner of type hosted » — saturation des runners
   macOS arm64 de GitHub (15 min de file d'attente, deux jobs en concurrence). La release

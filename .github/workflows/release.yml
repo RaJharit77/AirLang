@@ -45,7 +45,7 @@ jobs:
           # donc deux fois moins d'exposition à la saturation des runners arm64.
           - name: darwin (x86_64 + aarch64)
             os: macos-latest
-            targets: "x86_64-apple-darwin aarch64-apple-darwin"
+            targets: "x86_64-apple-darwin,aarch64-apple-darwin"
             archive: tar
           - name: windows-x86_64
             os: windows-latest
@@ -55,25 +55,32 @@ jobs:
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@stable
         with:
-          targets: ${{ replace(matrix.targets, ' ', ',') }}
+          targets: ${{ matrix.targets }}
 
       - name: Compiler air en mode release
         working-directory: compiler
         shell: bash
         run: |
-          for t in ${{ matrix.targets }}; do
-            if [ -n "$t" ]; then
+          targets=$(echo "${{ matrix.targets }}" | tr ',' ' ' | xargs)
+          if [ -z "$targets" ]; then
+            cargo build --release --quiet
+          else
+            for t in $targets; do
               echo "Compilation pour $t…"
               cargo build --release --quiet --target "$t"
-            else
-              cargo build --release --quiet
-            fi
-          done
+            done
+          fi
 
       - name: Packager (tar.gz)
         if: matrix.archive == 'tar'
         run: |
-          for t in ${{ matrix.targets }}; do
+          targets=$(echo "${{ matrix.targets }}" | tr ',' ' ' | xargs)
+          if [ -z "$targets" ]; then
+            set -- ""
+          else
+            set -- $targets
+          fi
+          for t in "$@"; do
             if [ -n "$t" ]; then
               arch=$(echo "$t" | cut -d- -f1)
               name="darwin-$arch"
