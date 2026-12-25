@@ -1,5 +1,12 @@
 # Journal des changements
 
+## 2.6.2
+
+Republication : la release **v2.6.1** est sortie sans aucun asset (tag pointant sur le workflow
+bogué, avant la correction de la PR #25) et la **v2.6.0** sans les archives macOS (saturation des
+runners arm64, corrigée par la PR #24). Cette version republie l'intégralité : Linux x86_64 +
+aarch64, macOS x86_64 + aarch64, Windows x86_64. Aucun changement de langage depuis 2.6.1.
+
 ## 2.6.1
 
 Correctif CI uniquement ; aucun changement de langage, aucune incompatibilité.
