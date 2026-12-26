@@ -1,11 +1,18 @@
-# install.ps1 — installe AirLang (Windows) sans cloner le dépôt à la main.
+# install.ps1 — installe AirLang (Windows) en une commande, proprement.
 #
 #   iwr https://raw.githubusercontent.com/RaJharit77/AirLang/main/install.ps1 | iex
 #
-# 1. essaie le binaire précompilé de la dernière version (GitHub Releases) ;
-# 2. sinon, compile depuis les sources dans un clone temporaire (git + Rust requis).
+# Par défaut : télécharge UNIQUEMENT le binaire précompilé de la dernière version
+# (GitHub Releases). Aucun clone git, aucun compilateur Rust — le binaire est autonome
+# (runtime, stdlib et paquets embarqués, extraits dans %USERPROFILE%\.airlang au premier
+# lancement). Seule condition pour COMPILER des programmes : gcc (MinGW-w64).
+#
+# Compilation depuis les sources (contributeurs, git + Rust requis) :
+#   & ([scriptblock]::Create((iwr https://raw.githubusercontent.com/RaJharit77/AirLang/main/install.ps1))) -FromSource
+#
 # Installation dans %USERPROFILE%\.airlang : bin\air.exe + runtime\ + stdlib\ + packages\,
 # puis ajout du dossier bin au PATH utilisateur.
+param([switch]$FromSource)
 $ErrorActionPreference = "Stop"
 
 $Repo = "RaJharit77/AirLang"
@@ -40,12 +47,19 @@ try {
         $installed = $true
     }
 } catch {
-    Write-Host "Aucun binaire précompilé : compilation depuis les sources (git + Rust requis)…"
+    Write-Host "Aucun binaire précompilé n'a pu être téléchargé."
 } finally {
     if (Test-Path $tmp) { Remove-Item -Recurse -Force $tmp -ErrorAction SilentlyContinue }
 }
 
 if (-not $installed) {
+    if (-not $FromSource) {
+        Write-Host ""
+        Write-Host "Vérifiez les archives disponibles : https://github.com/$Repo/releases/latest"
+        Write-Host "Pour compiler depuis les sources à la place (git + Rust requis) :"
+        Write-Host "  & ([scriptblock]::Create((iwr https://raw.githubusercontent.com/$Repo/main/install.ps1))) -FromSource"
+        throw "Installation impossible (aucun binaire précompilé). Relancez avec -FromSource pour compiler depuis les sources."
+    }
     if (-not (Get-Command git -ErrorAction SilentlyContinue)) {
         throw "git est requis — https://git-scm.com"
     }

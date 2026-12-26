@@ -1,18 +1,34 @@
 #!/bin/sh
-# install.sh — installe AirLang (Linux, macOS) sans cloner le dépôt à la main.
+# install.sh — installe AirLang (Linux, macOS) en une commande, proprement.
 #
 #   curl -fsSL https://raw.githubusercontent.com/RaJharit77/AirLang/main/install.sh | sh
 #
-# 1. essaie le binaire précompilé de la dernière version (GitHub Releases) ;
-# 2. sinon, compile depuis les sources dans un clone temporaire (git + Rust requis).
+# Par défaut : télécharge UNIQUEMENT le binaire précompilé de la dernière version
+# (GitHub Releases). Aucun clone git, aucun compilateur Rust, aucune autre dépendance
+# de build — le binaire est autonome (runtime, stdlib et paquets embarqués, extraits
+# dans ~/.airlang au premier lancement). Seule condition pour COMPILER des programmes :
+# un compilateur C (gcc ou clang), non requis pour l'installation elle-même.
+#
+# Compilation depuis les sources (contribueurs, git + Rust requis) :
+#   curl -fsSL https://raw.githubusercontent.com/RaJharit77/AirLang/main/install.sh | sh -s -- --from-source
+#   (ou : export AIRLANG_FROM_SOURCE=1)
+#
 # Installation dans $AIRLANG_HOME (défaut : ~/.airlang) : bin/air + runtime/ + stdlib/ + packages/.
 # Variables de surcharge : AIRLANG_HOME, AIRLANG_REPO (dépôt GitHub « owner/repo » ou chemin local).
 set -e
 
 REPO="${AIRLANG_REPO:-RaJharit77/AirLang}"
 DEST="${AIRLANG_HOME:-$HOME/.airlang}"
+FROM_SOURCE="${AIRLANG_FROM_SOURCE:-0}"
 
 log() { printf '%s\n' "$*"; }
+
+for arg in "$@"; do
+    case "$arg" in
+        --from-source) FROM_SOURCE=1 ;;
+        *) log "Option inconnue : $arg (accepté : --from-source)"; exit 2 ;;
+    esac
+done
 
 download() {
     if command -v curl >/dev/null 2>&1; then
@@ -123,14 +139,18 @@ install_vscode_extension() {
     fi
 }
 
-if [ -d "$REPO" ]; then
-    build_from_source && log "AirLang installé dans $DEST." || { log "Installation impossible."; exit 1; }
+if [ "$FROM_SOURCE" = "1" ]; then
+    build_from_source && log "AirLang installé dans $DEST." || { log "Installation depuis les sources impossible."; exit 1; }
+elif [ -d "$REPO" ]; then
+    build_from_source && log "AirLang installé dans $DEST." || { log "Installation depuis les sources impossible."; exit 1; }
 elif try_release; then
     log "AirLang installé dans $DEST."
-elif build_from_source && log "AirLang installé dans $DEST."; then
-    :
 else
-    log "Installation impossible."
+    log ""
+    log "Aucun binaire précompilé n'a pu être installé (plateforme : $(detect_target 2>/dev/null || echo 'inconnue'))."
+    log "Vérifiez les archives disponibles : https://github.com/$REPO/releases/latest"
+    log "Pour compiler depuis les sources à la place (git + Rust requis) :"
+    log "  curl -fsSL https://raw.githubusercontent.com/$REPO/main/install.sh | sh -s -- --from-source"
     exit 1
 fi
 
