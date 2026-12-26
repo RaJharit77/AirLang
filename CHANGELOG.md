@@ -1,5 +1,19 @@
 # Journal des changements
 
+## 2.8.0
+
+**Installation propre en une commande, sans dépendances ni clone git**
+- `install.sh` / `install.ps1` téléchargent désormais **exclusivement** le binaire précompilé
+  de la dernière version (GitHub Releases). Plus jamais de clone git ni de compilation Rust
+  déclenchés automatiquement — l'installation ne demande aucune toolchain.
+- La compilation depuis les sources devient un choix explicite : `install.sh --from-source`
+  (ou `AIRLANG_FROM_SOURCE=1`) et `-FromSource` côté PowerShell.
+- En cas d'échec du téléchargement (plateforme absente, réseau), message clair avec le lien
+  vers les archives et la commande `--from-source`, puis code de sortie 1.
+- README réorganisé : l'installation propre est mise en avant (le binaire `air` est autonome :
+  runtime, stdlib et paquets embarqués, extraits au premier lancement ; seul un compilateur C
+  est nécessaire pour compiler des programmes, pas pour installer).
+
 ## 2.7.0
 
 Fermeture de deux points « pas encore là » du README (voir ROADMAP « Après la 1.0 »).

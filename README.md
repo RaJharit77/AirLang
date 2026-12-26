@@ -6,24 +6,15 @@
 > Simple comme respirer. Léger comme l'air.
 
 AirLang est un langage lisible, à typage progressif, qui se compile en C puis en binaire natif.
-Fichiers sources : `.air`. État actuel : **2.7.0 (stable)**.
+Fichiers sources : `.air`. État actuel : **2.8.0 (stable)**.
 
 ## Installation
 
-Quatre façons d'installer AirLang, aucune ne demande de cloner le dépôt à la main.
-Compiler vos programmes nécessite gcc ou clang (sur Windows : MinGW-w64).
-
-### Via cargo (tous OS, façon Rust)
-
-Si Rust est installé (via [rustup](https://rustup.rs)), une commande suffit :
-
-```bash
-cargo install --git https://github.com/RaJharit77/AirLang air
-```
-
-Le binaire est **autonome** : le runtime C, la bibliothèque standard et les paquets intégrés
-sont embarqués dedans et extraits automatiquement dans `~/.airlang` au premier lancement.
-Il est installé dans `~/.cargo/bin`, déjà présent dans le PATH.
+Installation **propre** en une commande : uniquement le binaire précompilé publié à chaque
+version — **aucun clone git, aucun compilateur Rust, aucune dépendance de build**. Le binaire
+`air` est autonome (runtime C, stdlib et paquets embarqués, extraits dans `~/.airlang` au
+premier lancement). Seule exigence pour **compiler vos programmes** : gcc ou clang
+(Windows : MinGW-w64) — l'installation elle-même n'en a pas besoin.
 
 ### Linux et macOS
 
@@ -37,14 +28,22 @@ curl -fsSL https://raw.githubusercontent.com/RaJharit77/AirLang/main/install.sh 
 iwr https://raw.githubusercontent.com/RaJharit77/AirLang/main/install.ps1 | iex
 ```
 
-Le script installe `air` et sa bibliothèque (runtime C, stdlib, paquets) dans `~/.airlang`
-(Windows : `%USERPROFILE%\.airlang`), puis ajoute le binaire au PATH. Il utilise d'abord les
-binaires précompilés publiés à chaque version sur
-[GitHub Releases](https://github.com/RaJharit77/AirLang/releases) — Linux x86_64/arm64,
-macOS Intel/Apple Silicon, Windows x86_64 — et, à défaut, compile automatiquement depuis les
-sources dans un clone temporaire (git et Rust requis, rien à cloner à la main).
+Le script installe `air` et sa bibliothèque dans `~/.airlang` (Windows : `%USERPROFILE%\.airlang`),
+puis ajoute le binaire au PATH. Plateformes couvertes par les binaires précompilés : Linux
+x86_64/arm64, macOS Intel/Apple Silicon, Windows x86_64
+([GitHub Releases](https://github.com/RaJharit77/AirLang/releases)).
 Si l'interface en ligne de commande `code` (VS Code) est détectée, l'extension AirLang
 (coloration syntaxique, snippets) est installée automatiquement — voir [Extension VS Code](#extension-vs-code).
+
+### Via cargo (tous OS, façon Rust)
+
+Si Rust est installé (via [rustup](https://rustup.rs)), une commande suffit :
+
+```bash
+cargo install --git https://github.com/RaJharit77/AirLang air
+```
+
+Il est installé dans `~/.cargo/bin`, déjà présent dans le PATH.
 
 ### Archive manuelle (sans script, façon Go)
 
@@ -59,7 +58,20 @@ export PATH="$PWD/airlang-linux-x86_64/bin:$PATH"
 Le dossier contient `air` ainsi que `runtime/`, `stdlib/` et `packages/` ; gardez-les ensemble
 (ou laissez `air` extraire ce qu'il faut dans `~/.airlang` automatiquement).
 
-### Depuis les sources (contributeurs)
+### Compiler depuis les sources (contributeurs, sur demande)
+
+Les installateurs ne touchent jamais à git ni à Rust par défaut. Pour compiler depuis les
+sources explicitement :
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/RaJharit77/AirLang/main/install.sh | sh -s -- --from-source
+```
+
+```powershell
+& ([scriptblock]::Create((iwr https://raw.githubusercontent.com/RaJharit77/AirLang/main/install.ps1))) -FromSource
+```
+
+Ou directement :
 
 ```bash
 git clone https://github.com/RaJharit77/AirLang.git && cd AirLang
