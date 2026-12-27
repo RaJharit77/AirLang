@@ -33,7 +33,7 @@ export fun sleep_ms(ms: Int)
 end
 
 ## Formate un timestamp (secondes depuis le 1er janvier 1970) en « AAAA-MM-JJ HH:MM:SS » (heure locale).
-## Exemple : print(time.format(time.now()))
+## Exemple : echo(time.format(time.now()))
 export fun format(timestamp: Int) -> String
     @native("air_time_format")
 end

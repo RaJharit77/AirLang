@@ -24,9 +24,9 @@ end
 
 compte = Compte.new(titulaire: "Ada")
 compte.deposer(100.0)
-print(compte.decrire())
+echo(compte.decrire())
 compte.solde = 250.0
-print(compte.solde)
+echo(compte.solde)
 ```
 ```text
 Compte de Ada : 100.0
@@ -65,7 +65,7 @@ portefeuille: List[Compte] = [
     CompteEpargne.new(titulaire: "Alan", solde: 500.0)
 ]
 for c in portefeuille
-    print(c.decrire())
+    echo(c.decrire())
 end
 ```
 ```text
@@ -105,7 +105,7 @@ end
 
 fun afficher_tout(elements: List[Descriptible])
     for e in elements
-        print(e.decrire())
+        echo(e.decrire())
     end
 end
 
@@ -141,7 +141,7 @@ end
 
 zoo: List[Animal] = [Animal.new(nom: "Rex"), Oiseau.new(nom: "Coco")]
 for animal in zoo
-    print(animal.presenter())
+    echo(animal.presenter())
 end
 ```
 ```text

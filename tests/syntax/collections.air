@@ -2,23 +2,23 @@
 fun main()
     xs: List[Int] = [3, 1, 2]
     xs.append(9)
-    print(xs, xs.length(), xs[0], xs.first(), xs.last())
-    print(xs.sort(), xs.reverse(), xs, xs.contains(9), xs.index_of(2), xs.index_of(77))
-    print(xs.pop(), xs.remove_at(0), xs)
+    echo(xs, xs.length(), xs[0], xs.first(), xs.last())
+    echo(xs.sort(), xs.reverse(), xs, xs.contains(9), xs.index_of(2), xs.index_of(77))
+    echo(xs.pop(), xs.remove_at(0), xs)
     xs.clear()
-    print(xs.length())
+    echo(xs.length())
     words = ["b", "a"]
-    print(words.sort().join("-"))
+    echo(words.sort().join("-"))
     m: Map[String, Int] = {"a": 1, "b": 2}
     m["c"] = 3
-    print(m["a"], m.length(), m.has("b"), m.has("z"), m.get_or("z", 0))
-    print(m.keys(), m.values())
+    echo(m["a"], m.length(), m.has("b"), m.has("z"), m.get_or("z", 0))
+    echo(m.keys(), m.values())
     m.delete("a")
-    print(m.keys())
+    echo(m.keys())
     for k in m.keys()
-        print("{k}={m[k]}")
+        echo("{k}={m[k]}")
     end
     empty: List[String] = []
-    print(empty.length(), empty)
+    echo(empty.length(), empty)
 end
 main()

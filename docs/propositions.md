@@ -141,7 +141,7 @@ rendre la boucle **écrire → vérifier → corriger** entièrement automatisab
     "message": "impossible d'ajouter `String` et `Int`",
     "file": "exemple.air",
     "line": 2, "column": 12,
-    "excerpt": "print(\"n=\" + 1)",
+    "excerpt": "echo(\"n=\" + 1)",
     "help": "utilisez l'interpolation, ex : \"texte {valeur}\"",
     "severity": "error"
   }]

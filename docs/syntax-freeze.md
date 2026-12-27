@@ -46,7 +46,7 @@ type (`Named`, `Named?`, `List[Named]`).
 - **Bibliothèque standard** (`io`, `math`, `string`, `list`) : en 1.x on **ajoute** seulement. Un renommage ou une
   suppression exige une version majeure.
 - **`@native("symbole_c")`** : réservé à la bibliothèque standard ; ce n'est pas une FFI utilisateur.
-- **Affichage par `print`** : figé pour `Int Float Bool String`, les listes, `null` et `Ok(v)` (voir `docs/spec.md`
+- **Affichage par `echo`** (alias historique : `print`) : figé pour `Int Float Bool String`, les listes, `null` et `Ok(v)` (voir `docs/spec.md`
   et `tests/syntax/`). L'affichage des instances de blueprint et des maps n'est **pas** garanti.
 - **Capture** : les fermetures capturent par valeur (figé) ; les fonctions imbriquées ne capturent rien.
 

@@ -19,8 +19,8 @@ fun diviser(a: Int, b: Int) -> Result[Int]
     return Ok(a / b)
 end
 
-print(diviser(10, 2))
-print(diviser(1, 0))
+echo(diviser(10, 2))
+echo(diviser(1, 0))
 ```
 ```text
 Ok(5)
@@ -40,8 +40,8 @@ fun diviser(a: Int, b: Int) -> Result[Int]
 end
 
 match diviser(10, 0)
-    Ok(v) => print("résultat : {v}")
-    Err(m) => print("échec : {m}")
+    Ok(v) => echo("résultat : {v}")
+    Err(m) => echo("échec : {m}")
 end
 ```
 ```text
@@ -68,13 +68,13 @@ fun doubler(a: Int, b: Int) -> Result[Int]
 end
 
 match doubler(10, 2)
-    Ok(v) => print("10/2 doublé : {v}")
-    Err(m) => print("échec : {m}")
+    Ok(v) => echo("10/2 doublé : {v}")
+    Err(m) => echo("échec : {m}")
 end
 
 match doubler(5, 0)
-    Ok(v) => print("{v}")
-    Err(m) => print("échec : {m}")
+    Ok(v) => echo("{v}")
+    Err(m) => echo("échec : {m}")
 end
 ```
 ```text
@@ -99,8 +99,8 @@ fun diviser(a: Int, b: Int) -> Result[Int]
     return Ok(a / b)
 end
 
-print(diviser(9, 3).unwrap_or(-1))
-print(diviser(1, 0).unwrap_or(-1))
+echo(diviser(9, 3).unwrap_or(-1))
+echo(diviser(1, 0).unwrap_or(-1))
 ```
 ```text
 3
@@ -116,14 +116,14 @@ sont rattrapables de la même façon :
 try
     fail("boum")
 catch e
-    print("capturé : {e.message}")
+    echo("capturé : {e.message}")
 end
 
 try
     x = 10 / 0
-    print(x)
+    echo(x)
 catch e
-    print("capturé : {e.message}")
+    echo("capturé : {e.message}")
 end
 ```
 ```text
@@ -141,7 +141,7 @@ Pour la programmation défensive et les tests :
 ```air-run
 assert(2 + 2 == 4, "les maths se portent bien")
 assert_eq("abc".upper(), "ABC")
-print("tout va bien")
+echo("tout va bien")
 ```
 ```text
 tout va bien
