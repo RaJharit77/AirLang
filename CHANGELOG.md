@@ -1,5 +1,18 @@
 # Journal des changements
 
+## 2.9.0
+
+**Nouvelles extensions de fichiers sources : `.arl`, `.ar`, `.a`**
+- La CLI (`air run`, lancement implicite, `check`, `build`, `emit-c`, `fmt`, découverte des
+  tests `test_*`/`*_test`) accepte les quatre extensions, `.air` restant la convention.
+- La résolution des imports essaie désormais `.air`, `.arl`, `.ar` puis `.a` : un fichier
+  importé existant sous l'une de ces extensions est utilisé tel quel.
+- Extension VS Code : coloration et snippets associés aux quatre extensions.
+- `.gitattributes` : les quatre extensions déclarées `linguist-language=AirLang` (GitHub).
+- À noter : `.a` coïncide avec l'extension des bibliothèques statiques ar — acceptance
+  délibérée (elle avait été retirée à l'époque de la v0.1) ; les artefacts de build restent
+  hors du dépôt.
+
 ## 2.8.0
 
 **Installation propre en une commande, sans dépendances ni clone git**
