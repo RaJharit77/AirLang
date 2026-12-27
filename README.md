@@ -6,7 +6,7 @@
 > Simple comme respirer. Léger comme l'air.
 
 AirLang est un langage lisible, à typage progressif, qui se compile en C puis en binaire natif.
-Fichiers sources : `.air` (la convention ; `.arl`, `.ar` et `.a` sont reconnus partout — CLI, imports, coloration VS Code, GitHub). État actuel : **2.10.0 (stable)**.
+Fichiers sources : `.air` (la convention ; `.arl`, `.ar` et `.a` sont reconnus partout — CLI, imports, coloration VS Code, GitHub). État actuel : **2.11.0 (stable)**.
 
 ## Installation
 
