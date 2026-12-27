@@ -684,9 +684,10 @@ impl<'a> CCodegen<'a> {
             Some(b) => b.as_str(),
             None => "",
         };
-        if b == "print" || b == "echo" {
+        if b == "print" || b == "echo" || b == "write" {
+            let out_fn = if b == "write" { "air_io_print" } else { "air_print" };
             if args.is_empty() {
-                return Ok("air_print(AIR_STR_LIT(\"\"))".into());
+                return Ok(format!("{out_fn}(AIR_STR_LIT(\"\"))"));
             }
             let mut ops = Vec::new();
             for a in &args {
@@ -698,7 +699,7 @@ impl<'a> CCodegen<'a> {
             for p in &parts[1..] {
                 code = format!("air_concat(air_concat({code}, AIR_STR_LIT(\" \")), {p})");
             }
-            return Ok(Self::wrap(&pre, &format!("air_print({code})")));
+            return Ok(Self::wrap(&pre, &format!("{out_fn}({code})")));
         }
         if b == "str" {
             return self.to_str(&args[0]);

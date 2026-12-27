@@ -167,8 +167,8 @@ pub(super) fn map_methods(key: &AirType, val: &AirType) -> Vec<(&'static str, Ve
 }
 
 pub(super) const LIST_HOF: [&str; 6] = ["map", "filter", "reduce", "each", "any", "all"];
-pub(super) const BUILTINS: [&str; 12] =
-    ["echo", "print", "len", "str", "int", "float", "Ok", "Err", "fail", "assert", "assert_eq", "exit"];
+pub(super) const BUILTINS: [&str; 13] =
+    ["echo", "write", "print", "len", "str", "int", "float", "Ok", "Err", "fail", "assert", "assert_eq", "exit"];
 
 // ── Contexte de fonction ─────────────────────────────────────────────────────
 
