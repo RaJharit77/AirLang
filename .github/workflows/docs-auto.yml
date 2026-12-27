@@ -1,0 +1,61 @@
+name: Docs auto
+
+on:
+  workflow_run:
+    workflows: ["CI"]
+    types: [completed]
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: docs-auto
+  cancel-in-progress: false
+
+jobs:
+  update-docs:
+    name: Régénérer la documentation après CI
+    if: ${{ github.event.workflow_run.event == 'push' && github.event.workflow_run.head_branch == 'main' && github.event.workflow_run.conclusion == 'success' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.workflow_run.head_sha }}
+          token: ${{ secrets.GITHUB_TOKEN }}
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: "3.3"
+      - name: Régénérer la documentation et le formatage
+        run: |
+          make docs
+          make fmt
+      - name: Vérifier les fichiers générés
+        run: |
+          ruby tools/airdoc.rb --check stdlib/*.air
+          compiler/target/release/air fmt --check examples tests/programs tests/syntax
+      - name: Créer la PR de mise à jour
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          SOURCE_SHA: ${{ github.event.workflow_run.head_sha }}
+          WORKFLOW_RUN_URL: ${{ github.event.workflow_run.html_url }}
+        run: |
+          if [ -z "$(git status --porcelain)" ]; then
+            echo "Aucune modification de documentation nécessaire."
+            exit 0
+          fi
+          branch="auto/docs-${SOURCE_SHA:0:12}-$(date +%s)"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -b "$branch"
+          git add -- docs examples tests
+          git commit -m "docs: regenerate documentation after CI"
+          git push -u origin "$branch"
+          gh pr create \
+            --draft \
+            --base main \
+            --head "$branch" \
+            --title "docs: regenerate documentation after CI" \
+            --body "Documentation régénérée après le succès de la CI sur $SOURCE_SHA. Workflow run: $WORKFLOW_RUN_URL"
