@@ -291,7 +291,9 @@ impl<'a> Loader<'a> {
                 _ => continue,
             };
             let span = path.chars().count() + 9;
-            let is_file = path.contains('/') || path.starts_with('.') || path.ends_with(".air");
+            let is_file = path.contains('/')
+                || path.starts_with('.')
+                || super::SOURCE_EXTS.iter().any(|e| path.ends_with(&format!(".{e}")));
             let module = if !is_file && SUPPORTED.contains(&path.as_str()) {
                 self.stdlib(&path)?
             } else if !is_file {
@@ -326,11 +328,25 @@ impl<'a> Loader<'a> {
                     ));
                 }
             } else {
-                let mut fpath = base_dir.join(&path);
-                if fpath.extension().map_or(true, |e| e != "air") {
-                    fpath.set_extension("air");
+                let base = base_dir.join(&path);
+                let mut fpath: Option<PathBuf> = None;
+                if base.extension().is_some() && base.is_file() {
+                    fpath = Some(base);
+                } else {
+                    for e in super::SOURCE_EXTS {
+                        let mut cand = base_dir.join(&path);
+                        cand.set_extension(e);
+                        if cand.is_file() {
+                            fpath = Some(cand);
+                            break;
+                        }
+                    }
                 }
-                let fpath = normalize_path(&fpath);
+                let fpath = normalize_path(&fpath.unwrap_or_else(|| {
+                    let mut p = base_dir.join(&path);
+                    p.set_extension("air");
+                    p
+                }));
                 if !fpath.is_file() {
                     return Err(AirError::new(
                         NAME,

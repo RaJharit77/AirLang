@@ -10,7 +10,7 @@
     "languages": [{
       "id": "airlang",
       "aliases": ["AirLang", "air"],
-      "extensions": [".air"],
+      "extensions": [".air", ".arl", ".ar", ".a"],
       "configuration": "./language-configuration.json"
     }],
     "grammars": [{
