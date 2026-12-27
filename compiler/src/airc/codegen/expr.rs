@@ -684,7 +684,7 @@ impl<'a> CCodegen<'a> {
             Some(b) => b.as_str(),
             None => "",
         };
-        if b == "print" {
+        if b == "print" || b == "echo" {
             if args.is_empty() {
                 return Ok("air_print(AIR_STR_LIT(\"\"))".into());
             }
