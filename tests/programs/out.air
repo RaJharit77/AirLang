@@ -1,12 +1,12 @@
 fun main()
-    echo("Bonjour", "Monde")
-    echo()
-    echo("Somme :", 2 + 3)
+    out "Bonjour", "Monde"
+    out
+    out "Somme :", 2 + 3
     ok = 1 < 2
-    echo(ok)
+    out ok
     nom = "AirLang"
-    echo("Salut {nom} !")
-    echo(3.5, "et", ok)
+    out "Salut {nom} !"
+    out 3.5, "et", ok
 end
 
 main()

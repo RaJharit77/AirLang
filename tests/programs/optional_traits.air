@@ -21,13 +21,13 @@ end
 fun main()
     a = find(true)
     b = find(false)
-    echo(describe(a), describe(b), describe(null), a != null, b == null)
+    out describe(a), describe(b), describe(null), a != null, b == null
     c: Named? = null
     c = Dog.new()
     if c != null
-        echo(c.label())
+        out c.label()
     end
     items: List[Named?] = [Dog.new(), null]
-    echo(items.length())
+    out items.length()
 end
 main()

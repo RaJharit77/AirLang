@@ -12,43 +12,43 @@ end
 ## Répète une chaîne `n` fois.
 ## Exemple : string.repeat("ab", 3)  # => "ababab"
 export fun repeat(s: String, n: Int) -> String
-    out = ""
+    res = ""
     i = 0
     while i < n
-        out = out + s
+        res = res + s
         i += 1
     end
-    return out
+    return res
 end
 
 ## Complète à gauche avec `fill` (un caractère) jusqu'à `width` caractères.
 ## Exemple : string.pad_left("7", 3, "0")  # => "007"
 export fun pad_left(s: String, width: Int, fill: String) -> String
-    out = s
-    while out.length() < width
-        out = fill + out
+    res = s
+    while res.length() < width
+        res = fill + res
     end
-    return out
+    return res
 end
 
 ## Complète à droite avec `fill` (un caractère) jusqu'à `width` caractères.
 ## Exemple : string.pad_right("ab", 4, ".")  # => "ab.."
 export fun pad_right(s: String, width: Int, fill: String) -> String
-    out = s
-    while out.length() < width
-        out = out + fill
+    res = s
+    while res.length() < width
+        res = res + fill
     end
-    return out
+    return res
 end
 
 ## Inverse l'ordre des caractères.
 ## Exemple : string.reverse("abc")  # => "cba"
 export fun reverse(s: String) -> String
-    out = ""
+    res = ""
     for ch in s
-        out = ch + out
+        res = ch + res
     end
-    return out
+    return res
 end
 
 ## Met la première lettre en majuscule.

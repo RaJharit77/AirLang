@@ -6,13 +6,13 @@
 ## Liste des entiers de `from` (inclus) à `to` (exclu).
 ## Exemple : list.range(1, 4)  # => [1, 2, 3]
 export fun range(from: Int, to: Int) -> List[Int]
-    out: List[Int] = []
+    res: List[Int] = []
     i = from
     while i < to
-        out.append(i)
+        res.append(i)
         i += 1
     end
-    return out
+    return res
 end
 
 ## Somme d'une liste d'entiers (0 si elle est vide).

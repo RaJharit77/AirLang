@@ -1,7 +1,7 @@
 fun main()
     nums = [1, 2, 3]
-    echo("avant")
-    echo(nums[5])
-    echo("jamais atteint")
+    out "avant"
+    out nums[5]
+    out "jamais atteint"
 end
 main()

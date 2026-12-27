@@ -1,7 +1,7 @@
 fun main()
     ages = {"alice": 30}
-    echo(ages["alice"])
-    echo(ages["zed"])
-    echo("jamais atteint")
+    out ages["alice"]
+    out ages["zed"]
+    out "jamais atteint"
 end
 main()

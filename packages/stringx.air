@@ -5,19 +5,19 @@
 # mise en forme, nettoyage, troncature, identifiants d'URL (slug).
 
 export fun repeat(s: String, n: Int) -> String
-    out = ""
+    res = ""
     for i in 0..n
-        out += s
+        res += s
     end
-    return out
+    return res
 end
 
 export fun reverse(s: String) -> String
-    out = ""
+    res = ""
     for ch in s
-        out = ch + out
+        res = ch + res
     end
-    return out
+    return res
 end
 
 export fun count(s: String, needle: String) -> Int
@@ -40,20 +40,20 @@ export fun count(s: String, needle: String) -> Int
 end
 
 export fun title(s: String) -> String
-    out = ""
+    res = ""
     new_word = true
     for ch in s
         if ch == " "
-            out += ch
+            res += ch
             new_word = true
         else if new_word
-            out += ch.upper()
+            res += ch.upper()
             new_word = false
         else
-            out += ch
+            res += ch
         end
     end
-    return out
+    return res
 end
 
 export fun pad_center(s: String, width: Int, fill: String) -> String
@@ -127,22 +127,22 @@ export fun truncate(s: String, max_len: Int) -> String
 end
 
 export fun slugify(s: String) -> String
-    out = ""
+    res = ""
     last_dash = false
     for ch in s
         c = ch.lower()
         if (c >= "a" and c <= "z") or (c >= "0" and c <= "9")
-            out += c
+            res += c
             last_dash = false
         else if c == " " or c == "-" or c == "_"
-            if not last_dash and out.length() > 0
-                out += "-"
+            if not last_dash and res.length() > 0
+                res += "-"
                 last_dash = true
             end
         end
     end
-    while out.ends_with("-")
-        out = out.slice(0, out.length() - 1)
+    while res.ends_with("-")
+        res = res.slice(0, res.length() - 1)
     end
-    return out
+    return res
 end

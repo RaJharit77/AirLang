@@ -1,9 +1,9 @@
 fun main()
     a = 10
     b = 0
-    echo("avant")
-    echo(a / b)
-    echo("jamais atteint")
+    out "avant"
+    out a / b
+    out "jamais atteint"
 end
 
 main()

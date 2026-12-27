@@ -43,21 +43,21 @@ end
 fun main()
     a = Animal.new(name: "Rex")
     b = Bird.new(name: "Coco")
-    echo(a.label(), b.label(), a.scaled(2), b.scaled(2))
-    echo(a.describe(), b.describe())
+    out a.label(), b.label(), a.scaled(2), b.scaled(2)
+    out a.describe(), b.describe()
     b.name = "Zoé"
-    echo(b.name, show(b), show(a))
+    out b.name, show(b), show(a)
     zoo: List[Animal] = [a, b]
     for z in zoo
-        echo(z.label())
+        out z.label()
     end
     items: List[Named] = [a, b]
-    echo(items.length())
+    out items.length()
     maybe = find(true)
     none = find(false)
     if maybe != null
-        echo(maybe.label())
+        out maybe.label()
     end
-    echo(none == null)
+    out none == null
 end
 main()

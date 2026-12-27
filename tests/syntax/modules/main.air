@@ -11,9 +11,9 @@ end
 
 fun main()
     box = lib.Box.new(side: 2)
-    echo(lib.scaled(5), l2.scaled(1), lib.root(16.0), box.volume(), show(box))
-    echo(math.floor(2.7), math.max(1.0, 2.0), math.PI > 3.14)
-    echo(string.pad_left("7", 3, "0"), string.repeat("ab", 2), string.capitalize("air"))
-    echo(list.range(1, 5), list.sum([1, 2, 3]), list.max_int([3, 9, 2]))
+    out lib.scaled(5), l2.scaled(1), lib.root(16.0), box.volume(), show(box)
+    out math.floor(2.7), math.max(1.0, 2.0), math.PI > 3.14
+    out string.pad_left("7", 3, "0"), string.repeat("ab", 2), string.capitalize("air")
+    out list.range(1, 5), list.sum([1, 2, 3]), list.max_int([3, 9, 2])
 end
 main()

@@ -12,9 +12,9 @@ nombres: List[Int] = [3, 1, 2]
 courses.append("œufs")
 nombres.append(9)
 
-echo(courses)
-echo(nombres.length(), nombres[0], nombres.first(), nombres.last())
-echo(nombres.contains(9), nombres.index_of(1))
+out courses
+out nombres.length(), nombres[0], nombres.first(), nombres.last()
+out nombres.contains(9), nombres.index_of(1)
 ```
 ```text
 ["pain", "lait", "œufs"]
@@ -27,7 +27,7 @@ Parcours avec l'indice :
 ```air-run
 notes: List[Int] = [12, 15, 9]
 for i, note in notes
-    echo("note {i + 1} : {note}")
+    out "note {i + 1} : {note}"
 end
 ```
 ```text
@@ -49,9 +49,9 @@ Méthodes à connaître :
 
 ```air-run
 nombres: List[Int] = [3, 1, 2]
-echo(nombres.sort())
-echo(nombres.reverse())
-echo(["a", "b", "c"].join("-"))
+out nombres.sort()
+out nombres.reverse()
+out ["a", "b", "c"].join("-")
 ```
 ```text
 [1, 2, 3]
@@ -70,10 +70,10 @@ Les clés sont des `String`, les valeurs d'un seul type `T`.
 ages: Map[String, Int] = {"ada": 36, "alan": 41}
 ages["grace"] = 45
 
-echo(ages["ada"], ages.length())
-echo(ages.has("alan"), ages.has("zoe"))
-echo(ages.get_or("zoe", 0))
-echo(ages.keys(), ages.values())
+out ages["ada"], ages.length()
+out ages.has("alan"), ages.has("zoe")
+out ages.get_or("zoe", 0)
+out ages.keys(), ages.values()
 ```
 ```text
 36 3
@@ -87,7 +87,7 @@ Parcourir une map :
 ```air-run
 ages: Map[String, Int] = {"ada": 36, "alan": 41}
 for nom in ages.keys()
-    echo("{nom} a {ages[nom]} ans")
+    out "{nom} a {ages[nom]} ans"
 end
 ```
 ```text
@@ -104,13 +104,13 @@ Les chaînes sont des objets à part entière, avec leurs méthodes — enchaîn
 
 ```air-run
 titre = "  AirLang  "
-echo(titre.trim().upper())
-echo(titre.trim().length())
-echo("a,b,c".split(",").length())
-echo("AirLang".slice(0, 3))
-echo("AirLang".contains("Lang"), "AirLang".starts_with("Air"))
-echo("bonjour".replace("bon", "salut"))
-echo("2024-06-15".split("-"))
+out titre.trim().upper()
+out titre.trim().length()
+out "a,b,c".split(",").length()
+out "AirLang".slice(0, 3)
+out "AirLang".contains("Lang"), "AirLang".starts_with("Air")
+out "bonjour".replace("bon", "salut")
+out "2024-06-15".split("-")
 ```
 ```text
 AIRLANG
@@ -133,9 +133,9 @@ salutjour
 ```air-run
 nombre = "42".to_int()
 if nombre != null
-    echo(nombre + 1)
+    out nombre + 1
 end
-echo("abc".to_int())
+out "abc".to_int()
 ```
 ```text
 43

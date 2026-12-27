@@ -6,12 +6,12 @@ import list
 
 fun main()
     area = geometry.circle_area(2.0)
-    echo("Aire du cercle : {area}")
-    echo("Périmètre du carré : {geometry.square_perimeter(5)}")
+    out "Aire du cercle : {area}"
+    out "Périmètre du carré : {geometry.square_perimeter(5)}"
     box = geometry.Rectangle.new(width: 3, height: 4)
-    echo("Aire du rectangle : {box.area()}")
-    echo(string.pad_left("7", 3, "0"), string.capitalize("bonjour"), string.repeat("=-", 5))
+    out "Aire du rectangle : {box.area()}"
+    out string.pad_left("7", 3, "0"), string.capitalize("bonjour"), string.repeat("=-", 5)
     numbers = list.range(1, 6)
-    echo("Somme de {numbers} : {list.sum(numbers)}")
+    out "Somme de {numbers} : {list.sum(numbers)}"
 end
 main()
