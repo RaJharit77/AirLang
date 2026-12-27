@@ -1,0 +1,14 @@
+fun main()
+    nom = "Léa"
+    putsOut "double {nom}"
+    putsOut "dollar ${nom}"
+    putsOut 'simple {nom}'
+    putsOut `backtick ${nom}`
+    putsOut 'apostrophe échappée : \' et {nom}'
+    putsOut "accolade littérale \{nom\}"
+    putsOut("avec parenthèses {nom}")
+    putsOut()
+    putsOut 41 + 1
+end
+
+main()

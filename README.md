@@ -6,7 +6,7 @@
 > Simple comme respirer. Léger comme l'air.
 
 AirLang est un langage lisible, à typage progressif, qui se compile en C puis en binaire natif.
-Fichiers sources : `.air` (la convention ; `.arl`, `.ar` et `.a` sont reconnus partout — CLI, imports, coloration VS Code, GitHub). État actuel : **2.12.0 (stable)**.
+Fichiers sources : `.air` (la convention ; `.arl`, `.ar` et `.a` sont reconnus partout — CLI, imports, coloration VS Code, GitHub). État actuel : **2.13.0 (stable)**.
 
 ## Installation
 
@@ -173,7 +173,7 @@ AirLang ne convertit jamais implicitement : `"n=" + 1` est une erreur, utilisez 
 ## Ce qui fonctionne en 2.0
 
 Variables, fonctions, `if` / `unless` / `while` / `for`, `break` / `continue`, `if … then … end` sur une ligne,
-**instruction d'affichage `putsOut` sans parenthèses** (`putsOut "Bonjour, {nom} !"`, multi-valeurs séparées par des virgules ;
+**instruction d'affichage `putsOut` sans parenthèses** (`putsOut "Bonjour, {nom} !"`, multi-valeurs, parenthèses optionnelles ;
 `echo(...)` et `print(...)` restent acceptés, `write(...)` sans saut de ligne),
 chaînes interpolées, **listes et maps typées** (littéraux, indices, méthodes, parcours),
 blueprints avec **héritage et redéfinition de méthodes**, erreurs claires (ligne, colonne, extrait, aide),

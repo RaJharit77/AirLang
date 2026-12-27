@@ -43,7 +43,30 @@ pub fn lex_line(line: &str) -> Result<Vec<Tok>, String> {
             let text: String = chars[i..].iter().collect();
             toks.push(Tok { kind: Kind::Comment, text: text.trim_end().to_string() });
             break;
-        } else if c == '"' {
+        } else if c == '/' && chars.get(i + 1) == Some(&'/') {
+            let text: String = chars[i..].iter().collect();
+            toks.push(Tok { kind: Kind::Comment, text: text.trim_end().to_string() });
+            break;
+        } else if c == '/' && chars.get(i + 1) == Some(&'*') {
+            let mut j = i + 2;
+            let mut closed = false;
+            while j + 1 < chars.len() {
+                if chars[j] == '*' && chars[j + 1] == '/' {
+                    closed = true;
+                    break;
+                }
+                j += 1;
+            }
+            if closed {
+                let end = j + 2;
+                toks.push(Tok { kind: Kind::Comment, text: chars[i..end].iter().collect() });
+                i = end;
+            } else {
+                let text: String = chars[i..].iter().collect();
+                toks.push(Tok { kind: Kind::Comment, text: text.trim_end().to_string() });
+                break;
+            }
+        } else if c == '"' || c == '\'' || c == '`' {
             let start = i;
             i += 1;
             let mut closed = false;
@@ -52,7 +75,7 @@ pub fn lex_line(line: &str) -> Result<Vec<Tok>, String> {
                     i += 2;
                     continue;
                 }
-                if chars[i] == '"' {
+                if chars[i] == c {
                     closed = true;
                     i += 1;
                     break;

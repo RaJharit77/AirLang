@@ -543,18 +543,32 @@ impl<'a> Parser<'a> {
 
     /// `putsOut` — instruction d'affichage sans parenthèses, désucrée en un
     /// appel interne `echo(...)`. `putsOut "x", 1 + 2` ≡ `echo("x", 1 + 2)`.
+    /// Les parenthèses restent acceptées : `putsOut("x")` ≡ `putsOut "x"`.
     fn parse_out(&mut self) -> PResult<N> {
         let (line, column) = self.pos_here();
         self.advance();
         let mut args = Vec::new();
-        let same_line = self.current().line == line;
-        if same_line && !self.at(TokenType::Eof) {
-            args.push(self.parse_expression()?);
-            while self.m(TokenType::Comma).is_some() {
-                if self.current().line != line || self.at(TokenType::Eof) {
-                    break;
-                }
+        if self.at(TokenType::LParen) {
+            let (parsed, kwargs) = self.parse_call_args()?;
+            args = parsed;
+            if !kwargs.is_empty() {
+                return Err(self.err(
+                    "putsOut n'accepte pas d'arguments nommés",
+                    line,
+                    column,
+                    Some("affichez des valeurs : putsOut \"x\", 1 + 2".into()),
+                ));
+            }
+        } else {
+            let same_line = self.current().line == line;
+            if same_line && !self.at(TokenType::Eof) {
                 args.push(self.parse_expression()?);
+                while self.m(TokenType::Comma).is_some() {
+                    if self.current().line != line || self.at(TokenType::Eof) {
+                        break;
+                    }
+                    args.push(self.parse_expression()?);
+                }
             }
         }
         let callee = self.mk(NodeData::Identifier("echo".into()), line, column);

@@ -25,7 +25,12 @@ Bonjour Air, 8 ans, limite 10
 3 3 7.0 true
 ```
 
-- Un programme est une suite d'instructions ; les blocs se terminent toujours par `end`. `#` commence un commentaire.
+- Un programme est une suite d'instructions ; les blocs se terminent toujours par `end`.
+- **Commentaires** : `//` et `#` jusqu'à la fin de la ligne ; `/* ... */` en bloc (sur une ou
+  plusieurs lignes) ; `/** ... */` pour la documentation. Un bloc multi-ligne compte comme un
+  saut de ligne.
+- **Chaînes** : `"..."` (canonique), `'...'` ou `` `...` `` — même sémantique, interpolation
+  incluse. `{expr}` ou `${expr}` (le `$` est optionnel) interpole dans **toutes** les formes.
 - `x = valeur` crée une variable (le type est **inféré**) ; `x: Type = valeur` l'annonce. `const` : non modifiable.
 - Types de base : `Int` (64 bits), `Float`, `Bool`, `String` (UTF-8). `Int / Int` est une division entière.
 - **Aucune conversion implicite** : `"n=" + 1` est une erreur, on écrit `"n={x}"`. `Int` et `Float` se mélangent
@@ -351,6 +356,7 @@ Noms de fonctions intégrées : `echo write print len str int float Ok Err fail 
 
 **Affichage** : l'instruction **`putsOut`** (sans parenthèses) est la façon recommandée d'afficher :
 `putsOut "Somme :", 2 + 3` affiche `Somme : 5` suivi d'un saut de ligne. `putsOut` seul affiche une ligne vide.
+Les parenthèses restent acceptées : `putsOut("Somme :", 2 + 3)` est équivalent (sans arguments nommés).
 Les fonctions `echo(...)` et `print(...)` restent acceptées (même sémantique, avec parenthèses) ;
 `write(...)` affiche sans saut de ligne. `putsOut` est un mot réservé : nommez autrement vos variables.
 

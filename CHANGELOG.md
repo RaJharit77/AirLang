@@ -1,5 +1,22 @@
 # Journal des changements
 
+## 2.13.0
+
+**Syntaxe familière : commentaires C, guillemets multiples, `${...}`**
+- **Commentaires** : `//` et `#` (ligne), `/* ... */` (bloc, une ou plusieurs lignes) et
+  `/** ... */` (documentation) en plus du `#` historique. Un bloc multi-ligne compte comme un
+  saut de ligne. `air fmt` les préserve (les blocs multi-lignes sont recopiés tels quels).
+- **Guillemets** : les chaînes acceptent `"..."` (canonique), `'...'` et `` `...` `` (optionnel) —
+  même sémantique, interpolation incluse.
+- **Interpolation** : `{expr}` ou `${expr}` (le `$` est optionnel) dans **toutes** les formes de
+  guillemets.
+- **`putsOut`** : les parenthèses sont maintenant optionnelles dans l'autre sens aussi —
+  `putsOut("x", 1 + 2)` ≡ `putsOut "x", 1 + 2` (pas d'arguments nommés).
+- Reconnu par les deux compilateurs (Rust et référence Python) ; coloré par la grammaire
+  VS Code (commentaires, trois guillemets, interpolation, règle dédiée `putsOut`).
+- Test corpus `tests/programs/comments.air` et `tests/programs/quotes.air` (ajoutés au
+  balayage ASan).
+
 ## 2.12.0
 
 **`putsOut` : l'affichage devient une instruction, sans parenthèses**

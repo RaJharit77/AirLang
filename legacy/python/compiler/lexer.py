@@ -175,15 +175,15 @@ class Lexer:
         while self.peek() in (" ", "\t", "\r"):
             self.advance()
 
-    def read_string(self) -> Token:
-        """Lit une chaîne. `{expr}` déclenche l'interpolation ; `\\{` donne un `{` littéral."""
+    def read_string(self, quote: str = '"') -> Token:
+        """Lit une chaîne. `{expr}` ou `${expr}` déclenche l'interpolation ; `\\{` donne un `{` littéral."""
         start_line, start_col = self.line, self.column
-        self.advance()  # consume opening "
+        self.advance()  # consume opening quote
         parts: list = []
         buf: list = []
-        escapes = {"n": "\n", "t": "\t", "r": "\r", '"': '"', "\\": "\\",
-                   "{": "{", "}": "}", "0": "\0"}
-        while self.peek() is not None and self.peek() != '"':
+        escapes = {"n": "\n", "t": "\t", "r": "\r", '"': '"', "'": "'", "`": "`",
+                   "$": "$", "\\": "\\", "{": "{", "}": "}", "0": "\0"}
+        while self.peek() is not None and self.peek() != quote:
             if self.peek() == "\n":
                 break
             ch = self.advance()
@@ -192,10 +192,12 @@ class Lexer:
                     break
                 esc = self.advance()
                 buf.append(escapes.get(esc, "\\" + esc))
-            elif ch == "{":
+            elif ch == "{" or (ch == "$" and self.peek() == "{"):
+                if ch == "$":
+                    self.advance()  # $
                 expr_line, expr_col = self.line, self.column
                 depth, expr = 1, []
-                while self.peek() is not None and self.peek() not in ('"', "\n"):
+                while self.peek() is not None and self.peek() not in (quote, "\n"):
                     c = self.advance()
                     if c == "{":
                         depth += 1
@@ -217,10 +219,10 @@ class Lexer:
                 parts.append((src, expr_line, expr_col))
             else:
                 buf.append(ch)
-        if self.peek() != '"':
+        if self.peek() != quote:
             raise err_unterminated_string(start_line, start_col,
                                           filename=self.filename, source=self.source)
-        self.advance()  # consume closing "
+        self.advance()  # consume closing quote
         if not parts:
             return Token(TokenType.STRING, "".join(buf), start_line, start_col)
         if buf:
@@ -265,6 +267,25 @@ class Lexer:
                 while self.peek() and self.peek() != "\n":
                     self.advance()
                 continue
+            if ch == "/" and self.peek(1) == "/":
+                while self.peek() and self.peek() != "\n":
+                    self.advance()
+                continue
+            if ch == "/" and self.peek(1) == "*":
+                self.advance()
+                self.advance()
+                newlines = 0
+                while self.peek() is not None:
+                    if self.peek() == "*" and self.peek(1) == "/":
+                        self.advance()
+                        self.advance()
+                        break
+                    if self.peek() == "\n":
+                        newlines += 1
+                    self.advance()
+                for _ in range(newlines):
+                    self.tokens.append(Token(TokenType.NEWLINE, "\\n", start_line, start_col))
+                continue
 
             # Saut de ligne
             if ch == "\n":
@@ -273,8 +294,8 @@ class Lexer:
                 continue
 
             # Chaîne
-            if ch == '"':
-                self.tokens.append(self.read_string())
+            if ch in ('"', "'", "`"):
+                self.tokens.append(self.read_string(ch))
                 continue
 
             # Nombre

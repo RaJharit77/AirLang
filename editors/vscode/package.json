@@ -2,25 +2,43 @@
   "name": "airlang",
   "displayName": "AirLang",
   "description": "AirLang language support: syntax highlighting, snippets, brackets",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "publisher": "airlang",
-  "engines": { "vscode": "^1.60.0" },
-  "categories": ["Programming Languages"],
+  "engines": {
+    "vscode": "^1.60.0"
+  },
+  "categories": [
+    "Programming Languages"
+  ],
   "contributes": {
-    "languages": [{
-      "id": "airlang",
-      "aliases": ["AirLang", "air"],
-      "extensions": [".air", ".arl", ".ar", ".a"],
-      "configuration": "./language-configuration.json"
-    }],
-    "grammars": [{
-      "language": "airlang",
-      "scopeName": "source.air",
-      "path": "./syntaxes/airlang.tmLanguage.json"
-    }],
-    "snippets": [{
-      "language": "airlang",
-      "path": "./snippets/air.json"
-    }]
+    "languages": [
+      {
+        "id": "airlang",
+        "aliases": [
+          "AirLang",
+          "air"
+        ],
+        "extensions": [
+          ".air",
+          ".arl",
+          ".ar",
+          ".a"
+        ],
+        "configuration": "./language-configuration.json"
+      }
+    ],
+    "grammars": [
+      {
+        "language": "airlang",
+        "scopeName": "source.air",
+        "path": "./syntaxes/airlang.tmLanguage.json"
+      }
+    ],
+    "snippets": [
+      {
+        "language": "airlang",
+        "path": "./snippets/air.json"
+      }
+    ]
   }
 }

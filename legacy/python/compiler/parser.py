@@ -447,17 +447,26 @@ class Parser:
 
     def parse_out(self) -> ExprStmt:
         """`putsOut` — instruction d'affichage sans parenthèses, désucrée en un
-        appel interne `echo(...)`. `putsOut "x", 1 + 2` ≡ `echo("x", 1 + 2)`."""
+        appel interne `echo(...)`. `putsOut "x", 1 + 2` ≡ `echo("x", 1 + 2)`.
+        Les parenthèses restent acceptées : `putsOut("x")` ≡ `putsOut "x"`."""
         pos = self._pos()
-        self.advance()  # out
+        self.advance()  # putsOut
         args: List[Node] = []
-        same_line = self.current().line == pos["line"]
-        if same_line and not self.at(TokenType.EOF):
-            args.append(self.parse_expression())
-            while self.match(TokenType.COMMA):
-                if self.current().line != pos["line"] or self.at(TokenType.EOF):
-                    break
+        if self.at(TokenType.LPAREN):
+            args, kwargs = self.parse_call_args()
+            if kwargs:
+                raise ParseError(
+                    "putsOut n'accepte pas d'arguments nommés",
+                    pos["line"], pos["column"], filename=self.filename, source=self.source,
+                    hint="affichez des valeurs : putsOut \"x\", 1 + 2")
+        else:
+            same_line = self.current().line == pos["line"]
+            if same_line and not self.at(TokenType.EOF):
                 args.append(self.parse_expression())
+                while self.match(TokenType.COMMA):
+                    if self.current().line != pos["line"] or self.at(TokenType.EOF):
+                        break
+                    args.append(self.parse_expression())
         callee = Identifier(name="echo", **pos)
         call = Call(callee=callee, args=args, **pos)
         return ExprStmt(expr=call, **pos)
