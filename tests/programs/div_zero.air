@@ -1,9 +1,9 @@
 fun main()
     a = 10
     b = 0
-    out "avant"
-    out a / b
-    out "jamais atteint"
+    putsOut "avant"
+    putsOut a / b
+    putsOut "jamais atteint"
 end
 
 main()

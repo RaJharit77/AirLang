@@ -17,7 +17,7 @@ const SPACED_BEFORE_PAREN: [&str; 15] = [
 ];
 /// Mots-clés après lesquels un `-` est unaire (`return -1`, `x and -y`).
 const UNARY_AFTER: [&str; 13] = [
-    "out", "return", "in", "and", "or", "not", "if", "while", "unless", "match", "then", "else",
+    "putsOut", "return", "in", "and", "or", "not", "if", "while", "unless", "match", "then", "else",
     "for",
 ];
 #[derive(Clone, Copy, PartialEq)]

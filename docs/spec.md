@@ -17,8 +17,8 @@ name = "Air"
 age: Int = 7
 ratio = 3.5
 ok = true
-out "Bonjour {name}, {age + 1} ans, limite {LIMIT}"
-out age / 2, age % 4, ratio * 2.0, ok and not false
+putsOut "Bonjour {name}, {age + 1} ans, limite {LIMIT}"
+putsOut age / 2, age % 4, ratio * 2.0, ok and not false
 ```
 ```text
 Bonjour Air, 8 ans, limite 10
@@ -39,20 +39,20 @@ Bonjour Air, 8 ans, limite 10
 ```air-run
 n = 5
 if n > 10
-    out "grand"
+    putsOut "grand"
 else if n > 3
-    out "moyen"
+    putsOut "moyen"
 else
-    out "petit"
+    putsOut "petit"
 end
 unless n == 0
-    out "non nul"
+    putsOut "non nul"
 end
 for i in 0..3
-    out "i={i}"
+    putsOut "i={i}"
 end
 for idx, v in ["a", "b"]
-    out "{idx}:{v}"
+    putsOut "{idx}:{v}"
 end
 total = 0
 while total < 100
@@ -61,9 +61,9 @@ while total < 100
         break
     end
 end
-out total
+putsOut total
 label = if n > 3 then "oui" else "non" end
-out label
+putsOut label
 ```
 ```text
 moyen
@@ -93,7 +93,7 @@ name = match n
     5 => "cinq"
     _ => "autre"
 end
-out name
+putsOut name
 ```
 ```text
 cinq
@@ -124,11 +124,11 @@ fun total(n: Int) -> Int
     return fact(n) + fact(3)
 end
 
-out greet("Ana"), greet("Ben", punct: "?")
+putsOut greet("Ana"), greet("Ben", punct: "?")
 add5 = make_adder(5)
-out add5(10), total(5)
-out [1, 2, 3].map(fun(x) => x * 2), [1, 2, 3, 4].filter(fun(x) => x % 2 == 0)
-out [1, 2, 3].reduce(0, fun(acc, x) => acc + x)
+putsOut add5(10), total(5)
+putsOut [1, 2, 3].map(fun(x) => x * 2), [1, 2, 3, 4].filter(fun(x) => x % 2 == 0)
+putsOut [1, 2, 3].reduce(0, fun(acc, x) => acc + x)
 ```
 ```text
 Salut Ana! Salut Ben?
@@ -152,11 +152,11 @@ Salut Ana! Salut Ben?
 ```air-run
 xs: List[Int] = [3, 1, 2]
 xs.append(9)
-out xs, xs.length(), xs[0], xs.first(), xs.last()
-out xs.sort(), xs.reverse(), xs.contains(9), xs.index_of(2)
+putsOut xs, xs.length(), xs[0], xs.first(), xs.last()
+putsOut xs.sort(), xs.reverse(), xs.contains(9), xs.index_of(2)
 m: Map[String, Int] = {"a": 1, "b": 2}
 m["c"] = 3
-out m["a"], m.length(), m.has("z"), m.get_or("z", 0), m.keys()
+putsOut m["a"], m.length(), m.has("z"), m.get_or("z", 0), m.keys()
 ```
 ```text
 [3, 1, 2, 9] 4 3 3 9
@@ -176,7 +176,7 @@ out m["a"], m.length(), m.has("z"), m.get_or("z", 0), m.keys()
 
 ```air-run
 s = "  Air Lang  "
-out s.trim().upper(), "a,b".split(","), "hello".slice(1, 3), "42".to_int(), "zz".to_int()
+putsOut s.trim().upper(), "a,b".split(","), "hello".slice(1, 3), "42".to_int(), "zz".to_int()
 ```
 ```text
 AIR LANG ["a", "b"] el 42 null
@@ -195,12 +195,12 @@ fun half(s: String) -> Float?
     return n / 2.0
 end
 
-out half("5"), half("zz")
+putsOut half("5"), half("zz")
 x: Int? = null
-out x, x == null
+putsOut x, x == null
 x = 5
 if x != null and x > 3
-    out "grand {x + 1}"
+    putsOut "grand {x + 1}"
 end
 ```
 ```text
@@ -231,17 +231,17 @@ match twice(8, 2)
     Ok(v) => echo("ok {v}")
     Err(m) => echo("erreur {m}")
 end
-out divide(9, 3), divide(1, 0).unwrap_or(-1)
+putsOut divide(9, 3), divide(1, 0).unwrap_or(-1)
 try
     fail("boum")
 catch e
-    out "capturé : {e.message}"
+    putsOut "capturé : {e.message}"
 end
 try
     x = 10 / 0
-    out x
+    putsOut x
 catch e
-    out "capturé : {e.message}"
+    putsOut "capturé : {e.message}"
 end
 ```
 ```text
@@ -291,10 +291,10 @@ b = Bird.new(name: "Coco")
 b.name = "Zoé"
 zoo: List[Animal] = [a, b]
 for z in zoo
-    out z.label()
+    putsOut z.label()
 end
 items: List[Named] = [a, b]
-out show(b), items.length()
+putsOut show(b), items.length()
 ```
 ```text
 Rex (4 pattes)
@@ -315,7 +315,7 @@ import math
 import string
 import list
 
-out math.floor(2.7), string.pad_left("7", 3, "0"), list.sum([1, 2, 3])
+putsOut math.floor(2.7), string.pad_left("7", 3, "0"), list.sum([1, 2, 3])
 ```
 
 - Modules standard : `io` (fichiers), `math`, `string`, `list`. Un module s'utilise avec son nom : `math.floor(x)`.
@@ -345,14 +345,14 @@ La mémoire est récupérée automatiquement (ramasse-miettes conservatif, Linux
 ## 11. Mots réservés
 
 `and as blueprint break catch const continue else end export extends false for fun if implements import in match
-new not null or out return then trait true try unless while`
+new not null or putsOut return then trait true try unless while`
 
 Noms de fonctions intégrées : `echo write print len str int float Ok Err fail assert assert_eq exit`.
 
-**Affichage** : l'instruction **`out`** (sans parenthèses) est la façon recommandée d'afficher :
-`out "Somme :", 2 + 3` affiche `Somme : 5` suivi d'un saut de ligne. `out` seul affiche une ligne vide.
+**Affichage** : l'instruction **`putsOut`** (sans parenthèses) est la façon recommandée d'afficher :
+`putsOut "Somme :", 2 + 3` affiche `Somme : 5` suivi d'un saut de ligne. `putsOut` seul affiche une ligne vide.
 Les fonctions `echo(...)` et `print(...)` restent acceptées (même sémantique, avec parenthèses) ;
-`write(...)` affiche sans saut de ligne. `out` est un mot réservé : nommez autrement vos variables.
+`write(...)` affiche sans saut de ligne. `putsOut` est un mot réservé : nommez autrement vos variables.
 
 ## 12. Limites connues
 

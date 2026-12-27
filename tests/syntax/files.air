@@ -3,12 +3,12 @@ import io
 
 fun main()
     ok = io.write("/tmp/air_syntax_io.txt", "a\nb\n")
-    out ok, io.exists("/tmp/air_syntax_io.txt")
-    out io.read("/tmp/air_syntax_io.txt").length()
+    putsOut ok, io.exists("/tmp/air_syntax_io.txt")
+    putsOut io.read("/tmp/air_syntax_io.txt").length()
     try
         io.read("/nonexistent/zzz")
     catch e
-        out "capturé"
+        putsOut "capturé"
     end
 end
 main()

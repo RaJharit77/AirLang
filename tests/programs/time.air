@@ -1,13 +1,13 @@
 import time
 
 fun main()
-    out time.now() > 1000000000
-    out time.now_ms() > 1000000000000
+    putsOut time.now() > 1000000000
+    putsOut time.now_ms() > 1000000000000
     start = time.monotonic()
     time.sleep(0.02)
-    out time.monotonic() - start >= 0.02
+    putsOut time.monotonic() - start >= 0.02
     time.sleep_ms(1)
-    out time.format(1700000000) != ""
+    putsOut time.format(1700000000) != ""
 end
 
 main()

@@ -29,7 +29,7 @@
     },
     "keyword": {
       "name": "keyword.control.air",
-      "match": "\\b(and|as|blueprint|break|catch|const|continue|else|end|export|extends|for|fun|if|implements|import|in|match|new|not|or|out|return|then|trait|try|unless|while)\\b"
+      "match": "\\b(and|as|blueprint|break|catch|const|continue|else|end|export|extends|for|fun|if|implements|import|in|match|new|not|or|putsOut|return|then|trait|try|unless|while)\\b"
     },
     "constant": { "name": "constant.language.air", "match": "\\b(true|false|null)\\b" },
     "builtin": {

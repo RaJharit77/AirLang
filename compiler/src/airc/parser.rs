@@ -541,8 +541,8 @@ impl<'a> Parser<'a> {
         Ok(self.mk(NodeData::TryCatch { try_body, error_var, error_type, catch_body }, line, column))
     }
 
-    /// `out` — instruction d'affichage sans parenthèses, désucrée en un appel
-    /// interne `echo(...)`. `out "x", 1 + 2` ≡ `echo("x", 1 + 2)`.
+    /// `putsOut` — instruction d'affichage sans parenthèses, désucrée en un
+    /// appel interne `echo(...)`. `putsOut "x", 1 + 2` ≡ `echo("x", 1 + 2)`.
     fn parse_out(&mut self) -> PResult<N> {
         let (line, column) = self.pos_here();
         self.advance();

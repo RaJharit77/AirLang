@@ -2,25 +2,25 @@
 
 ## 2.12.0
 
-**`out` : l'affichage devient une instruction, sans parenthèses**
-- Nouvelle instruction **`out`** — la façon idiomatique d'afficher dans AirLang, unique au langage :
+**`putsOut` : l'affichage devient une instruction, sans parenthèses**
+- Nouvelle instruction **`putsOut`** — la façon idiomatique d'afficher dans AirLang, unique au langage :
   ```air
-  out "Bonjour, {nom} !"
-  out "Somme :", 2 + 3      # Somme : 5
-  out                       # ligne vide
+  putsOut "Bonjour, {nom} !"
+  putsOut "Somme :", 2 + 3      # Somme : 5
+  putsOut                       # ligne vide
   ```
   Une instruction, pas une fonction : pas de parenthèses, plusieurs valeurs séparées par des
   virgules, affichées sur une ligne suivie d'un saut de ligne.
-- `out` est désucré en un appel interne `echo(...)` : une seule implémentation, zéro coût.
+- `putsOut` est désucré en un appel interne `echo(...)` : une seule implémentation, zéro coût.
 - **Compatibilité** : `echo(...)` et `print(...)` restent des fonctions intégrées équivalentes
   (aucun programme existant ne casse) ; `write(...)` reste l'affichage sans saut de ligne.
-- `out` devient un **mot réservé** : les variables nommées `out` (stdlib, paquets) sont
+- `putsOut` (7 lettres, unique au langage) devient un **mot réservé** : les variables nommées `out` (stdlib, paquets) sont
   renommées `res`.
-- Migré partout : exemples, corpus, tests de syntaxe, guide, spécification, README,
+- Migré partout (les exemples montrent `putsOut`, l'affichage signature d'AirLang) : exemples, corpus, tests de syntaxe, guide, spécification, README,
   paquet auto-hébergé, sortie de `air test`, modèle `air init`.
 - Les deux compilateurs (Rust et référence Python) le reconnaissent ; `air fmt` préserve
-  l'instruction ; la grammaire VS Code colore `out` comme mot-clé.
-- Nouveau test corpus `tests/programs/out.air` (multi-arguments, sans argument, interpolation),
+  l'instruction ; la grammaire VS Code colore `putsOut` comme mot-clé.
+- Nouveau test corpus `tests/programs/putsout.air` (multi-arguments, sans argument, interpolation),
   ajouté au balayage ASan.
 
 ## 2.11.0

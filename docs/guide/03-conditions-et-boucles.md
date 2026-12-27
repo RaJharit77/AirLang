@@ -7,11 +7,11 @@ Chaque bloc se termine par `end` — pas d'accolades, l'indentation est là pour
 ```air-run
 note = 14
 if note >= 16
-    out "très bien"
+    putsOut "très bien"
 else if note >= 10
-    out "admis"
+    putsOut "admis"
 else
-    out "insuffisant"
+    putsOut "insuffisant"
 end
 ```
 ```text
@@ -23,7 +23,7 @@ admis
 ```air-run
 solde = 0
 unless solde > 0
-    out "compte vide"
+    putsOut "compte vide"
 end
 ```
 ```text
@@ -35,7 +35,7 @@ Sur une seule ligne, `if … then … end` donne une valeur — pratique pour ch
 ```air-run
 moyenne = 11.5
 mention = if moyenne >= 10 then "admis" else "refusé" end
-out mention
+putsOut mention
 ```
 ```text
 admis
@@ -47,20 +47,20 @@ admis
 
 ```air-run
 for i in 1..4
-    out "tour {i}"
+    putsOut "tour {i}"
 end
 
 fruits = ["pomme", "poire"]
 for fruit in fruits
-    out "- {fruit}"
+    putsOut "- {fruit}"
 end
 
 for i, fruit in fruits
-    out "{i}. {fruit}"
+    putsOut "{i}. {fruit}"
 end
 
 for lettre in "abc"
-    out lettre
+    putsOut lettre
 end
 ```
 ```text
@@ -81,7 +81,7 @@ c
 ```air-run
 compteur = 3
 while compteur > 0
-    out "décompte {compteur}"
+    putsOut "décompte {compteur}"
     compteur -= 1
 end
 ```
@@ -104,7 +104,7 @@ for i in 1..100
     end
     total += i
 end
-out total
+putsOut total
 ```
 ```text
 25
@@ -129,7 +129,7 @@ categorie = match nombre
     42 => "réponse à tout"
     _ => "quelconque"
 end
-out categorie
+putsOut categorie
 ```
 ```text
 on s'arrête

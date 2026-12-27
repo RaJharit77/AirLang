@@ -13,14 +13,14 @@ fun stats(label: String, path: String)
         funcs = string.count(content, "fun ")
         padded_label = string.pad_right(label, 8, " ")
         padded_path = string.pad_right(path, 22, " ")
-        out padded_label + padded_path + "{len(lines)} lignes, {funcs} fonctions"
+        putsOut padded_label + padded_path + "{len(lines)} lignes, {funcs} fonctions"
     else
-        out string.pad_right(label, 8, " ") + path + " : introuvable"
+        putsOut string.pad_right(label, 8, " ") + path + " : introuvable"
     end
 end
 
 fun main()
-    out "AirLang — code AirLang embarqué dans le compilateur :"
+    putsOut "AirLang — code AirLang embarqué dans le compilateur :"
     stats("stdlib", "stdlib/io.air")
     stats("stdlib", "stdlib/math.air")
     stats("stdlib", "stdlib/string.air")

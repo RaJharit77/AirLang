@@ -2,14 +2,14 @@
 fun main()
     n = 5
     if n > 10
-        out "grand"
+        putsOut "grand"
     else if n > 3
-        out "moyen"
+        putsOut "moyen"
     else
-        out "petit"
+        putsOut "petit"
     end
     unless n == 0
-        out "non nul"
+        putsOut "non nul"
     end
     i = 0
     while i < 6
@@ -20,16 +20,16 @@ fun main()
         if i == 5
             break
         end
-        out "i={i}"
+        putsOut "i={i}"
     end
     for k in 0..3
-        out "k={k}"
+        putsOut "k={k}"
     end
     for idx, v in ["a", "b"]
-        out "{idx}:{v}"
+        putsOut "{idx}:{v}"
     end
     for ch in "hé"
-        out ch
+        putsOut ch
     end
     match n
         1 => echo("un")
@@ -40,6 +40,6 @@ fun main()
         5 => "cinq"
         _ => "autre"
     end
-    out label
+    putsOut label
 end
 main()

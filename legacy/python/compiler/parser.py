@@ -446,8 +446,8 @@ class Parser:
                         error_type=error_type, catch_body=catch_body, **pos)
 
     def parse_out(self) -> ExprStmt:
-        """`out` — instruction d'affichage sans parenthèses, désucrée en un appel
-        interne `echo(...)`. `out "x", 1 + 2` ≡ `echo("x", 1 + 2)`."""
+        """`putsOut` — instruction d'affichage sans parenthèses, désucrée en un
+        appel interne `echo(...)`. `putsOut "x", 1 + 2` ≡ `echo("x", 1 + 2)`."""
         pos = self._pos()
         self.advance()  # out
         args: List[Node] = []

@@ -7,24 +7,24 @@ fun main()
     pi = 3.5
     ok: Bool = true
     name = "Air"
-    out a + b, a - b, a * b, a / b, a % b
-    out pi * 2.0, a + pi, 7 / 2, 7.0 / 2.0
-    out a > b, a >= 7, a < b, a <= 6, a == 7, a != 7
-    out ok and not false, false or ok
-    out "Bonjour {name}, {a + b} ans, limite {LIMIT}"
-    out "accolade \{ ok \} et guillemet \" et tab\tfin"
+    putsOut a + b, a - b, a * b, a / b, a % b
+    putsOut pi * 2.0, a + pi, 7 / 2, 7.0 / 2.0
+    putsOut a > b, a >= 7, a < b, a <= 6, a == 7, a != 7
+    putsOut ok and not false, false or ok
+    putsOut "Bonjour {name}, {a + b} ans, limite {LIMIT}"
+    putsOut "accolade \{ ok \} et guillemet \" et tab\tfin"
     a += 1
     a -= 2
     a *= 3
     a /= 2
-    out a
-    out "abc" < "abd", "b" >= "a", "x" == "x"
+    putsOut a
+    putsOut "abc" < "abd", "b" >= "a", "x" == "x"
     s = "  Air Lang  "
-    out s.trim().upper(), s.trim().lower(), s.length()
-    out "a,b,c".split(","), "hello".slice(1, 3), "hello".replace("l", "L")
-    out "hello".contains("ell"), "hello".starts_with("he"), "hello".ends_with("lo")
-    out "42".to_int(), "3.5".to_float(), "zz".to_int()
+    putsOut s.trim().upper(), s.trim().lower(), s.length()
+    putsOut "a,b,c".split(","), "hello".slice(1, 3), "hello".replace("l", "L")
+    putsOut "hello".contains("ell"), "hello".starts_with("he"), "hello".ends_with("lo")
+    putsOut "42".to_int(), "3.5".to_float(), "zz".to_int()
     x = if a > 3 then "grand" else "petit" end
-    out x
+    putsOut x
 end
 main()

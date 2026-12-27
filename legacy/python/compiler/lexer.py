@@ -91,7 +91,7 @@ class TokenType(Enum):
 
 
 KEYWORDS = {
-    "out":        TokenType.OUT,
+    "putsOut":    TokenType.OUT,
     "fun":        TokenType.FUN,
     "blueprint":  TokenType.BLUEPRINT,
     "trait":      TokenType.TRAIT,

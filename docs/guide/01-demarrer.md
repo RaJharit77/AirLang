@@ -23,10 +23,10 @@ Créez un fichier `bonjour.air` :
 
 ```air
 nom = "Monde"
-out "Bonjour, {nom} !"
+putsOut "Bonjour, {nom} !"
 
 for i in 1..3
-    out "Itération {i}"
+    putsOut "Itération {i}"
 end
 ```
 

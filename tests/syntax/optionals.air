@@ -15,24 +15,24 @@ fun describe(x: Int?) -> String
 end
 
 fun main()
-    out half("5"), half("zz")
-    out describe(null), describe(41)
+    putsOut half("5"), half("zz")
+    putsOut describe(null), describe(41)
     y: Int? = null
-    out y, y == null
+    putsOut y, y == null
     y = 5
-    out y, y != null
+    putsOut y, y != null
     if y != null and y > 3
-        out "grand {y}"
+        putsOut "grand {y}"
     end
     for s in ["4", "oops", "10"]
         v = s.to_float()
         if v == null
-            out "pas un nombre : {s}"
+            putsOut "pas un nombre : {s}"
             continue
         end
-        out v + 1.0
+        putsOut v + 1.0
     end
     name: String? = "Ana"
-    out name
+    putsOut name
 end
 main()

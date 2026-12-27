@@ -11,9 +11,9 @@ import math
 import string
 import list
 
-out math.sqrt(16.0), math.floor(2.7), math.max(3, 9)
-out string.pad_left("7", 3, "0")
-out list.sum([1, 2, 3])
+putsOut math.sqrt(16.0), math.floor(2.7), math.max(3, 9)
+putsOut string.pad_left("7", 3, "0")
+putsOut list.sum([1, 2, 3])
 ```
 ```text
 4.0 2.0 9.0
@@ -30,11 +30,11 @@ Chaque fonction est documentée dans [docs/stdlib/](../stdlib/) (`io.md`, `math.
 import io
 
 io.write("notes.txt", "12\n15\n9\n")
-out io.exists("notes.txt")
+putsOut io.exists("notes.txt")
 contenu = io.read("notes.txt")
-out contenu.length() > 0
+putsOut contenu.length() > 0
 io.delete("notes.txt")
-out io.exists("notes.txt")
+putsOut io.exists("notes.txt")
 ```
 ```text
 true
@@ -60,7 +60,7 @@ export fun aire_cercle(r: Float) -> Float
 end
 
 fun internal_log(message: String)
-    out "[debug] {message}"
+    putsOut "[debug] {message}"
 end
 ```
 
@@ -69,7 +69,7 @@ end
 ```air
 import "./geometrie" as geo
 
-out geo.aire_cercle(2.0)
+putsOut geo.aire_cercle(2.0)
 ```
 
 ```text
