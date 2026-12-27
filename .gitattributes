@@ -1,6 +1,10 @@
-# GitHub linguist : les fichiers .air sont du AirLang.
+# GitHub linguist : les fichiers sources AirLang (l'extension .a est acceptée par la CLI
+# malgré son ambiguïté avec les bibliothèques statiques ar — choix délibéré).
 # https://github.com/github-linguist/linguist/blob/main/docs/overrides.md
 *.air linguist-language=AirLang
+*.arl linguist-language=AirLang
+*.ar linguist-language=AirLang
+*.a linguist-language=AirLang
 Cargo.lock linguist-generated
 docs/** linguist-documentation
 legacy/** linguist-vendored

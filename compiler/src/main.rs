@@ -19,6 +19,7 @@ use airc::ast::{self, NodeData, unwrap_export};
 use airc::driver;
 use airc::errors::AirError;
 use airc::pkg;
+use airc::{is_source_file, SOURCE_EXTS};
 
 fn main() {
     let args: Vec<String> = env::args().skip(1).collect();
@@ -42,7 +43,7 @@ fn main() {
         Some("add") => cmd_add(&args[1..]),
         Some("remove") => cmd_remove(&args[1..]),
         Some("install") => cmd_install(),
-        Some(other) if other.ends_with(".air") => cmd_run(&args),
+        Some(other) if is_source_file(other) => cmd_run(&args),
         Some(other) => {
             eprintln!("Erreur : commande inconnue `{other}`\n  = aide : `air help` liste les commandes");
             2
@@ -51,7 +52,7 @@ fn main() {
     exit(code);
 }
 
-const HELP: &str = "AirLang — simple comme respirer (compilateur en Rust, v2.8.0).
+const HELP: &str = "AirLang — simple comme respirer (compilateur en Rust, v2.9.0).
 
 Usage :
   air run <fichier.air>            compile et exécute
@@ -257,7 +258,10 @@ fn find_test_files(path: &Path) -> Vec<PathBuf> {
                 if !name.starts_with('.') && !name.starts_with('_') && name != "build" {
                     stack.push(e);
                 }
-            } else if name.ends_with(".air") && (name.starts_with("test_") || name.ends_with("_test.air")) {
+            } else if is_source_file(&name) && (name.starts_with("test_") || {
+                let stem = name.rsplit_once('.').map_or("", |(s, _)| s);
+                stem.ends_with("_test")
+            }) {
                 found.push(e);
             }
         }
@@ -383,7 +387,7 @@ fn collect(path: &Path, out: &mut Vec<PathBuf>) {
             }
             collect(&e, out);
         }
-    } else if path.extension().map_or(false, |x| x == "air") {
+    } else if is_source_file(&path.file_name().and_then(|n| n.to_str()).unwrap_or("")) {
         out.push(path.to_path_buf());
     }
 }
