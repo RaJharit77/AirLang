@@ -16,8 +16,9 @@ const SPACED_BEFORE_PAREN: [&str; 15] = [
     "catch", "const", "as",
 ];
 /// Mots-clés après lesquels un `-` est unaire (`return -1`, `x and -y`).
-const UNARY_AFTER: [&str; 12] = [
-    "return", "in", "and", "or", "not", "if", "while", "unless", "match", "then", "else", "for",
+const UNARY_AFTER: [&str; 13] = [
+    "out", "return", "in", "and", "or", "not", "if", "while", "unless", "match", "then", "else",
+    "for",
 ];
 #[derive(Clone, Copy, PartialEq)]
 enum Block {

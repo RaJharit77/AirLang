@@ -154,6 +154,7 @@ impl<'a> Parser<'a> {
             TokenType::For => self.parse_for(),
             TokenType::Match => self.parse_match_stmt(),
             TokenType::Try => self.parse_try_catch(),
+            TokenType::Out => self.parse_out(),
             TokenType::Return => self.parse_return(),
             TokenType::Break => {
                 let (l, c) = self.pos_here();
@@ -538,6 +539,27 @@ impl<'a> Parser<'a> {
         let catch_body = self.parse_block(&[TokenType::End])?;
         self.expect_end("try")?;
         Ok(self.mk(NodeData::TryCatch { try_body, error_var, error_type, catch_body }, line, column))
+    }
+
+    /// `out` — instruction d'affichage sans parenthèses, désucrée en un appel
+    /// interne `echo(...)`. `out "x", 1 + 2` ≡ `echo("x", 1 + 2)`.
+    fn parse_out(&mut self) -> PResult<N> {
+        let (line, column) = self.pos_here();
+        self.advance();
+        let mut args = Vec::new();
+        let same_line = self.current().line == line;
+        if same_line && !self.at(TokenType::Eof) {
+            args.push(self.parse_expression()?);
+            while self.m(TokenType::Comma).is_some() {
+                if self.current().line != line || self.at(TokenType::Eof) {
+                    break;
+                }
+                args.push(self.parse_expression()?);
+            }
+        }
+        let callee = self.mk(NodeData::Identifier("echo".into()), line, column);
+        let call = self.mk(NodeData::Call { callee, args, kwargs: Vec::new() }, line, column);
+        Ok(self.mk(NodeData::ExprStmt(call), line, column))
     }
 
     fn parse_return(&mut self) -> PResult<N> {

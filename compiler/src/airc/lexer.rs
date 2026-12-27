@@ -5,6 +5,7 @@ use super::errors::{err_unexpected_char, err_unterminated_string, AirError};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum TokenType {
+    Out,
     Int,
     Float,
     String,
@@ -89,6 +90,7 @@ impl TokenType {
             TokenType::Implements => "IMPLEMENTS",
             TokenType::Import => "IMPORT",
             TokenType::Export => "EXPORT",
+            TokenType::Out => "OUT",
             TokenType::Return => "RETURN",
             TokenType::Break => "BREAK",
             TokenType::Continue => "CONTINUE",
@@ -148,6 +150,7 @@ impl TokenType {
 
 fn keyword(word: &str) -> Option<TokenType> {
     Some(match word {
+        "out" => TokenType::Out,
         "fun" => TokenType::Fun,
         "blueprint" => TokenType::Blueprint,
         "trait" => TokenType::Trait,

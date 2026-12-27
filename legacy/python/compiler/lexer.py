@@ -21,6 +21,7 @@ class TokenType(Enum):
 
     # Identifiants & mots-clés
     IDENT      = auto()
+    OUT        = auto()
     FUN        = auto()
     BLUEPRINT  = auto()
     TRAIT      = auto()
@@ -90,6 +91,7 @@ class TokenType(Enum):
 
 
 KEYWORDS = {
+    "out":        TokenType.OUT,
     "fun":        TokenType.FUN,
     "blueprint":  TokenType.BLUEPRINT,
     "trait":      TokenType.TRAIT,
