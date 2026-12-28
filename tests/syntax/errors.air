@@ -20,39 +20,39 @@ end
 
 fun main()
     match twice(8, 2)
-        Ok(v) => print("ok {v}")
-        Err(m) => print("erreur {m}")
+        Ok(v) => echo("ok {v}")
+        Err(m) => echo("erreur {m}")
     end
     match twice(1, 0)
-        Ok(v) => print("ok {v}")
-        Err(m) => print("erreur {m}")
+        Ok(v) => echo("ok {v}")
+        Err(m) => echo("erreur {m}")
     end
     r = divide(9, 3)
-    print(r, r.is_ok(), r.unwrap(), divide(1, 0).unwrap_or(-1), divide(1, 0).is_err())
+    echo(r, r.is_ok(), r.unwrap(), divide(1, 0).unwrap_or(-1), divide(1, 0).is_err())
     msg = match divide(5, 0)
         Ok(v) => "v={v}"
         Err(m) => "e={m}"
     end
-    print(msg)
+    echo(msg)
     try
-        print(check(3))
-        print(check(-1))
-        print("jamais")
+        echo(check(3))
+        echo(check(-1))
+        echo("jamais")
     catch e
-        print("capturé : {e.message}")
+        echo("capturé : {e.message}")
     end
     try
         x = 10 / 0
-        print(x)
+        echo(x)
     catch e
-        print("capturé : {e.message}")
+        echo("capturé : {e.message}")
     end
     assert(1 + 1 == 2)
     assert_eq("a" + "b", "ab")
     try
         assert(false, "pas vrai")
     catch e
-        print("assert : {e.message}")
+        echo("assert : {e.message}")
     end
 end
 main()

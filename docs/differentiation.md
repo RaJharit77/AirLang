@@ -60,7 +60,7 @@ l'industrie. Le compilateur est pensé comme un professeur, pas comme un juge :
 Erreur de type : impossible d'ajouter `String` et `Int` : AirLang ne convertit pas implicitement
  --> exemple.air:2
   |
-2 | print("n=" + 1)
+2 | echo("n=" + 1)
   |            ^
   |
   = aide : utilisez l'interpolation, ex : "texte {valeur}"

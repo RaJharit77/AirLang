@@ -5,11 +5,11 @@ import io
 
 fun main()
     name = "Monde"
-    print("Bonjour, " + name + " !")
+    echo("Bonjour, " + name + " !")
 
     # Boucle simple
     for i in 1..5
-        print("Itération {i}")
+        echo("Itération {i}")
     end
 end
 

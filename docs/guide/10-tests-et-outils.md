@@ -37,7 +37,7 @@ le fichier, la fonction et le message — et le total passé/échoué se lit en 
 
 | Fonction | Effet |
 |---|---|
-| `print(v1, v2, ...)` | affiche des valeurs |
+| `echo(v1, v2, ...)` | affiche des valeurs |
 | `len(x)` | taille d'une liste, d'une map ou d'une chaîne |
 | `str(v)` | convertit en `String` |
 | `int(s)`, `float(s)` | conversions de base |

@@ -8,10 +8,10 @@ dans le type** : `T?` se lit « un T, ou rien ».
 
 ```air-run
 x: Int? = null
-print(x)
-print(x == null)
+echo(x)
+echo(x == null)
 x = 5
-print(x)
+echo(x)
 ```
 ```text
 null
@@ -27,7 +27,7 @@ Utiliser un optionnel sans test est une **erreur de compilation**, avec l'aide q
 Erreur de type : `x` peut être null (`Int?`) : on ne peut pas l'utiliser ici
  --> exemple.air:2
   |
-2 | print(x + 1)
+2 | echo(x + 1)
   |       ^
   |
   = aide : testez-la d'abord : `if x == null ... end` (puis `return`, `continue`...)
@@ -40,9 +40,9 @@ Le compilateur **suit les tests** : après un `if x != null` (ou une sortie anti
 mot = "123"
 nombre = mot.to_int()
 if nombre == null
-    print("pas un nombre")
+    echo("pas un nombre")
 else
-    print("le double est {nombre * 2}")
+    echo("le double est {nombre * 2}")
 end
 ```
 ```text
@@ -60,7 +60,7 @@ fun double_si_nombre(mot: String) -> Int
     return nombre * 2
 end
 
-print(double_si_nombre("21"), double_si_nombre("zz"))
+echo(double_si_nombre("21"), double_si_nombre("zz"))
 ```
 ```text
 42 0
@@ -82,12 +82,12 @@ end
 
 position = trouver([4, 8, 15], 8)
 if position != null
-    print("trouvé à l'indice {position}")
+    echo("trouvé à l'indice {position}")
 else
-    print("absent")
+    echo("absent")
 end
 
-print(trouver([4, 8, 15], 99))
+echo(trouver([4, 8, 15], 99))
 ```
 ```text
 trouvé à l'indice 1

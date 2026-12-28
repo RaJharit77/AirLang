@@ -34,7 +34,7 @@
     "constant": { "name": "constant.language.air", "match": "\\b(true|false|null)\\b" },
     "builtin": {
       "name": "support.function.builtin.air",
-      "match": "\\b(print|len|str|int|float|Ok|Err|fail|assert|assert_eq|exit)(?=\\()"
+      "match": "\\b(echo|print|len|str|int|float|Ok|Err|fail|assert|assert_eq|exit)(?=\\()"
     },
     "type": {
       "name": "support.type.air",

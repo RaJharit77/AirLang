@@ -6,7 +6,7 @@
 > Simple comme respirer. Léger comme l'air.
 
 AirLang est un langage lisible, à typage progressif, qui se compile en C puis en binaire natif.
-Fichiers sources : `.air` (la convention ; `.arl`, `.ar` et `.a` sont reconnus partout — CLI, imports, coloration VS Code, GitHub). État actuel : **2.9.0 (stable)**.
+Fichiers sources : `.air` (la convention ; `.arl`, `.ar` et `.a` sont reconnus partout — CLI, imports, coloration VS Code, GitHub). État actuel : **2.10.0 (stable)**.
 
 ## Installation
 
@@ -147,7 +147,7 @@ blueprint Person
     name: String
 
     fun describe()
-        print("Je m'appelle {name}")
+        echo("Je m'appelle {name}")
     end
 end
 
@@ -155,7 +155,7 @@ blueprint Student extends Person
     grades: List[Int]
 
     fun describe()
-        print("{name} a {len(grades)} notes")
+        echo("{name} a {len(grades)} notes")
     end
 end
 

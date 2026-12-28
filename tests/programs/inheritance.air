@@ -3,7 +3,7 @@ blueprint Person
     age:  Int = 18
 
     fun greet()
-        print("Je m'appelle {name}")
+        echo("Je m'appelle {name}")
     end
 
     fun intro()
@@ -19,7 +19,7 @@ blueprint Employee extends Person
     company: String
 
     fun greet()
-        print("Employé : {name} @ {company}")
+        echo("Employé : {name} @ {company}")
     end
 end
 
@@ -35,7 +35,7 @@ fun main()
     welcome(b)
     people: List[Person] = [a, b]
     for p in people
-        print(p.name, p.is_adult())
+        echo(p.name, p.is_adult())
     end
 end
 main()

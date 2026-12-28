@@ -1,5 +1,18 @@
 # Journal des changements
 
+## 2.10.0
+
+**`echo` remplace `print` comme façon d'afficher**
+- Nouvelle fonction intégrée **`echo(...)`** : même sémantique que `print` (affiche ses
+  arguments séparés par des espaces, suivis d'un saut de ligne ; `echo()` affiche une ligne
+  vide). `print` reste accepté comme alias historique — aucun programme existant ne casse.
+- Tout le code du projet migre vers `echo` : exemples, corpus et tests de syntaxe, guide,
+  spécification, README, paquet auto-hébergé, modèle `air init` et sortie de `air test`.
+- Les deux compilateurs (Rust et référence Python) le reconnaissent ; la grammaire VS Code
+  colore `echo` comme fonction intégrée.
+- Nouveau test corpus `tests/programs/echo.air` (multi-arguments, sans argument, types variés),
+  ajouté au balayage ASan.
+
 ## 2.9.0
 
 **Nouvelles extensions de fichiers sources : `.arl`, `.ar`, `.a`**

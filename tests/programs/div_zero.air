@@ -1,9 +1,9 @@
 fun main()
     a = 10
     b = 0
-    print("avant")
-    print(a / b)
-    print("jamais atteint")
+    echo("avant")
+    echo(a / b)
+    echo("jamais atteint")
 end
 
 main()

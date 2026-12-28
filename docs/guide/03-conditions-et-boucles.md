@@ -7,11 +7,11 @@ Chaque bloc se termine par `end` — pas d'accolades, l'indentation est là pour
 ```air-run
 note = 14
 if note >= 16
-    print("très bien")
+    echo("très bien")
 else if note >= 10
-    print("admis")
+    echo("admis")
 else
-    print("insuffisant")
+    echo("insuffisant")
 end
 ```
 ```text
@@ -23,7 +23,7 @@ admis
 ```air-run
 solde = 0
 unless solde > 0
-    print("compte vide")
+    echo("compte vide")
 end
 ```
 ```text
@@ -35,7 +35,7 @@ Sur une seule ligne, `if … then … end` donne une valeur — pratique pour ch
 ```air-run
 moyenne = 11.5
 mention = if moyenne >= 10 then "admis" else "refusé" end
-print(mention)
+echo(mention)
 ```
 ```text
 admis
@@ -47,20 +47,20 @@ admis
 
 ```air-run
 for i in 1..4
-    print("tour {i}")
+    echo("tour {i}")
 end
 
 fruits = ["pomme", "poire"]
 for fruit in fruits
-    print("- {fruit}")
+    echo("- {fruit}")
 end
 
 for i, fruit in fruits
-    print("{i}. {fruit}")
+    echo("{i}. {fruit}")
 end
 
 for lettre in "abc"
-    print(lettre)
+    echo(lettre)
 end
 ```
 ```text
@@ -81,7 +81,7 @@ c
 ```air-run
 compteur = 3
 while compteur > 0
-    print("décompte {compteur}")
+    echo("décompte {compteur}")
     compteur -= 1
 end
 ```
@@ -104,7 +104,7 @@ for i in 1..100
     end
     total += i
 end
-print(total)
+echo(total)
 ```
 ```text
 25
@@ -118,9 +118,9 @@ chaque bras peut donner une valeur.
 ```air-run
 commande = "stop"
 match commande
-    "go" => print("on avance")
-    "stop" => print("on s'arrête")
-    _ => print("commande inconnue")
+    "go" => echo("on avance")
+    "stop" => echo("on s'arrête")
+    _ => echo("commande inconnue")
 end
 
 nombre = 42
@@ -129,7 +129,7 @@ categorie = match nombre
     42 => "réponse à tout"
     _ => "quelconque"
 end
-print(categorie)
+echo(categorie)
 ```
 ```text
 on s'arrête

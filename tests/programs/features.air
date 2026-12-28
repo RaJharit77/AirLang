@@ -44,49 +44,49 @@ blueprint Person
 end
 
 fun main()
-    print(fact(5))
-    print(avg(3, 4))
-    print(greet("Ana"))
-    print(greet(punct: "?", name: "Bob"))
+    echo(fact(5))
+    echo(avg(3, 4))
+    echo(greet("Ana"))
+    echo(greet(punct: "?", name: "Bob"))
     bump()
     bump()
-    print("compteur = {counter}")
+    echo("compteur = {counter}")
 
     p = Person.new(name: "Zoé")
     p.birthday()
     p.twice()
-    print(p.describe())
-    print(p.is_adult(), p.age)
+    echo(p.describe())
+    echo(p.is_adult(), p.age)
     p.age = 40
-    print(p.age + 1)
+    echo(p.age + 1)
 
     total = 0
     for i in 0..MAX
         total += i
     end
-    print("total {total}")
+    echo("total {total}")
     f = 1.0
     f *= 2.5
-    print(f)
+    echo(f)
 
     s = "  Air Lang  ".trim()
-    print(s.upper(), s.lower(), s.length(), s.contains("Lang"))
+    echo(s.upper(), s.lower(), s.length(), s.contains("Lang"))
     status = if total > 2 then "grand" else "petit" end
-    print(status)
+    echo(status)
     unless total == 0
-        print("non nul")
+        echo("non nul")
     end
     match status
-        "grand" => print("G")
-        "petit" => print("P")
-        _ => print("?")
+        "grand" => echo("G")
+        "petit" => echo("P")
+        _ => echo("?")
     end
     ok = total == 3 and not (f < 1.0)
-    print(ok, -total, 7 % 4, 2 + 3 * 4)
-    print(str(42) + "!", int("12") + 1, float(3) / 2, len("héllo"))
-    print("accolade \{ ok \} et tab[\t]")
-    print()
-    print("fin")
+    echo(ok, -total, 7 % 4, 2 + 3 * 4)
+    echo(str(42) + "!", int("12") + 1, float(3) / 2, len("héllo"))
+    echo("accolade \{ ok \} et tab[\t]")
+    echo()
+    echo("fin")
 end
 
 main()

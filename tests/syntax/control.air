@@ -2,14 +2,14 @@
 fun main()
     n = 5
     if n > 10
-        print("grand")
+        echo("grand")
     else if n > 3
-        print("moyen")
+        echo("moyen")
     else
-        print("petit")
+        echo("petit")
     end
     unless n == 0
-        print("non nul")
+        echo("non nul")
     end
     i = 0
     while i < 6
@@ -20,26 +20,26 @@ fun main()
         if i == 5
             break
         end
-        print("i={i}")
+        echo("i={i}")
     end
     for k in 0..3
-        print("k={k}")
+        echo("k={k}")
     end
     for idx, v in ["a", "b"]
-        print("{idx}:{v}")
+        echo("{idx}:{v}")
     end
     for ch in "hé"
-        print(ch)
+        echo(ch)
     end
     match n
-        1 => print("un")
-        5 => print("cinq")
-        _ => print("autre")
+        1 => echo("un")
+        5 => echo("cinq")
+        _ => echo("autre")
     end
     label = match n
         5 => "cinq"
         _ => "autre"
     end
-    print(label)
+    echo(label)
 end
 main()

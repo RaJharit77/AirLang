@@ -74,5 +74,5 @@ fun format(timestamp: Int) -> String
 Formate un timestamp (secondes depuis le 1er janvier 1970) en « AAAA-MM-JJ HH:MM:SS » (heure locale).
 
 ```air
-print(time.format(time.now()))
+echo(time.format(time.now()))
 ```

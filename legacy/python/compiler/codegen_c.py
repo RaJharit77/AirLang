@@ -1166,7 +1166,7 @@ class CCodegen:
             self.unsupported(node, "l'appel d'une expression")
         name = node.callee.name
         b = getattr(node, "builtin", None)
-        if b == "print":
+        if b in ("print", "echo"):
             if not node.args:
                 return 'air_print(AIR_STR_LIT(""))'
             pre, parts = self._hoist([(a, self.to_str(a), "AirStr") for a in node.args])

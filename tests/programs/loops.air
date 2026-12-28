@@ -7,17 +7,17 @@ fun main()
         if i % 2 == 0 then continue end
         total += i
     end
-    print(total)
+    echo(total)
     names = ["Ana", "Ben", "Chloé"]
     for idx, name in names
-        print("{idx}: {name}")
+        echo("{idx}: {name}")
     end
     matrix = [[1, 2], [3, 4]]
-    print(matrix[1][0], len(matrix))
+    echo(matrix[1][0], len(matrix))
     empty: List[Int] = []
-    print(empty.length(), empty)
+    echo(empty.length(), empty)
     scores: Map[String, Float] = {"x": 1.5}
     scores["y"] = 2
-    print(scores.get_or("y", 0.0), scores.get_or("q", -1.0))
+    echo(scores.get_or("y", 0.0), scores.get_or("q", -1.0))
 end
 main()
