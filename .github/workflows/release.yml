@@ -28,7 +28,7 @@ jobs:
     name: ${{ matrix.name }}
     needs: create-release
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 30
+    timeout-minutes: 45
     strategy:
       fail-fast: false
       matrix:
@@ -41,11 +41,16 @@ jobs:
             os: ubuntu-24.04-arm
             targets: ""
             archive: tar
-          # Un seul job macOS pour les deux cibles : une seule acquisition de runner,
-          # donc deux fois moins d'exposition à la saturation des runners arm64.
-          - name: darwin (x86_64 + aarch64)
-            os: macos-latest
-            targets: "x86_64-apple-darwin,aarch64-apple-darwin"
+          # Deux jobs macOS séparés, un par cible : des pools de runners distincts
+          # (macos-15 et macos-14), donc la saturation de l'un ne bloque plus
+          # toute la release — chaque archive est publiée indépendamment.
+          - name: darwin-x86_64
+            os: macos-15
+            targets: "x86_64-apple-darwin"
+            archive: tar
+          - name: darwin-aarch64
+            os: macos-14
+            targets: "aarch64-apple-darwin"
             archive: tar
           - name: windows-x86_64
             os: windows-latest
