@@ -446,19 +446,19 @@ class Parser:
                         error_type=error_type, catch_body=catch_body, **pos)
 
     def parse_out(self) -> ExprStmt:
-        """`putsOut` — instruction d'affichage sans parenthèses, désucrée en un
-        appel interne `echo(...)`. `putsOut "x", 1 + 2` ≡ `echo("x", 1 + 2)`.
-        Les parenthèses restent acceptées : `putsOut("x")` ≡ `putsOut "x"`."""
+        """`putsLn` — instruction d'affichage sans parenthèses, désucrée en un
+        appel interne `echo(...)`. `putsLn "x", 1 + 2` ≡ `echo("x", 1 + 2)`.
+        Les parenthèses restent acceptées : `putsLn("x")` ≡ `putsLn "x"`."""
         pos = self._pos()
-        self.advance()  # putsOut
+        self.advance()  # putsLn
         args: List[Node] = []
         if self.at(TokenType.LPAREN):
             args, kwargs = self.parse_call_args()
             if kwargs:
                 raise ParseError(
-                    "putsOut n'accepte pas d'arguments nommés",
+                    "putsLn n'accepte pas d'arguments nommés",
                     pos["line"], pos["column"], filename=self.filename, source=self.source,
-                    hint="affichez des valeurs : putsOut \"x\", 1 + 2")
+                    hint="affichez des valeurs : putsLn \"x\", 1 + 2")
         else:
             same_line = self.current().line == pos["line"]
             if same_line and not self.at(TokenType.EOF):

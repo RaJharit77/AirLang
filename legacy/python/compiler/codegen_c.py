@@ -1166,7 +1166,7 @@ class CCodegen:
             self.unsupported(node, "l'appel d'une expression")
         name = node.callee.name
         b = getattr(node, "builtin", None)
-        if b in ("print", "echo", "write"):
+        if b in ("print", "echo", "println", "write"):
             out_fn = "air_io_print" if b == "write" else "air_print"
             if not node.args:
                 return f'{out_fn}(AIR_STR_LIT(""))'
@@ -1175,6 +1175,14 @@ class CCodegen:
             for p in parts[1:]:
                 code = f"air_concat(air_concat({code}, AIR_STR_LIT(\" \")), {p})"
             return self._wrap(pre, f"{out_fn}({code})")
+        if b in ("debug", "info", "warn"):
+            if not node.args:
+                return f'air_log(AIR_STR_LIT("{b}"), AIR_STR_LIT(""))'
+            pre, parts = self._hoist([(a, self.to_str(a), "AirStr") for a in node.args])
+            code = parts[0]
+            for p in parts[1:]:
+                code = f"air_concat(air_concat({code}, AIR_STR_LIT(\" \")), {p})"
+            return self._wrap(pre, f'air_log(AIR_STR_LIT("{b}"), {code})')
         if b == "str":
             return self.to_str(node.args[0])
         if b == "fail":

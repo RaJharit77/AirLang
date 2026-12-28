@@ -17,8 +17,8 @@ name = "Air"
 age: Int = 7
 ratio = 3.5
 ok = true
-putsOut "Bonjour {name}, {age + 1} ans, limite {LIMIT}"
-putsOut age / 2, age % 4, ratio * 2.0, ok and not false
+putsLn "Bonjour {name}, {age + 1} ans, limite {LIMIT}"
+putsLn age / 2, age % 4, ratio * 2.0, ok and not false
 ```
 ```text
 Bonjour Air, 8 ans, limite 10
@@ -44,20 +44,20 @@ Bonjour Air, 8 ans, limite 10
 ```air-run
 n = 5
 if n > 10
-    putsOut "grand"
+    putsLn "grand"
 else if n > 3
-    putsOut "moyen"
+    putsLn "moyen"
 else
-    putsOut "petit"
+    putsLn "petit"
 end
 unless n == 0
-    putsOut "non nul"
+    putsLn "non nul"
 end
 for i in 0..3
-    putsOut "i={i}"
+    putsLn "i={i}"
 end
 for idx, v in ["a", "b"]
-    putsOut "{idx}:{v}"
+    putsLn "{idx}:{v}"
 end
 total = 0
 while total < 100
@@ -66,9 +66,9 @@ while total < 100
         break
     end
 end
-putsOut total
+putsLn total
 label = if n > 3 then "oui" else "non" end
-putsOut label
+putsLn label
 ```
 ```text
 moyen
@@ -98,7 +98,7 @@ name = match n
     5 => "cinq"
     _ => "autre"
 end
-putsOut name
+putsLn name
 ```
 ```text
 cinq
@@ -129,11 +129,11 @@ fun total(n: Int) -> Int
     return fact(n) + fact(3)
 end
 
-putsOut greet("Ana"), greet("Ben", punct: "?")
+putsLn greet("Ana"), greet("Ben", punct: "?")
 add5 = make_adder(5)
-putsOut add5(10), total(5)
-putsOut [1, 2, 3].map(fun(x) => x * 2), [1, 2, 3, 4].filter(fun(x) => x % 2 == 0)
-putsOut [1, 2, 3].reduce(0, fun(acc, x) => acc + x)
+putsLn add5(10), total(5)
+putsLn [1, 2, 3].map(fun(x) => x * 2), [1, 2, 3, 4].filter(fun(x) => x % 2 == 0)
+putsLn [1, 2, 3].reduce(0, fun(acc, x) => acc + x)
 ```
 ```text
 Salut Ana! Salut Ben?
@@ -157,11 +157,11 @@ Salut Ana! Salut Ben?
 ```air-run
 xs: List[Int] = [3, 1, 2]
 xs.append(9)
-putsOut xs, xs.length(), xs[0], xs.first(), xs.last()
-putsOut xs.sort(), xs.reverse(), xs.contains(9), xs.index_of(2)
+putsLn xs, xs.length(), xs[0], xs.first(), xs.last()
+putsLn xs.sort(), xs.reverse(), xs.contains(9), xs.index_of(2)
 m: Map[String, Int] = {"a": 1, "b": 2}
 m["c"] = 3
-putsOut m["a"], m.length(), m.has("z"), m.get_or("z", 0), m.keys()
+putsLn m["a"], m.length(), m.has("z"), m.get_or("z", 0), m.keys()
 ```
 ```text
 [3, 1, 2, 9] 4 3 3 9
@@ -181,7 +181,7 @@ putsOut m["a"], m.length(), m.has("z"), m.get_or("z", 0), m.keys()
 
 ```air-run
 s = "  Air Lang  "
-putsOut s.trim().upper(), "a,b".split(","), "hello".slice(1, 3), "42".to_int(), "zz".to_int()
+putsLn s.trim().upper(), "a,b".split(","), "hello".slice(1, 3), "42".to_int(), "zz".to_int()
 ```
 ```text
 AIR LANG ["a", "b"] el 42 null
@@ -200,12 +200,12 @@ fun half(s: String) -> Float?
     return n / 2.0
 end
 
-putsOut half("5"), half("zz")
+putsLn half("5"), half("zz")
 x: Int? = null
-putsOut x, x == null
+putsLn x, x == null
 x = 5
 if x != null and x > 3
-    putsOut "grand {x + 1}"
+    putsLn "grand {x + 1}"
 end
 ```
 ```text
@@ -236,17 +236,17 @@ match twice(8, 2)
     Ok(v) => echo("ok {v}")
     Err(m) => echo("erreur {m}")
 end
-putsOut divide(9, 3), divide(1, 0).unwrap_or(-1)
+putsLn divide(9, 3), divide(1, 0).unwrap_or(-1)
 try
     fail("boum")
 catch e
-    putsOut "capturé : {e.message}"
+    putsLn "capturé : {e.message}"
 end
 try
     x = 10 / 0
-    putsOut x
+    putsLn x
 catch e
-    putsOut "capturé : {e.message}"
+    putsLn "capturé : {e.message}"
 end
 ```
 ```text
@@ -296,10 +296,10 @@ b = Bird.new(name: "Coco")
 b.name = "Zoé"
 zoo: List[Animal] = [a, b]
 for z in zoo
-    putsOut z.label()
+    putsLn z.label()
 end
 items: List[Named] = [a, b]
-putsOut show(b), items.length()
+putsLn show(b), items.length()
 ```
 ```text
 Rex (4 pattes)
@@ -320,7 +320,7 @@ import math
 import string
 import list
 
-putsOut math.floor(2.7), string.pad_left("7", 3, "0"), list.sum([1, 2, 3])
+putsLn math.floor(2.7), string.pad_left("7", 3, "0"), list.sum([1, 2, 3])
 ```
 
 - Modules standard : `io` (fichiers), `math`, `string`, `list`. Un module s'utilise avec son nom : `math.floor(x)`.
@@ -350,15 +350,18 @@ La mémoire est récupérée automatiquement (ramasse-miettes conservatif, Linux
 ## 11. Mots réservés
 
 `and as blueprint break catch const continue else end export extends false for fun if implements import in match
-new not null or putsOut return then trait true try unless while`
+new not null or putsLn return then trait true try unless while`
 
-Noms de fonctions intégrées : `echo write print len str int float Ok Err fail assert assert_eq exit`.
+Noms de fonctions intégrées : `echo write print println debug info warn len str int float Ok Err fail assert assert_eq exit`.
 
-**Affichage** : l'instruction **`putsOut`** (sans parenthèses) est la façon recommandée d'afficher :
-`putsOut "Somme :", 2 + 3` affiche `Somme : 5` suivi d'un saut de ligne. `putsOut` seul affiche une ligne vide.
-Les parenthèses restent acceptées : `putsOut("Somme :", 2 + 3)` est équivalent (sans arguments nommés).
-Les fonctions `echo(...)` et `print(...)` restent acceptées (même sémantique, avec parenthèses) ;
-`write(...)` affiche sans saut de ligne. `putsOut` est un mot réservé : nommez autrement vos variables.
+**Affichage** : l'instruction **`putsLn`** (sans parenthèses) est la façon recommandée d'afficher :
+`putsLn "Somme :", 2 + 3` affiche `Somme : 5` suivi d'un saut de ligne. `putsLn` seul affiche une ligne vide.
+Les parenthèses restent acceptées : `putsLn("Somme :", 2 + 3)` est équivalent (sans arguments nommés).
+Les fonctions `echo(...)`, `print(...)` et `println(...)` restent acceptées (même sémantique) ;
+`write(...)` affiche sans saut de ligne. `putsLn` est un mot réservé : nommez autrement vos variables.
+**Diagnostics** : `debug(...)`, `info(...)` et `warn(...)` affichent avec un préfixe de niveau :
+`debug("x =", 42)` affiche `[debug] x = 42` (même interpolation, plusieurs valeurs séparées par des virgules ;
+`debug()` seul affiche `[debug]`).
 
 ## 12. Limites connues
 

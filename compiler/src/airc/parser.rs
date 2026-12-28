@@ -541,9 +541,9 @@ impl<'a> Parser<'a> {
         Ok(self.mk(NodeData::TryCatch { try_body, error_var, error_type, catch_body }, line, column))
     }
 
-    /// `putsOut` — instruction d'affichage sans parenthèses, désucrée en un
-    /// appel interne `echo(...)`. `putsOut "x", 1 + 2` ≡ `echo("x", 1 + 2)`.
-    /// Les parenthèses restent acceptées : `putsOut("x")` ≡ `putsOut "x"`.
+    /// `putsLn` — instruction d'affichage sans parenthèses, désucrée en un
+    /// appel interne `echo(...)`. `putsLn "x", 1 + 2` ≡ `echo("x", 1 + 2)`.
+    /// Les parenthèses restent acceptées : `putsLn("x")` ≡ `putsLn "x"`.
     fn parse_out(&mut self) -> PResult<N> {
         let (line, column) = self.pos_here();
         self.advance();
@@ -553,10 +553,10 @@ impl<'a> Parser<'a> {
             args = parsed;
             if !kwargs.is_empty() {
                 return Err(self.err(
-                    "putsOut n'accepte pas d'arguments nommés",
+                    "putsLn n'accepte pas d'arguments nommés",
                     line,
                     column,
-                    Some("affichez des valeurs : putsOut \"x\", 1 + 2".into()),
+                    Some("affichez des valeurs : putsLn \"x\", 1 + 2".into()),
                 ));
             }
         } else {

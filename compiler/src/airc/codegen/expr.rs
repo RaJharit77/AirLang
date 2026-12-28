@@ -684,7 +684,7 @@ impl<'a> CCodegen<'a> {
             Some(b) => b.as_str(),
             None => "",
         };
-        if b == "print" || b == "echo" || b == "write" {
+        if b == "print" || b == "echo" || b == "println" || b == "write" {
             let out_fn = if b == "write" { "air_io_print" } else { "air_print" };
             if args.is_empty() {
                 return Ok(format!("{out_fn}(AIR_STR_LIT(\"\"))"));
@@ -700,6 +700,22 @@ impl<'a> CCodegen<'a> {
                 code = format!("air_concat(air_concat({code}, AIR_STR_LIT(\" \")), {p})");
             }
             return Ok(Self::wrap(&pre, &format!("{out_fn}({code})")));
+        }
+        if b == "debug" || b == "info" || b == "warn" {
+            if args.is_empty() {
+                return Ok(format!("air_log(AIR_STR_LIT(\"{b}\"), AIR_STR_LIT(\"\"))"));
+            }
+            let mut ops = Vec::new();
+            for a in &args {
+                let code = self.to_str(a)?;
+                ops.push((Some(a.clone()), code, "AirStr".into()));
+            }
+            let (pre, parts) = self.hoist(ops);
+            let mut code = parts[0].clone();
+            for p in &parts[1..] {
+                code = format!("air_concat(air_concat({code}, AIR_STR_LIT(\" \")), {p})");
+            }
+            return Ok(Self::wrap(&pre, &format!("air_log(AIR_STR_LIT(\"{b}\"), {code})")));
         }
         if b == "str" {
             return self.to_str(&args[0]);

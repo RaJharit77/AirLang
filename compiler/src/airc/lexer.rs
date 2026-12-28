@@ -150,7 +150,7 @@ impl TokenType {
 
 fn keyword(word: &str) -> Option<TokenType> {
     Some(match word {
-        "putsOut" => TokenType::Out,
+        "putsLn" => TokenType::Out,
         "fun" => TokenType::Fun,
         "blueprint" => TokenType::Blueprint,
         "trait" => TokenType::Trait,

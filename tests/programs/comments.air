@@ -5,10 +5,10 @@
 /** commentaire de documentation */
 fun main()
     // dans une fonction
-    putsOut "a"  // après du code
-    /* bloc inline */ putsOut "b"
+    putsLn "a"  // après du code
+    /* bloc inline */ putsLn "b"
     x = 1  /* un */ + 2
-    putsOut x
+    putsLn x
 end
 
 main()

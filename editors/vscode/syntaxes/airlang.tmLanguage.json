@@ -98,7 +98,7 @@
     },
     "keyword": {
       "name": "keyword.control.air",
-      "match": "\\b(and|as|blueprint|break|catch|const|continue|else|end|export|extends|for|fun|if|implements|import|in|match|new|not|or|putsOut|return|then|trait|try|unless|while)\\b"
+      "match": "\\b(and|as|blueprint|break|catch|const|continue|else|end|export|extends|for|fun|if|implements|import|in|match|new|not|or|putsLn|return|then|trait|try|unless|while)\\b"
     },
     "constant": {
       "name": "constant.language.air",
@@ -106,7 +106,7 @@
     },
     "builtin": {
       "name": "support.function.builtin.air",
-      "match": "\\b(echo|write|print|len|str|int|float|Ok|Err|fail|assert|assert_eq|exit)(?=\\()"
+      "match": "\\b(echo|write|print|println|debug|info|warn|len|str|int|float|Ok|Err|fail|assert|assert_eq|exit)(?=\\()"
     },
     "type": {
       "name": "support.type.air",
@@ -114,7 +114,7 @@
     },
     "putsout": {
       "name": "keyword.control.putsout.air",
-      "match": "\\bputsOut\\b"
+      "match": "\\bputsLn\\b"
     },
     "string-single": {
       "name": "string.quoted.single.air",

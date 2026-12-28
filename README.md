@@ -147,7 +147,7 @@ blueprint Person
     name: String
 
     fun describe()
-        putsOut "Je m'appelle {name}"
+        putsLn "Je m'appelle {name}"
     end
 end
 
@@ -155,7 +155,7 @@ blueprint Student extends Person
     grades: List[Int]
 
     fun describe()
-        putsOut "{name} a {len(grades)} notes"
+        putsLn "{name} a {len(grades)} notes"
     end
 end
 
@@ -173,7 +173,7 @@ AirLang ne convertit jamais implicitement : `"n=" + 1` est une erreur, utilisez 
 ## Ce qui fonctionne en 2.0
 
 Variables, fonctions, `if` / `unless` / `while` / `for`, `break` / `continue`, `if … then … end` sur une ligne,
-**instruction d'affichage `putsOut` sans parenthèses** (`putsOut "Bonjour, {nom} !"`, multi-valeurs, parenthèses optionnelles ;
+**instruction d'affichage `putsLn` sans parenthèses** (`putsLn "Bonjour, {nom} !"`, multi-valeurs, parenthèses optionnelles) et **diagnostics intégrés** `debug(...)` / `info(...)` / `warn(...)` (`[debug]`, `[info]`, `[warn]`) ;
 `echo(...)` et `print(...)` restent acceptés, `write(...)` sans saut de ligne),
 chaînes interpolées, **listes et maps typées** (littéraux, indices, méthodes, parcours),
 blueprints avec **héritage et redéfinition de méthodes**, erreurs claires (ligne, colonne, extrait, aide),

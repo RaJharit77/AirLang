@@ -43,21 +43,21 @@ end
 fun main()
     a = Animal.new(name: "Rex")
     b = Bird.new(name: "Coco")
-    putsOut a.label(), b.label(), a.scaled(2), b.scaled(2)
-    putsOut a.describe(), b.describe()
+    putsLn a.label(), b.label(), a.scaled(2), b.scaled(2)
+    putsLn a.describe(), b.describe()
     b.name = "Zoé"
-    putsOut b.name, show(b), show(a)
+    putsLn b.name, show(b), show(a)
     zoo: List[Animal] = [a, b]
     for z in zoo
-        putsOut z.label()
+        putsLn z.label()
     end
     items: List[Named] = [a, b]
-    putsOut items.length()
+    putsLn items.length()
     maybe = find(true)
     none = find(false)
     if maybe != null
-        putsOut maybe.label()
+        putsLn maybe.label()
     end
-    putsOut none == null
+    putsLn none == null
 end
 main()

@@ -1,7 +1,7 @@
 fun main()
     nums = [1, 2, 3]
-    putsOut "avant"
-    putsOut nums[5]
-    putsOut "jamais atteint"
+    putsLn "avant"
+    putsLn nums[5]
+    putsLn "jamais atteint"
 end
 main()

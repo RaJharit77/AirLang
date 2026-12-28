@@ -39,10 +39,10 @@ blueprint Calculator
     ## Affiche l'historique des calculs.
     fun show_history()
         if history.length() == 0
-            putsOut "  (aucun calcul pour l'instant)"
+            putsLn "  (aucun calcul pour l'instant)"
         else
             for i, entry in history
-                putsOut "  {i + 1}. {entry}"
+                putsLn "  {i + 1}. {entry}"
             end
         end
     end
@@ -50,19 +50,19 @@ blueprint Calculator
     ## Sauvegarde la valeur en mémoire.
     fun mem_store(value: Float)
         memory = value
-        putsOut "→ Mémoire : {float_to_str(value)} sauvegardé"
+        putsLn "→ Mémoire : {float_to_str(value)} sauvegardé"
     end
 
     ## Rappelle la valeur en mémoire.
     fun mem_recall() -> Float
-        putsOut "→ Mémoire : {float_to_str(memory)}"
+        putsLn "→ Mémoire : {float_to_str(memory)}"
         return memory
     end
 
     ## Réinitialise la mémoire.
     fun mem_clear()
         memory = 0.0
-        putsOut "→ Mémoire effacée"
+        putsLn "→ Mémoire effacée"
     end
 end
 
@@ -91,22 +91,22 @@ end
 
 ## Affiche l'aide.
 fun show_help()
-    putsOut ""
-    putsOut "╔══════════════════════════════════════╗"
-    putsOut "║       Calculatrice AirLang v0.4      ║"
-    putsOut "╠══════════════════════════════════════╣"
-    putsOut "║  Usage : <nombre> <op> <nombre>      ║"
-    putsOut "║  Opérateurs : + - * / % **           ║"
-    putsOut "║  Commandes :                         ║"
-    putsOut "║    hist     — historique             ║"
-    putsOut "║    ms       — sauvegarder en mémoire ║"
-    putsOut "║    mr       — rappeler la mémoire    ║"
-    putsOut "║    mc       — effacer la mémoire     ║"
-    putsOut "║    sqrt <n> — racine carrée          ║"
-    putsOut "║    help     — cette aide             ║"
-    putsOut "║    quit     — quitter                ║"
-    putsOut "╚══════════════════════════════════════╝"
-    putsOut ""
+    putsLn ""
+    putsLn "╔══════════════════════════════════════╗"
+    putsLn "║       Calculatrice AirLang v0.4      ║"
+    putsLn "╠══════════════════════════════════════╣"
+    putsLn "║  Usage : <nombre> <op> <nombre>      ║"
+    putsLn "║  Opérateurs : + - * / % **           ║"
+    putsLn "║  Commandes :                         ║"
+    putsLn "║    hist     — historique             ║"
+    putsLn "║    ms       — sauvegarder en mémoire ║"
+    putsLn "║    mr       — rappeler la mémoire    ║"
+    putsLn "║    mc       — effacer la mémoire     ║"
+    putsLn "║    sqrt <n> — racine carrée          ║"
+    putsLn "║    help     — cette aide             ║"
+    putsLn "║    quit     — quitter                ║"
+    putsLn "╚══════════════════════════════════════╝"
+    putsLn ""
 end
 
 ## Point d'entrée principal.
@@ -122,7 +122,7 @@ fun main()
 
         if trimmed == "" or trimmed == "quit" or trimmed == "exit"
             if trimmed == "" then continue end
-            putsOut "Au revoir !"
+            putsLn "Au revoir !"
             break
         end
 
@@ -132,9 +132,9 @@ fun main()
         end
 
         if trimmed == "hist"
-            putsOut "── Historique ──────────────────"
+            putsLn "── Historique ──────────────────"
             calc.show_history()
-            putsOut ""
+            putsLn ""
             continue
         end
 
@@ -158,15 +158,15 @@ fun main()
             arg_str = trimmed.slice(5, trimmed.length()).trim()
             arg = parse_float(arg_str)
             if arg == null
-                putsOut "✘ Nombre invalide : {arg_str}"
+                putsLn "✘ Nombre invalide : {arg_str}"
                 continue
             end
             if arg < 0.0
-                putsOut "✘ Racine carrée d'un nombre négatif impossible"
+                putsLn "✘ Racine carrée d'un nombre négatif impossible"
                 continue
             end
             result = math.sqrt(arg)
-            putsOut "√{float_to_str(arg)} = {float_to_str(result)}"
+            putsLn "√{float_to_str(arg)} = {float_to_str(result)}"
             last_result = result
             calc.history.append("sqrt({float_to_str(arg)}) = {float_to_str(result)}")
             continue
@@ -177,8 +177,8 @@ fun main()
         parts = parts.filter(fun(p) => p.trim() != "")
 
         if parts.length() != 3
-            putsOut "✘ Format attendu : <nombre> <opérateur> <nombre>"
-            putsOut "  Exemple : 10 + 5   ou   2 ** 8"
+            putsLn "✘ Format attendu : <nombre> <opérateur> <nombre>"
+            putsLn "  Exemple : 10 + 5   ou   2 ** 8"
             continue
         end
 
@@ -194,21 +194,21 @@ fun main()
         b = parse_float(b_str)
 
         if a == null
-            putsOut "✘ Nombre invalide : {a_str}"
+            putsLn "✘ Nombre invalide : {a_str}"
             continue
         end
         if b == null
-            putsOut "✘ Nombre invalide : {b_str}"
+            putsLn "✘ Nombre invalide : {b_str}"
             continue
         end
 
         match calc.calculate(a, op, b)
             Ok(value) =>
-            putsOut "  = {float_to_str(value)}"
+            putsLn "  = {float_to_str(value)}"
             calc.record(a, op, b, value)
             last_result = value
             Err(msg) =>
-            putsOut "✘ Erreur : {msg}"
+            putsLn "✘ Erreur : {msg}"
         end
     end
 end

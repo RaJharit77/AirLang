@@ -5,11 +5,11 @@ import io
 
 fun main()
     name = "Monde"
-    putsOut "Bonjour, " + name + " !"
+    putsLn "Bonjour, " + name + " !"
 
     # Boucle simple
     for i in 1..5
-        putsOut "Itération {i}"
+        putsLn "Itération {i}"
     end
 end
 

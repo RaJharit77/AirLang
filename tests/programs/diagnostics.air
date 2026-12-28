@@ -1,0 +1,13 @@
+fun main()
+    putsLn "sortie normale"
+    println("alias println")
+    echo("alias echo")
+    debug("x =", 42)
+    info("service démarré")
+    warn("mémoire à 90%")
+    debug()
+    n = 3
+    debug("n vaut {n}")
+end
+
+main()

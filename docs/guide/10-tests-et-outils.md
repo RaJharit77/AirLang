@@ -37,7 +37,8 @@ le fichier, la fonction et le message — et le total passé/échoué se lit en 
 
 | Instruction / fonction | Effet |
 |---|---|
-| `putsOut v1, v2, ...` | affiche des valeurs (instruction sans parenthèses ; `echo(...)` équivalent) |
+| `putsLn v1, v2, ...` | affiche des valeurs (instruction sans parenthèses ; `echo(...)`, `print(...)`, `println(...)` équivalents) |
+| `debug(...)`, `info(...)`, `warn(...)` | affiche avec préfixe : `[debug]`, `[info]`, `[warn]` (débogage) |
 | `len(x)` | taille d'une liste, d'une map ou d'une chaîne |
 | `str(v)` | convertit en `String` |
 | `int(s)`, `float(s)` | conversions de base |

@@ -11,10 +11,10 @@ fun aire_carre(cote: Float) -> Float
 end
 
 fun afficher_titre(texte: String)
-    putsOut "=== {texte} ==="
+    putsLn "=== {texte} ==="
 end
 
-putsOut aire_carre(2.5)
+putsLn aire_carre(2.5)
 afficher_titre("AirLang")
 ```
 ```text
@@ -32,8 +32,8 @@ fun saluer(nom: String, ponctuation: String = "!") -> String
     return "Salut {nom}{ponctuation}"
 end
 
-putsOut saluer("Ada")
-putsOut saluer("Ada", ponctuation: " ?")
+putsLn saluer("Ada")
+putsLn saluer("Ada", ponctuation: " ?")
 ```
 ```text
 Salut Ada!
@@ -51,7 +51,7 @@ fun make_adder(n: Int) -> Fun[Int, Int]
 end
 
 add5 = make_adder(5)
-putsOut add5(10)
+putsLn add5(10)
 ```
 ```text
 15
@@ -65,7 +65,7 @@ les variables autour d'elle **par valeur**, au moment de sa création.
 ```air-run
 facteur = 3
 multiplier = fun(x: Int) => x * facteur
-putsOut multiplier(7)
+putsLn multiplier(7)
 ```
 ```text
 21
@@ -89,7 +89,7 @@ fun total_avec_fact(n: Int) -> Int
     return fact(n)
 end
 
-putsOut total_avec_fact(5)
+putsLn total_avec_fact(5)
 ```
 ```text
 120
@@ -104,11 +104,11 @@ Les listes proposent les opérateurs fonctionnels classiques :
 
 ```air-run
 nombres = [1, 2, 3, 4, 5]
-putsOut nombres.map(fun(x) => x * x)
-putsOut nombres.filter(fun(x) => x % 2 == 0)
-putsOut nombres.reduce(0, fun(acc, x) => acc + x)
+putsLn nombres.map(fun(x) => x * x)
+putsLn nombres.filter(fun(x) => x % 2 == 0)
+putsLn nombres.reduce(0, fun(acc, x) => acc + x)
 nombres.each(fun(x) => echo("x={x}"))
-putsOut nombres.any(fun(x) => x > 4), nombres.all(fun(x) => x > 0)
+putsLn nombres.any(fun(x) => x > 4), nombres.all(fun(x) => x > 0)
 ```
 ```text
 [1, 4, 9, 16, 25]
