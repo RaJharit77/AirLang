@@ -1,5 +1,17 @@
 # Journal des changements
 
+## 2.11.0
+
+**`write` : affichage sans saut de ligne**
+- Nouvelle fonction intégrée **`write(...)`** : mêmes arguments que `echo` (séparés par des
+  espaces), mais **sans saut de ligne** — les appels successifs se collent sur la même ligne
+  (barres de progression, invites, sorties composites). Le trio d'affichage :
+  `echo` (avec saut de ligne, recommandé), `write` (sans), `print` (alias historique de `echo`).
+- Reconnu par les deux compilateurs (Rust et référence Python) ; coloré par la grammaire
+  VS Code ; déclaré dans le runtime (`air_io_print`, existant de longue date).
+- Test corpus `tests/programs/write.air` (collage d'appels, `echo("")` comme terminateur de
+  ligne, types mélangés), ajouté au balayage ASan.
+
 ## 2.10.0
 
 **`echo` remplace `print` comme façon d'afficher**

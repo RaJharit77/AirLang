@@ -258,7 +258,7 @@ def map_methods(key: AirType, val: AirType) -> dict:
 class TypeChecker:
 
     # Fonctions intégrées (le contrôle d'arguments est spécifique, cf. _infer_builtin)
-    BUILTINS = {"echo", "print", "len", "str", "int", "float", "Ok", "Err", "fail", "assert", "assert_eq", "exit"}
+    BUILTINS = {"echo", "write", "print", "len", "str", "int", "float", "Ok", "Err", "fail", "assert", "assert_eq", "exit"}
 
     def __init__(self, source: str = "", filename: str = "<source>"):
         self.source   = source
@@ -1512,7 +1512,7 @@ class TypeChecker:
         for _, v in node.kwargs:
             self.infer(v)
         node.resolved = list(node.args)
-        if name in ("print", "echo"):
+        if name in ("print", "echo", "write"):
             for a in node.args:
                 if a.ty is not None and a.ty.name == "Void":
                     self._type_err(a, "cette expression ne produit pas de valeur à afficher")

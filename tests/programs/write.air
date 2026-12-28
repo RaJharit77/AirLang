@@ -1,0 +1,13 @@
+fun main()
+    write("Chargement")
+    write("…")
+    echo(" terminé")
+    write("A")
+    write("B")
+    echo("")
+    write("Somme : ")
+    echo(2 + 3)
+    echo("fin")
+end
+
+main()

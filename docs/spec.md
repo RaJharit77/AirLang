@@ -347,7 +347,7 @@ La mémoire est récupérée automatiquement (ramasse-miettes conservatif, Linux
 `and as blueprint break catch const continue else end export extends false for fun if implements import in match
 new not null or return then trait true try unless while`
 
-Noms de fonctions intégrées : `echo print len str int float Ok Err fail assert assert_eq exit` (echo est la façon recommandée d'afficher ; print reste accepté).
+Noms de fonctions intégrées : `echo write print len str int float Ok Err fail assert assert_eq exit` (echo est la façon recommandée d'afficher ; print reste accepté).
 
 ## 12. Limites connues
 

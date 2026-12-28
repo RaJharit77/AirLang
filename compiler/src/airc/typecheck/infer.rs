@@ -834,7 +834,7 @@ impl<'a> TypeChecker<'a> {
             tc.errors.push(err_wrong_arg_count(name, expected, args.len(), kw.line, kw.column, tc.filename, tc.source, kw.length));
         };
         match name {
-            "print" | "echo" => {
+            "print" | "echo" | "write" => {
                 for a in args {
                     let is_void = a.borrow().ty.as_ref().map_or(false, |t| t.is("Void"));
                     if is_void {
