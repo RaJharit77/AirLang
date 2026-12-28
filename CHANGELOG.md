@@ -1,6 +1,6 @@
 # Journal des changements
 
-## 2.13.0
+## 2.12.0
 
 **Syntaxe familière : commentaires C, guillemets multiples, `${...}`**
 - **Commentaires** : `//` et `#` (ligne), `/* ... */` (bloc, une ou plusieurs lignes) et
@@ -16,8 +16,6 @@
   VS Code (commentaires, trois guillemets, interpolation, règle dédiée `putsOut`).
 - Test corpus `tests/programs/comments.air` et `tests/programs/quotes.air` (ajoutés au
   balayage ASan).
-
-## 2.12.0
 
 **`putsOut` : l'affichage devient une instruction, sans parenthèses**
 - Nouvelle instruction **`putsOut`** — la façon idiomatique d'afficher dans AirLang, unique au langage :
