@@ -91,6 +91,7 @@ air emit-c examples/hello.air     # affiche le C généré
 air test examples/tests           # lance les tests intégrés d'un dossier
 air fmt examples                  # formate (aligne les champs de blueprint)
 air fmt --check examples          # vérifie le format (utile en CI)
+air lint examples                 # nommage et affichage officiel (output)
 ```
 
 Sans Rust : `cd legacy/python && python3 -m compiler run|check|build fichier.air` — le compilateur
@@ -147,7 +148,7 @@ blueprint Person
     name: String
 
     fun describe()
-        putsLn "Je m'appelle {name}"
+        output "Je m'appelle {name}"
     end
 end
 
@@ -155,7 +156,7 @@ blueprint Student extends Person
     grades: List[Int]
 
     fun describe()
-        putsLn "{name} a {len(grades)} notes"
+        output "{name} a {len(grades)} notes"
     end
 end
 
@@ -173,7 +174,7 @@ AirLang ne convertit jamais implicitement : `"n=" + 1` est une erreur, utilisez 
 ## Ce qui fonctionne en 2.0
 
 Variables, fonctions, `if` / `unless` / `while` / `for`, `break` / `continue`, `if … then … end` sur une ligne,
-**instruction d'affichage `putsLn` sans parenthèses** (`putsLn "Bonjour, {nom} !"`, multi-valeurs, parenthèses optionnelles) et **diagnostics intégrés** `debug(...)` / `info(...)` / `warn(...)` (`[debug]`, `[info]`, `[warn]`) ;
+**instruction d'affichage `output` sans parenthèses** (`output "Bonjour, {nom} !"`, multi-valeurs, parenthèses optionnelles) et **diagnostics intégrés** `debug(...)` / `info(...)` / `warn(...)` (`[debug]`, `[info]`, `[warn]`) ;
 `echo(...)` et `print(...)` restent acceptés, `write(...)` sans saut de ligne),
 chaînes interpolées, **listes et maps typées** (littéraux, indices, méthodes, parcours),
 blueprints avec **héritage et redéfinition de méthodes**, erreurs claires (ligne, colonne, extrait, aide),

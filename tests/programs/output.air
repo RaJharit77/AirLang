@@ -1,0 +1,12 @@
+fun main()
+    output "Bonjour", "Monde"
+    output
+    output "Somme :", 2 + 3
+    ok = 1 < 2
+    output ok
+    nom = "AirLang"
+    output "Salut {nom} !"
+    output 3.5, "et", ok
+end
+
+main()

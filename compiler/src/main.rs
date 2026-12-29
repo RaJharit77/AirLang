@@ -33,6 +33,7 @@ fn main() {
             0
         }
         Some("fmt") => cmd_fmt(&args[1..]),
+        Some("lint") => cmd_lint(&args[1..]),
         Some("check") => cmd_check(&args[1..]),
         Some("emit-c") => cmd_emit_c(&args[1..]),
         Some("build") => cmd_build(&args[1..]),
@@ -68,6 +69,8 @@ Usage :
   air fmt [--check] [--stdout] [--no-align] <fichiers ou dossiers>
                                    formate les fichiers .air (--check : ne modifie rien, code 1 si
                                    un fichier n'est pas formaté ; --no-align : n'aligne pas les champs)
+  air lint <fichiers ou dossiers>  vérifie les conventions de nommage et l'affichage officiel
+                                   (code 1 s'il y a des avertissements)
   air version                      affiche la version
   air help                         affiche cette aide";
 
@@ -301,10 +304,10 @@ fn runner_source(names: &[String]) -> String {
     let mut out = String::from("\nfun air_run_all_tests()\n    passed = 0\n    failed = 0\n");
     for n in names {
         out.push_str(&format!(
-            "    try\n        {n}()\n        passed += 1\n        putsLn \"  ✔ {n}\"\n    catch e\n        failed += 1\n        putsLn \"  ✘ {n} : {{e.message}}\"\n    end\n"
+            "    try\n        {n}()\n        passed += 1\n        output \"  ✔ {n}\"\n    catch e\n        failed += 1\n        output \"  ✘ {n} : {{e.message}}\"\n    end\n"
         ));
     }
-    out.push_str("    putsLn \"{passed} réussi(s), {failed} échoué(s)\"\n    if failed > 0\n        exit(1)\n    end\nend\nair_run_all_tests()\n");
+    out.push_str("    output \"{passed} réussi(s), {failed} échoué(s)\"\n    if failed > 0\n        exit(1)\n    end\nend\nair_run_all_tests()\n");
     out
 }
 
@@ -454,6 +457,55 @@ fn cmd_fmt(args: &[String]) -> i32 {
     0
 }
 
+fn cmd_lint(args: &[String]) -> i32 {
+    let mut files = Vec::new();
+    for a in args {
+        if a.starts_with('-') {
+            eprintln!("Erreur : option inconnue `{a}`\n  = aide : air lint <fichiers ou dossiers>");
+            return 2;
+        }
+        let before = files.len();
+        collect(Path::new(a), &mut files);
+        if files.len() == before && !Path::new(a).is_dir() {
+            eprintln!("Erreur : {a} n'est pas un fichier source AirLang lisible");
+            return 2;
+        }
+    }
+    // project.air est un manifeste, pas du code.
+    files.retain(|f| f.file_name().is_none_or(|n| n != "project.air"));
+    if files.is_empty() {
+        eprintln!("Erreur : aucun fichier à analyser\n  = aide : air lint <fichier.air | dossier>");
+        return 2;
+    }
+    let (mut warnings, mut failed) = (0, 0);
+    for f in &files {
+        let source = match read_source(f) {
+            Ok(s) => s,
+            Err(c) => return c,
+        };
+        match airc::lint::lint_source(&source, &f.to_string_lossy()) {
+            Ok(found) => {
+                for w in &found {
+                    println!("{}:{}:{}: [{}] {}", f.display(), w.line, w.column, w.rule, w.message);
+                }
+                warnings += found.len();
+            }
+            Err(e) => {
+                failed += 1;
+                fail(&e);
+            }
+        }
+    }
+    println!("{warnings} avertissement(s), {} fichier(s) analysé(s)", files.len());
+    if failed > 0 {
+        2
+    } else if warnings > 0 {
+        1
+    } else {
+        0
+    }
+}
+
 fn cmd_init(args: &[String]) -> i32 {
     if pkg::find_manifest().is_some() {
         eprintln!("Erreur : project.air existe déjà (au-dessus du dossier courant)");
@@ -469,7 +521,7 @@ fn cmd_init(args: &[String]) -> i32 {
         return 1;
     }
     if !Path::new("main.air").exists() {
-        let hello = "# Projet AirLang — point d'entrée\n\nfun main()\n    putsLn \"Bonjour, Monde !\"\nend\n\nmain()\n";
+        let hello = "# Projet AirLang — point d'entrée\n\nfun main()\n    output \"Bonjour, Monde !\"\nend\n\nmain()\n";
         let _ = fs::write("main.air", hello);
     }
     println!("Projet « {name} » créé.");

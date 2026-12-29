@@ -1,13 +1,14 @@
 # AirLang — raccourcis de développement.   make help
 PY ?= python3
 
-.PHONY: help test test-py test-rust test-ruby air docs docs-check fmt fmt-check sanitize clean
+.PHONY: help test test-py test-rust test-ruby air docs docs-check fmt fmt-check lint sanitize clean
 
 help:
 	@echo "make test        tous les tests (Python, Rust, Ruby)"
 	@echo "make air         compile la CLI Rust (compiler/target/release/air)"
 	@echo "make docs        régénère docs/stdlib/*.md (Ruby)"
 	@echo "make fmt         formate les .air (examples, tests/programs, tests/syntax)"
+	@echo "make lint        vérifie le nommage et l'affichage officiel"
 	@echo "make sanitize    exécute les programmes de test avec ASan + UBSan"
 
 test: air test-py test-rust test-ruby
@@ -33,6 +34,9 @@ docs-check:
 fmt: air
 	compiler/target/release/air fmt examples tests/programs tests/syntax
 
+lint: air
+	compiler/target/release/air lint examples stdlib packages selfhost
+
 fmt-check: air
 	compiler/target/release/air fmt --check examples tests/programs tests/syntax
 
@@ -41,7 +45,7 @@ fmt-check: air
 # Le C est généré par le compilateur Rust (`air emit-c`) — Python n'est plus nécessaire.
 sanitize: air
 	@mkdir -p build/san
-	@for f in tests/programs/collections tests/programs/inheritance tests/programs/loops tests/programs/echo tests/programs/putsln tests/programs/comments tests/programs/quotes tests/programs/diagnostics tests/programs/write tests/programs/time tests/programs/v04 tests/programs/traits tests/programs/optional_traits tests/syntax/functions tests/syntax/collections tests/syntax/oop tests/syntax/errors tests/syntax/optionals examples/modules/main examples/students; do \
+	@for f in tests/programs/collections tests/programs/inheritance tests/programs/loops tests/programs/echo tests/programs/output tests/programs/comments tests/programs/quotes tests/programs/diagnostics tests/programs/write tests/programs/time tests/programs/v04 tests/programs/traits tests/programs/optional_traits tests/syntax/functions tests/syntax/collections tests/syntax/oop tests/syntax/errors tests/syntax/optionals examples/modules/main examples/students; do \
 	  n=$$(basename $$f); \
 	  compiler/target/release/air emit-c $$f.air > build/san/$$n.c; \
 	  gcc -std=gnu11 -g -O1 -fsanitize=address,undefined -w -Iruntime build/san/$$n.c runtime/air_runtime.c runtime/air_stdlib.c -lm -o build/san/$$n && \

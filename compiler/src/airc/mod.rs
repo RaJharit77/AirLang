@@ -17,6 +17,7 @@ pub mod codegen;
 pub mod driver;
 pub mod errors;
 pub mod lexer;
+pub mod lint;
 pub mod lift;
 pub mod modules;
 pub mod parser;

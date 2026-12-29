@@ -21,13 +21,13 @@ end
 fun main()
     a = find(true)
     b = find(false)
-    putsLn describe(a), describe(b), describe(null), a != null, b == null
+    output describe(a), describe(b), describe(null), a != null, b == null
     c: Named? = null
     c = Dog.new()
     if c != null
-        putsLn c.label()
+        output c.label()
     end
     items: List[Named?] = [Dog.new(), null]
-    putsLn items.length()
+    output items.length()
 end
 main()
