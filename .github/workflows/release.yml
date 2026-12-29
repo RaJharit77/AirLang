@@ -3,6 +3,19 @@ name: Release
 on:
   push:
     tags: ["v*"]
+  # Une PR qui touche ce workflow compile et package toutes les cibles, sans rien publier.
+  pull_request:
+    paths: [".github/workflows/release.yml"]
+  # Reconstruire et republier les archives d'un tag existant (ex. archives manquantes).
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Tag à reconstruire (ex. v2.11.0)"
+        required: true
+        type: string
+
+env:
+  RELEASE_TAG: ${{ inputs.tag || github.ref_name }}
 
 permissions:
   contents: write
@@ -10,14 +23,17 @@ permissions:
 jobs:
   create-release:
     name: Créer la release
+    if: github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.tag || github.ref }}
       - name: Créer la release (une seule fois, idempotent)
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          tag="${GITHUB_REF#refs/tags/}"
+          tag="$RELEASE_TAG"
           if gh release view "$tag" >/dev/null 2>&1; then
             echo "La release $tag existe déjà."
           else
@@ -27,6 +43,7 @@ jobs:
   build:
     name: ${{ matrix.name }}
     needs: create-release
+    if: ${{ !cancelled() && (needs.create-release.result == 'success' || github.event_name == 'pull_request') }}
     runs-on: ${{ matrix.os }}
     timeout-minutes: 45
     strategy:
@@ -41,16 +58,13 @@ jobs:
             os: ubuntu-24.04-arm
             targets: ""
             archive: tar
-          # Deux jobs macOS séparés, un par cible : des pools de runners distincts
-          # (macos-15 et macos-14), donc la saturation de l'un ne bloque plus
-          # toute la release — chaque archive est publiée indépendamment.
-          - name: darwin-x86_64
-            os: macos-15
-            targets: "x86_64-apple-darwin"
-            archive: tar
-          - name: darwin-aarch64
-            os: macos-14
-            targets: "aarch64-apple-darwin"
+          # macOS : un seul job (une seule acquisition de runner) sur Intel, qui
+          # compile les deux cibles. macos-14 est retiré depuis le 2 novembre 2026,
+          # et les runners macOS ne sont pas toujours attribués
+          # (« job was not acquired by Runner ») : relancer le job dans ce cas.
+          - name: darwin (x86_64 + aarch64)
+            os: macos-15-intel
+            targets: "x86_64-apple-darwin,aarch64-apple-darwin"
             archive: tar
           - name: windows-x86_64
             os: windows-latest
@@ -58,6 +72,8 @@ jobs:
             archive: zip
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.tag || github.ref }}
       - uses: dtolnay/rust-toolchain@stable
         with:
           targets: ${{ matrix.targets }}
@@ -115,11 +131,12 @@ jobs:
           Compress-Archive -Path "dist/$dir" -DestinationPath "dist/airlang-${{ matrix.name }}.zip"
 
       - name: Publier les archives (avec réessais)
+        if: github.event_name != 'pull_request'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         shell: bash
         run: |
-          tag="${GITHUB_REF#refs/tags/}"
+          tag="$RELEASE_TAG"
           assets=$(find dist -maxdepth 1 -type f -name 'airlang-*' | sort)
           if [ -z "$assets" ]; then
             echo "Erreur : aucune archive à publier dans dist/"
