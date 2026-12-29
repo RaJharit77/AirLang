@@ -58,16 +58,13 @@ jobs:
             os: ubuntu-24.04-arm
             targets: ""
             archive: tar
-          # macOS : les deux cibles sont compilées sur des runners Intel. macos-14 est
-          # retiré depuis le 2 novembre 2026, et le pool arm64 est régulièrement saturé
-          # (« job was not acquired by Runner »). darwin-aarch64 est cross-compilé.
-          - name: darwin-x86_64
+          # macOS : un seul job (une seule acquisition de runner) sur Intel, qui
+          # compile les deux cibles. macos-14 est retiré depuis le 2 novembre 2026,
+          # et les runners macOS ne sont pas toujours attribués
+          # (« job was not acquired by Runner ») : relancer le job dans ce cas.
+          - name: darwin (x86_64 + aarch64)
             os: macos-15-intel
-            targets: "x86_64-apple-darwin"
-            archive: tar
-          - name: darwin-aarch64
-            os: macos-15-intel
-            targets: "aarch64-apple-darwin"
+            targets: "x86_64-apple-darwin,aarch64-apple-darwin"
             archive: tar
           - name: windows-x86_64
             os: windows-latest
