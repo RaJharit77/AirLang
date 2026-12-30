@@ -7,17 +7,17 @@ fun main()
         if i % 2 == 0 then continue end
         total += i
     end
-    putsLn total
+    output total
     names = ["Ana", "Ben", "Chloé"]
     for idx, name in names
-        putsLn "{idx}: {name}"
+        output "{idx}: {name}"
     end
     matrix = [[1, 2], [3, 4]]
-    putsLn matrix[1][0], len(matrix)
+    output matrix[1][0], len(matrix)
     empty: List[Int] = []
-    putsLn empty.length(), empty
+    output empty.length(), empty
     scores: Map[String, Float] = {"x": 1.5}
     scores["y"] = 2
-    putsLn scores.get_or("y", 0.0), scores.get_or("q", -1.0)
+    output scores.get_or("y", 0.0), scores.get_or("q", -1.0)
 end
 main()

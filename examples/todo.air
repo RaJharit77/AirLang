@@ -12,7 +12,7 @@ blueprint Task
 
     fun display()
         icon = if done then "[✓]" else "[ ]" end
-        putsLn icon + " " + title
+        output icon + " " + title
     end
 end
 
@@ -24,18 +24,18 @@ blueprint TodoList
         task = Task.new(id: next_id, title: title)
         tasks.append(task)
         next_id += 1
-        putsLn "Ajouté : " + title
+        output "Ajouté : " + title
     end
 
     fun complete(id: Int)
         for task in tasks
             if task.id == id
                 task.complete()
-                putsLn "Tâche {id} terminée !"
+                output "Tâche {id} terminée !"
                 return
             end
         end
-        putsLn "Tâche {id} introuvable."
+        output "Tâche {id} introuvable."
     end
 
     fun pending() -> List[Task]
@@ -43,15 +43,15 @@ blueprint TodoList
     end
 
     fun show()
-        putsLn "=== Ma Todo List ==="
+        output "=== Ma Todo List ==="
         if tasks.length() == 0
-            putsLn "Aucune tâche."
+            output "Aucune tâche."
         else
             for task in tasks
                 task.display()
             end
-            putsLn ""
-            putsLn "En attente : {pending().length()}/{tasks.length()}"
+            output ""
+            output "En attente : {pending().length()}/{tasks.length()}"
         end
     end
 end

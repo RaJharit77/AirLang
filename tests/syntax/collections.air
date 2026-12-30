@@ -2,23 +2,23 @@
 fun main()
     xs: List[Int] = [3, 1, 2]
     xs.append(9)
-    putsLn xs, xs.length(), xs[0], xs.first(), xs.last()
-    putsLn xs.sort(), xs.reverse(), xs, xs.contains(9), xs.index_of(2), xs.index_of(77)
-    putsLn xs.pop(), xs.remove_at(0), xs
+    output xs, xs.length(), xs[0], xs.first(), xs.last()
+    output xs.sort(), xs.reverse(), xs, xs.contains(9), xs.index_of(2), xs.index_of(77)
+    output xs.pop(), xs.remove_at(0), xs
     xs.clear()
-    putsLn xs.length()
+    output xs.length()
     words = ["b", "a"]
-    putsLn words.sort().join("-")
+    output words.sort().join("-")
     m: Map[String, Int] = {"a": 1, "b": 2}
     m["c"] = 3
-    putsLn m["a"], m.length(), m.has("b"), m.has("z"), m.get_or("z", 0)
-    putsLn m.keys(), m.values()
+    output m["a"], m.length(), m.has("b"), m.has("z"), m.get_or("z", 0)
+    output m.keys(), m.values()
     m.delete("a")
-    putsLn m.keys()
+    output m.keys()
     for k in m.keys()
-        putsLn "{k}={m[k]}"
+        output "{k}={m[k]}"
     end
     empty: List[String] = []
-    putsLn empty.length(), empty
+    output empty.length(), empty
 end
 main()

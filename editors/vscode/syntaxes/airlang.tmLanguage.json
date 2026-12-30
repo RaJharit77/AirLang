@@ -22,7 +22,7 @@
       "include": "#declaration"
     },
     {
-      "include": "#putsout"
+      "include": "#output"
     },
     {
       "include": "#keyword"
@@ -98,7 +98,7 @@
     },
     "keyword": {
       "name": "keyword.control.air",
-      "match": "\\b(and|as|blueprint|break|catch|const|continue|else|end|export|extends|for|fun|if|implements|import|in|match|new|not|or|putsLn|return|then|trait|try|unless|while)\\b"
+      "match": "\\b(and|as|blueprint|break|catch|const|continue|else|end|export|extends|for|fun|if|implements|import|in|match|new|not|or|output|return|then|trait|try|unless|while)\\b"
     },
     "constant": {
       "name": "constant.language.air",
@@ -112,9 +112,9 @@
       "name": "support.type.air",
       "match": "\\b(Int|Float|Bool|String|List|Map|Result|Fun|Error|Void)\\b"
     },
-    "putsout": {
-      "name": "keyword.control.putsout.air",
-      "match": "\\bputsLn\\b"
+    "output": {
+      "name": "keyword.control.output.air",
+      "match": "\\boutput\\b"
     },
     "string-single": {
       "name": "string.quoted.single.air",

@@ -44,37 +44,37 @@ blueprint Person
 end
 
 fun main()
-    putsLn fact(5)
-    putsLn avg(3, 4)
-    putsLn greet("Ana")
-    putsLn greet(punct: "?", name: "Bob")
+    output fact(5)
+    output avg(3, 4)
+    output greet("Ana")
+    output greet(punct: "?", name: "Bob")
     bump()
     bump()
-    putsLn "compteur = {counter}"
+    output "compteur = {counter}"
 
     p = Person.new(name: "Zoé")
     p.birthday()
     p.twice()
-    putsLn p.describe()
-    putsLn p.is_adult(), p.age
+    output p.describe()
+    output p.is_adult(), p.age
     p.age = 40
-    putsLn p.age + 1
+    output p.age + 1
 
     total = 0
     for i in 0..MAX
         total += i
     end
-    putsLn "total {total}"
+    output "total {total}"
     f = 1.0
     f *= 2.5
-    putsLn f
+    output f
 
     s = "  Air Lang  ".trim()
-    putsLn s.upper(), s.lower(), s.length(), s.contains("Lang")
+    output s.upper(), s.lower(), s.length(), s.contains("Lang")
     status = if total > 2 then "grand" else "petit" end
-    putsLn status
+    output status
     unless total == 0
-        putsLn "non nul"
+        output "non nul"
     end
     match status
         "grand" => echo("G")
@@ -82,11 +82,11 @@ fun main()
         _ => echo("?")
     end
     ok = total == 3 and not (f < 1.0)
-    putsLn ok, -total, 7 % 4, 2 + 3 * 4
-    putsLn str(42) + "!", int("12") + 1, float(3) / 2, len("héllo")
-    putsLn "accolade \{ ok \} et tab[\t]"
-    putsLn
-    putsLn "fin"
+    output ok, -total, 7 % 4, 2 + 3 * 4
+    output str(42) + "!", int("12") + 1, float(3) / 2, len("héllo")
+    output "accolade \{ ok \} et tab[\t]"
+    output
+    output "fin"
 end
 
 main()

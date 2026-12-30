@@ -4,7 +4,7 @@ blueprint Person
     name: String
 
     fun describe()
-        putsLn "{name}"
+        output "{name}"
     end
 end
 
@@ -20,7 +20,7 @@ blueprint Student extends Person
     end
 
     fun describe()
-        putsLn "{name} : moyenne {average()}"
+        output "{name} : moyenne {average()}"
     end
 end
 
@@ -38,6 +38,6 @@ fun main()
     for name in seen
         seen[name] += 1
     end
-    putsLn seen
+    output seen
 end
 main()

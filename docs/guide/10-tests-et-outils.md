@@ -37,7 +37,7 @@ le fichier, la fonction et le message — et le total passé/échoué se lit en 
 
 | Instruction / fonction | Effet |
 |---|---|
-| `putsLn v1, v2, ...` | affiche des valeurs (instruction sans parenthèses ; `echo(...)`, `print(...)`, `println(...)` équivalents) |
+| `output v1, v2, ...` | affiche des valeurs (instruction sans parenthèses ; `echo(...)`, `print(...)`, `println(...)` équivalents) |
 | `debug(...)`, `info(...)`, `warn(...)` | affiche avec préfixe : `[debug]`, `[info]`, `[warn]` (débogage) |
 | `len(x)` | taille d'une liste, d'une map ou d'une chaîne |
 | `str(v)` | convertit en `String` |
@@ -81,3 +81,18 @@ Vous avez fait le tour. Pour aller plus loin :
 - La **référence complète** : [docs/spec.md](../spec.md)
 - La **bibliothèque standard** : [docs/stdlib/](../stdlib/)
 - Les **exemples** du dépôt : [`examples/`](../../examples/) (`hello.air`, `students.air`, `todo.air`)
+
+## Linter : `air lint`
+
+```bash
+air lint examples        # un dossier ou des fichiers ; code 1 s'il y a des avertissements
+```
+
+| Élément | Convention | Exemple |
+|---|---|---|
+| Variables, paramètres, champs, fonctions | `snake_case` | `user_name` |
+| Blueprints et traits | `PascalCase` | `UserAccount` |
+| Constantes | `UPPER_SNAKE_CASE` | `MAX_SIZE` |
+
+L'affichage officiel est `output` : le linter signale `echo`, `print` et `println`, qui restent
+acceptés par le compilateur. `write` (sans saut de ligne) n'est pas signalé.

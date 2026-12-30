@@ -1,13 +1,13 @@
 fun main()
     write("Chargement")
     write("…")
-    putsLn " terminé"
+    output " terminé"
     write("A")
     write("B")
-    putsLn ""
+    output ""
     write("Somme : ")
-    putsLn 2 + 3
-    putsLn "fin"
+    output 2 + 3
+    output "fin"
 end
 
 main()

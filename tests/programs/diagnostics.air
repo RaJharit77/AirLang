@@ -1,5 +1,5 @@
 fun main()
-    putsLn "sortie normale"
+    output "sortie normale"
     println("alias println")
     echo("alias echo")
     debug("x =", 42)

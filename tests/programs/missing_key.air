@@ -1,7 +1,7 @@
 fun main()
     ages = {"alice": 30}
-    putsLn ages["alice"]
-    putsLn ages["zed"]
-    putsLn "jamais atteint"
+    output ages["alice"]
+    output ages["zed"]
+    output "jamais atteint"
 end
 main()

@@ -21,9 +21,9 @@ end
 fun main()
     items: List[Named] = [Dog.new(), Puppy.new()]
     for it in items
-        putsLn show(it), it.shout(2)
+        output show(it), it.shout(2)
     end
     x: Named = Puppy.new()
-    putsLn x.label()
+    output x.label()
 end
 main()
