@@ -5,7 +5,16 @@ on:
     tags: ["v*"]
   # Une PR qui touche ce workflow compile et package toutes les cibles, sans rien publier.
   pull_request:
-    paths: [".github/workflows/release.yml"]
+    paths:
+      - ".github/workflows/release.yml"
+      - "Cargo.toml"
+      - "Cargo.lock"
+      - ".cargo/config.toml"
+      - "compiler/**"
+      - "wind/**"
+      - "runtime/**"
+      - "stdlib/**"
+      - "packages/**"
   # Reconstruire et republier les archives d'un tag existant (ex. archives manquantes).
   workflow_dispatch:
     inputs:
@@ -78,17 +87,17 @@ jobs:
         with:
           targets: ${{ matrix.targets }}
 
-      - name: Compiler air en mode release
+      - name: Compiler air et wind en mode release
         working-directory: compiler
         shell: bash
         run: |
           targets=$(echo "${{ matrix.targets }}" | tr ',' ' ' | xargs)
           if [ -z "$targets" ]; then
-            cargo build --release --quiet
+            cargo build --release --workspace --quiet
           else
             for t in $targets; do
               echo "Compilation pour $t…"
-              cargo build --release --quiet --target "$t"
+              cargo build --release --workspace --quiet --target "$t"
             done
           fi
 
@@ -111,9 +120,9 @@ jobs:
             dir="airlang-$name"
             mkdir -p "dist/$dir/bin"
             if [ -n "$t" ]; then
-              cp "compiler/target/$t/release/air" "dist/$dir/bin/"
+              cp "compiler/target/$t/release/air" "compiler/target/$t/release/wind" "dist/$dir/bin/"
             else
-              cp compiler/target/release/air "dist/$dir/bin/"
+              cp compiler/target/release/air compiler/target/release/wind "dist/$dir/bin/"
             fi
             cp -r runtime stdlib packages editors "dist/$dir/"
             tar -czf "dist/airlang-$name.tar.gz" -C dist "$dir"
@@ -126,7 +135,7 @@ jobs:
         run: |
           $dir = "airlang-${{ matrix.name }}"
           New-Item -ItemType Directory -Force -Path "dist/$dir/bin" | Out-Null
-          Copy-Item "compiler/target/release/air.exe" "dist/$dir/bin/"
+          Copy-Item -Path "compiler/target/release/air.exe", "compiler/target/release/wind.exe" -Destination "dist/$dir/bin/"
           Copy-Item -Recurse runtime, stdlib, packages, editors "dist/$dir/"
           Compress-Archive -Path "dist/$dir" -DestinationPath "dist/airlang-${{ matrix.name }}.zip"
 

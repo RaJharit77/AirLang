@@ -13,7 +13,7 @@
 #   curl -fsSL https://raw.githubusercontent.com/RaJharit77/AirLang/main/install.sh | sh -s -- --from-source
 #   (ou : export AIRLANG_FROM_SOURCE=1)
 #
-# Installation dans $AIRLANG_HOME (défaut : ~/.airlang) : bin/air + runtime/ + stdlib/ + packages/.
+# Installation dans $AIRLANG_HOME (défaut : ~/.airlang) : bin/air + bin/wind + runtime/ + stdlib/ + packages/.
 # Variables de surcharge : AIRLANG_HOME, AIRLANG_REPO (dépôt GitHub « owner/repo » ou chemin local).
 set -e
 
@@ -61,6 +61,9 @@ install_layout() {
     [ -x "$src/bin/air" ] || { log "Erreur : binaire air introuvable dans $src"; return 1; }
     mkdir -p "$DEST/bin"
     cp "$src/bin/air" "$DEST/bin/air"
+    if [ -f "$src/bin/wind" ]; then
+        cp "$src/bin/wind" "$DEST/bin/wind"
+    fi
     for d in runtime stdlib packages editors; do
         if [ -d "$src/$d" ]; then
             rm -rf "$DEST/$d"
@@ -95,18 +98,18 @@ build_from_source() {
     else
         git clone --quiet --depth 1 "https://github.com/$REPO" "$tmp/airlang"
     fi
-    if ! (cd "$tmp/airlang/compiler" && cargo build --release --quiet); then
+    if ! (cd "$tmp/airlang/compiler" && cargo build --release --workspace --quiet); then
         rm -rf "$tmp"
         log "Erreur : la compilation a échoué."
         return 1
     fi
-    if [ ! -x "$tmp/airlang/compiler/target/release/air" ]; then
+    if [ ! -x "$tmp/airlang/compiler/target/release/air" ] || [ ! -x "$tmp/airlang/compiler/target/release/wind" ]; then
         rm -rf "$tmp"
-        log "Erreur : binaire compilé introuvable."
+        log "Erreur : binaires compilés introuvables."
         return 1
     fi
     mkdir -p "$tmp/pkg/bin"
-    cp "$tmp/airlang/compiler/target/release/air" "$tmp/pkg/bin/"
+    cp "$tmp/airlang/compiler/target/release/air" "$tmp/airlang/compiler/target/release/wind" "$tmp/pkg/bin/"
     for d in runtime stdlib packages editors; do
         cp -r "$tmp/airlang/$d" "$tmp/pkg/$d"
     done

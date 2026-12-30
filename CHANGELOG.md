@@ -1,5 +1,20 @@
 # Journal des changements
 
+## [Unreleased]
+
+### Added
+
+- Nouveau gestionnaire `wind`, installable avec `cargo install --git https://github.com/RaJharit77/AirLang wind`.
+- Commandes `wind install`, `wind update`, `wind path`, `wind doctor` et aliases de gestion des paquets.
+- Installation depuis les archives pour Linux x86_64/AArch64, macOS Intel/Apple Silicon et Windows x86_64.
+- Benchmarks reproductibles dans `benchmarks/` et exécution du corpus de programmes sous GC stress.
+- Politique de stabilité sans expiration au 15 janvier 2027 dans `docs/stability.md`.
+
+### Changed
+
+- Les archives de release et les installateurs embarquent `air` et `wind` ensemble.
+- Le workspace Cargo compile et teste les deux binaires avec les profils de release centralisés.
+
 ## 2.12.0
 
 **Linter officiel et conventions de nommage**

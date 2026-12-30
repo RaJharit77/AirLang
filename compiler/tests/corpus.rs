@@ -109,6 +109,21 @@ fn programs_corpus_matches_expected_output() {
 }
 
 #[test]
+fn programs_corpus_same_output_under_gc_stress() {
+    let dir = repo_path("tests/programs");
+    for path in programs_with_expected(&dir) {
+        let r = run_program("programs_gc", &path, true);
+        assert_eq!(r.code, 0, "{} (GC stress) a échoué :\n{}", path.display(), r.stderr);
+        assert_eq!(
+            r.stdout,
+            expected_for(&path),
+            "sortie différente sous GC stress pour {}",
+            path.display()
+        );
+    }
+}
+
+#[test]
 fn syntax_corpus_matches_expected_output() {
     let dir = repo_path("tests/syntax");
     let programs = programs_with_expected(&dir);

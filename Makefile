@@ -1,15 +1,17 @@
 # AirLang — raccourcis de développement.   make help
 PY ?= python3
 
-.PHONY: help test test-py test-rust test-ruby air docs docs-check fmt fmt-check lint sanitize clean
+.PHONY: help test test-py test-rust test-ruby air wind bench docs docs-check fmt fmt-check lint sanitize clean
 
 help:
 	@echo "make test        tous les tests (Python, Rust, Ruby)"
-	@echo "make air         compile la CLI Rust (compiler/target/release/air)"
+	@echo "make air         compile les CLI Rust (air et wind)"
+	@echo "make wind        compile uniquement le gestionnaire wind"
 	@echo "make docs        régénère docs/stdlib/*.md (Ruby)"
 	@echo "make fmt         formate les .air (examples, tests/programs, tests/syntax)"
 	@echo "make lint        vérifie le nommage et l'affichage officiel"
 	@echo "make sanitize    exécute les programmes de test avec ASan + UBSan"
+	@echo "make bench       mesure compilation, exécution, mémoire et taille du benchmark"
 
 test: air test-py test-rust test-ruby
 
@@ -17,13 +19,19 @@ test-py:
 	$(PY) -m pytest -q legacy/python/tests
 
 test-rust:
-	cd compiler && cargo test --quiet
+	cargo test --workspace --quiet
 
 test-ruby:
 	ruby tools/test_airdoc.rb
 
 air:
-	cd compiler && cargo build --release --quiet
+	cargo build --release --workspace --quiet
+
+wind:
+	cargo build --release -p wind --quiet
+
+bench: air
+	sh benchmarks/run.sh
 
 docs:
 	ruby tools/airdoc.rb stdlib/*.air
@@ -45,7 +53,7 @@ fmt-check: air
 # Le C est généré par le compilateur Rust (`air emit-c`) — Python n'est plus nécessaire.
 sanitize: air
 	@mkdir -p build/san
-	@for f in tests/programs/collections tests/programs/inheritance tests/programs/loops tests/programs/echo tests/programs/output tests/programs/comments tests/programs/quotes tests/programs/diagnostics tests/programs/write tests/programs/time tests/programs/v04 tests/programs/traits tests/programs/optional_traits tests/syntax/functions tests/syntax/collections tests/syntax/oop tests/syntax/errors tests/syntax/optionals examples/modules/main examples/students; do \
+	@for f in tests/programs/collections tests/programs/features tests/programs/inheritance tests/programs/loops tests/programs/echo tests/programs/output tests/programs/comments tests/programs/quotes tests/programs/diagnostics tests/programs/write tests/programs/time tests/programs/v04 tests/programs/traits tests/programs/optional_traits tests/syntax/functions tests/syntax/collections tests/syntax/oop tests/syntax/errors tests/syntax/optionals examples/modules/main examples/students; do \
 	  n=$$(basename $$f); \
 	  compiler/target/release/air emit-c $$f.air > build/san/$$n.c; \
 	  gcc -std=gnu11 -g -O1 -fsanitize=address,undefined -w -Iruntime build/san/$$n.c runtime/air_runtime.c runtime/air_stdlib.c -lm -o build/san/$$n && \
