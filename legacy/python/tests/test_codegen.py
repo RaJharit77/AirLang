@@ -47,8 +47,10 @@ def compile_and_run(src: str, stdin_input: str = "") -> tuple[str, int]:
         if os.path.exists(stdlib_c):
             sources.append(stdlib_c)
 
+        command = ["gcc", "-o", exe, "-I", RUNTIME_DIR] + sources + ["-lm"]
+        command.append("-lws2_32" if os.name == "nt" else "-pthread")
         result = subprocess.run(
-            ["gcc", "-o", exe, "-I", RUNTIME_DIR] + sources + ["-lm"],
+            command,
             capture_output=True, text=True
         )
         if result.returncode != 0:

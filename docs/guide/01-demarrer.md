@@ -2,19 +2,19 @@
 
 ## Installer
 
-Prérequis : [Rust](https://rustup.rs) et gcc (ou clang). C'est tout.
+Installez `wind` avec [Rust](https://rustup.rs), puis installez le SDK AirLang. gcc ou clang sera nécessaire uniquement pour compiler vos programmes.
 
 ```bash
-git clone https://github.com/RaJharit77/AirLang.git && cd AirLang
-cd compiler && cargo build --release && cd ..
-export PATH="$PWD/compiler/target/release:$PATH"
+cargo install --git https://github.com/RaJharit77/AirLang wind
+wind install
+wind doctor
 ```
 
 Vérifiez l'installation :
 
 ```bash
 air version
-# air 2.1.0
+# air 2.12.0
 ```
 
 ## Votre premier programme

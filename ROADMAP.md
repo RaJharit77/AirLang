@@ -1,4 +1,4 @@
-# AirLang — Audit de l'existant et roadmap vers 1.0.0
+# AirLang — Audit de l'existant et roadmap de stabilisation
 
 > Mise à jour 2.0.0 : le noyau du compilateur est désormais en Rust. L'audit ci-dessous porte sur
 > l'architecture Python d'origine (1.x), conservée comme référence ; les priorités « Après la 1.0 »
@@ -22,6 +22,8 @@
 | 2.0.0 — compilateur réécrit en Rust (`compiler/src/airc/`), `air emit-c`, `air test` ; Python conservé comme référence | **fait** |
 | 2.1.0 — guide du langage pas à pas (`docs/guide/`), exemples vérifiés par le compilateur | **fait** |
 | 2.7.0 — module standard `time` (horloges, durées, dates), ramasse-miettes étendu à macOS et Windows/MinGW | **fait** |
+| 2.x — `wind`, installation multiplateforme et releases contenant `air` + `wind` | en cours |
+| Stabilité continue — aucune expiration au 15 janvier 2027, versions épinglables avec `wind` | en cours |
 | 2.x — voir « Après la 1.0 » ci-dessous (s'applique au noyau Rust) | à faire |
 
 ### Après la 1.0 (non promis, par ordre de priorité)
@@ -30,7 +32,18 @@
 3. REPL plus rapide (compilation incrémentale) ; ramasse-miettes hors Linux — **fait pour macOS et
    Windows/MinGW (2.7.0)** ; reste MSVC.
 4. Bibliothèque standard : JSON (**fait**, paquet `json`), temps (**fait**, module `time`, 2.7.0),
-   expressions régulières.
+   TCP et HTTP/1.0 (**base faite**, modules `net` et `http`, test loopback). Restent HTTPS/TLS,
+   client HTTP complet, expressions régulières et concurrence générale ; `spawn`/`join` pour
+   `Fun[Int, Int]` est une base testée.
+5. Performances : conserver les benchmarks reproductibles de `benchmarks/`, ajouter des mesures de
+   compilation, d'exécution, de mémoire et de taille sur chaque plateforme de release.
+6. Runtime : poursuivre les tests du GC conservatif sous `AIR_GC_STRESS=1`, ASan/UBSan et les tests
+   de charge sur Linux, macOS et Windows/MinGW ; documenter les pauses et les limites MSVC.
+7. Self-hosting : faire compiler le compilateur principal par un compilateur AirLang, avec une CI de
+   bootstrap et une vérification de non-régression ; l'outil `selfhost/airstats.air` ne suffit pas à
+   revendiquer cette étape.
+8. Versions publiques : synchroniser `compiler/Cargo.toml`, `CHANGELOG.md`, GitHub Releases et le site
+   avant chaque communication ; `wind` permet d'épingler une version sans mise à jour forcée.
 
 *Le reste de ce document est l'audit initial (v0.1) ; les problèmes P0 et la plupart des P1 sont résolus.*
 

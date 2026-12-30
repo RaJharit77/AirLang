@@ -12,10 +12,14 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@stable
-      - name: Compiler la CLI et la bibliothèque
-        run: cd compiler && cargo build --release
+      - name: Compiler les CLI et les bibliothèques
+        run: cargo build --release --workspace
       - name: Tests Rust (formateur + corpus programs/syntax + spec exécutable + erreurs d'exécution)
-        run: cd compiler && cargo test
+        run: cargo test --workspace
+      - name: Vérifie le gestionnaire wind
+        run: compiler/target/release/wind version
+      - name: Vérifie les sources AirLang vendored
+        run: make wind-vendor-check
       - uses: ruby/setup-ruby@v1
         with:
           ruby-version: "3.3"

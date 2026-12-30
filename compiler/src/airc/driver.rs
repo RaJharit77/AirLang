@@ -90,6 +90,9 @@ pub const EMBEDDED: &[(&str, &str)] = &[
         include_str!("../../../stdlib/string.air"),
     ),
     ("stdlib/time.air", include_str!("../../../stdlib/time.air")),
+    ("stdlib/net.air", include_str!("../../../stdlib/net.air")),
+    ("stdlib/http.air", include_str!("../../../stdlib/http.air")),
+    ("stdlib/concurrency.air", include_str!("../../../stdlib/concurrency.air")),
     ("packages/csv.air", include_str!("../../../packages/csv.air")),
     (
         "packages/json.air",
@@ -186,7 +189,11 @@ pub fn build_binary(filename: &Path, source: &str, output: &Path) -> Result<(), 
     if stdlib_c.exists() {
         cmd.arg(&stdlib_c);
     }
+    #[cfg(not(windows))]
+    cmd.arg("-pthread");
     cmd.arg("-lm");
+    #[cfg(windows)]
+    cmd.arg("-lws2_32");
     let out = cmd.output().map_err(|e| AirError::simple(format!("Impossible de lancer {cc} : {e}")))?;
     let _ = std::fs::remove_file(&tmp);
     if !out.status.success() {

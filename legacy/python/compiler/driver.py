@@ -79,6 +79,10 @@ def build_binary(c_code: str, output: str, optimize: bool = True) -> None:
                               if os.path.exists(os.path.join(RUNTIME_DIR, n))]
         cmd = [cc, "-std=gnu11", "-O1" if optimize else "-O0", "-w", "-o", output,
                f"-I{RUNTIME_DIR}"] + sources + ["-lm"]
+        if os.name == "nt":
+            cmd.append("-lws2_32")
+        else:
+            cmd.append("-pthread")
         res = subprocess.run(cmd, capture_output=True, text=True)
         if res.returncode != 0:
             raise RuntimeError("le C généré n'a pas compilé (bug du compilateur AirLang) :\n"

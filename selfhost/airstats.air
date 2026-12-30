@@ -12,7 +12,7 @@ fun stats(label: String, path: String)
         lines = io.lines(path)
         funcs = string.count(content, "fun ")
         padded_label = string.pad_right(label, 8, " ")
-        padded_path = string.pad_right(path, 22, " ")
+        padded_path = string.pad_right(path, 26, " ")
         output padded_label + padded_path + "{len(lines)} lignes, {funcs} fonctions"
     else
         output string.pad_right(label, 8, " ") + path + " : introuvable"
@@ -25,6 +25,9 @@ fun main()
     stats("stdlib", "stdlib/math.air")
     stats("stdlib", "stdlib/string.air")
     stats("stdlib", "stdlib/list.air")
+    stats("stdlib", "stdlib/net.air")
+    stats("stdlib", "stdlib/http.air")
+    stats("stdlib", "stdlib/concurrency.air")
     stats("paquet", "packages/csv.air")
     stats("paquet", "packages/json.air")
     stats("paquet", "packages/mathx.air")

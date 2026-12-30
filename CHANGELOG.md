@@ -1,5 +1,26 @@
 # Journal des changements
 
+## [Unreleased]
+
+### Added
+
+- Nouveau gestionnaire `wind`, installable avec `cargo install --git https://github.com/RaJharit77/AirLang wind`.
+- Commandes `wind install`, `wind update`, `wind path`, `wind doctor` et gestion native des paquets, sans dépendance à la CLI `air`.
+- Sources AirLang `csv`, `json`, `mathx` et `stringx` vendored dans `wind/air/` et embarquées dans le binaire, avec contrôle CI de synchronisation.
+- Validation des archives SDK complètes avant remplacement et refus des destinations qui sont des fichiers ou des liens symboliques.
+- Installation depuis les archives pour Linux x86_64/AArch64, macOS Intel/Apple Silicon et Windows x86_64.
+- Benchmarks reproductibles dans `benchmarks/` et exécution du corpus de programmes sous GC stress.
+- Modules stdlib `net` et `http` pour TCP et HTTP/1.0, avec test d’intégration loopback et linkage Windows `ws2_32`.
+- Module `concurrency` avec `spawn`/`join` pour `Fun[Int, Int]`, pthreads sous Unix et threads Windows.
+- Timeouts socket de 30 secondes, préservation des codes d’erreur réseau et validation des URL HTTP.
+- Inventaire des dépendances et limites restantes dans `docs/dependencies.md`.
+- Politique de stabilité sans expiration au 15 janvier 2027 dans `docs/stability.md`.
+
+### Changed
+
+- Les archives de release et les installateurs embarquent `air` et `wind` ensemble.
+- Le workspace Cargo compile et teste les deux binaires avec les profils de release centralisés.
+
 ## 2.12.0
 
 **Linter officiel et conventions de nommage**

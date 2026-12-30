@@ -1,0 +1,14 @@
+fun main()
+    total = 0
+    for i in 0..10000
+        total += i % 31
+    end
+    output total
+    repeated = ""
+    for i in 0..500
+        repeated += "airlang"
+    end
+    output len(repeated)
+end
+
+main()
