@@ -164,20 +164,27 @@ jobs:
           exit 1
 
   notify-website:
-    name: Mettre à jour le site web
+    name: Mettre à jour la documentation du site
     needs: [create-release, build]
     # Même si une plateforme échoue : la release existe, la documentation doit suivre.
     if: ${{ !cancelled() && github.event_name != 'pull_request' && needs.create-release.result == 'success' }}
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     steps:
       - name: Invalider le cache de la documentation
         env:
-          SECRET: ${{ secrets.REVALIDATE_SECRET }}
+          RELEASE_TAG: ${{ env.RELEASE_TAG }}
+          REVALIDATE_SECRET: ${{ secrets.REVALIDATE_SECRET }}
+          WEBSITE_URL: https://airlang-official-website.vercel.app
         run: |
-          if [ -z "$SECRET" ]; then
-            echo "::notice::REVALIDATE_SECRET absent : le site se mettra à jour seul en une heure environ."
+          if [ -z "$REVALIDATE_SECRET" ]; then
+            echo "::notice::REVALIDATE_SECRET absent : le site se rechargera automatiquement selon son cache."
             exit 0
           fi
-          curl --fail-with-body --retry 3 --max-time 30 -X POST \
-            -H "Authorization: Bearer $SECRET" \
-            https://airlang-official-website.vercel.app/api/revalidate
+          payload=$(jq -n --arg tag "$RELEASE_TAG" '{tag: $tag}')
+          curl --fail-with-body --silent --show-error \
+            --retry 3 --retry-delay 5 --connect-timeout 10 --max-time 30 \
+            --request POST "$WEBSITE_URL/api/revalidate" \
+            --header "Authorization: Bearer $REVALIDATE_SECRET" \
+            --header "Content-Type: application/json" \
+            --data "$payload"
