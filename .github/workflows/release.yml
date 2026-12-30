@@ -162,3 +162,22 @@ jobs:
           done
           echo "Échec de la publication de $assets"
           exit 1
+
+  notify-website:
+    name: Mettre à jour le site web
+    needs: [create-release, build]
+    # Même si une plateforme échoue : la release existe, la documentation doit suivre.
+    if: ${{ !cancelled() && github.event_name != 'pull_request' && needs.create-release.result == 'success' }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Invalider le cache de la documentation
+        env:
+          SECRET: ${{ secrets.REVALIDATE_SECRET }}
+        run: |
+          if [ -z "$SECRET" ]; then
+            echo "::notice::REVALIDATE_SECRET absent : le site se mettra à jour seul en une heure environ."
+            exit 0
+          fi
+          curl --fail-with-body --retry 3 --max-time 30 -X POST \
+            -H "Authorization: Bearer $SECRET" \
+            https://airlang-official-website.vercel.app/api/revalidate
