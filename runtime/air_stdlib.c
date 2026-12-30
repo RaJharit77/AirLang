@@ -19,6 +19,7 @@
 #else
   #include <unistd.h>
   #include <pthread.h>
+  #include <sys/time.h>
   #include <sys/socket.h>
   #include <netdb.h>
   #define AIR_SLEEP(ms) usleep((useconds_t)((ms)*1000))
@@ -354,14 +355,26 @@ static void air_net_fail_message(const char* message) {
     air_fail(air_str(message));
 }
 
-static void air_net_fail_system(const char* operation) {
+static int air_net_last_error(void) {
+#ifdef _WIN32
+    return WSAGetLastError();
+#else
+    return errno;
+#endif
+}
+
+static void air_net_fail_system_code(const char* operation, int error) {
     char buffer[256];
 #ifdef _WIN32
-    snprintf(buffer, sizeof(buffer), "%s (code Windows %d)", operation, WSAGetLastError());
+    snprintf(buffer, sizeof(buffer), "%s (code Windows %d)", operation, error);
 #else
-    snprintf(buffer, sizeof(buffer), "%s : %s", operation, strerror(errno));
+    snprintf(buffer, sizeof(buffer), "%s : %s", operation, strerror(error));
 #endif
     air_net_fail_message(buffer);
+}
+
+static void air_net_fail_system(const char* operation) {
+    air_net_fail_system_code(operation, air_net_last_error());
 }
 
 static void air_net_initialize(void) {
@@ -386,6 +399,19 @@ static void air_net_close_handle(AirNetSocket socket) {
 #endif
 }
 
+static int air_net_set_timeouts(AirNetSocket socket) {
+#ifdef _WIN32
+    DWORD timeout = 30000;
+    if (setsockopt(socket, SOL_SOCKET, SO_RCVTIMEO, (const char*)&timeout, sizeof(timeout)) != 0) return -1;
+    if (setsockopt(socket, SOL_SOCKET, SO_SNDTIMEO, (const char*)&timeout, sizeof(timeout)) != 0) return -1;
+#else
+    struct timeval timeout = {30, 0};
+    if (setsockopt(socket, SOL_SOCKET, SO_RCVTIMEO, &timeout, sizeof(timeout)) != 0) return -1;
+    if (setsockopt(socket, SOL_SOCKET, SO_SNDTIMEO, &timeout, sizeof(timeout)) != 0) return -1;
+#endif
+    return 0;
+}
+
 static AirNetSocket air_net_connect_c(const char* host, const char* port) {
     air_net_initialize();
     struct addrinfo hints;
@@ -400,18 +426,27 @@ static AirNetSocket air_net_connect_c(const char* host, const char* port) {
         air_net_fail_message(buffer);
     }
     AirNetSocket connected = AIR_NET_INVALID_SOCKET;
+    int last_error = 0;
     for (struct addrinfo* current = addresses; current; current = current->ai_next) {
         AirNetSocket candidate = socket(current->ai_family, current->ai_socktype, current->ai_protocol);
-        if (candidate == AIR_NET_INVALID_SOCKET) continue;
-        if (connect(candidate, current->ai_addr, current->ai_addrlen) == 0) {
+        if (candidate == AIR_NET_INVALID_SOCKET) {
+            last_error = air_net_last_error();
+            continue;
+        }
+        if (connect(candidate, current->ai_addr, current->ai_addrlen) == 0 &&
+            air_net_set_timeouts(candidate) == 0) {
             connected = candidate;
             break;
         }
+        last_error = air_net_last_error();
         air_net_close_handle(candidate);
     }
     freeaddrinfo(addresses);
     if (connected == AIR_NET_INVALID_SOCKET) {
-        air_net_fail_system("connexion TCP impossible");
+        if (last_error) {
+            air_net_fail_system_code("connexion TCP impossible", last_error);
+        }
+        air_net_fail_message("connexion TCP impossible : aucune adresse accessible");
     }
     return connected;
 }
@@ -477,8 +512,9 @@ AirStr air_net_recv(int64_t socket_value, int64_t max_bytes) {
     if (!buffer) air_net_fail_message("mémoire insuffisante pour recv");
     int count = air_net_recv_raw(socket, buffer, capacity);
     if (count < 0) {
+        int error = air_net_last_error();
         free(buffer);
-        air_net_fail_system("réception TCP impossible");
+        air_net_fail_system_code("réception TCP impossible", error);
     }
     AirStr result = air_str_n(buffer, (size_t)count);
     free(buffer);
@@ -503,6 +539,12 @@ static void air_http_parse_url(
     }
     if (url.len <= 7 || memcmp(url.data, "http://", 7) != 0) {
         air_net_fail_message("URL HTTP attendue : http://hôte[:port]/chemin");
+    }
+    for (size_t index = 0; index < url.len; index++) {
+        unsigned char character = (unsigned char)url.data[index];
+        if (character <= 0x20 || character == 0x7f) {
+            air_net_fail_message("URL HTTP contenant un espace ou un caractère de contrôle");
+        }
     }
     const char* authority = url.data + 7;
     const char* end = url.data + url.len;
@@ -553,9 +595,10 @@ AirStr air_http_get(AirStr url) {
     }
     snprintf(request, (size_t)request_length + 1, format, path, host, port);
     if (air_net_send_raw(socket, request, (size_t)request_length) < 0) {
+        int error = air_net_last_error();
         free(request);
         air_net_close_handle(socket);
-        air_net_fail_system("envoi de la requête HTTP impossible");
+        air_net_fail_system_code("envoi de la requête HTTP impossible", error);
     }
     free(request);
     size_t capacity = 8192;
@@ -583,9 +626,10 @@ AirStr air_http_get(AirStr url) {
         }
         int count = air_net_recv_raw(socket, response + length, capacity - length);
         if (count < 0) {
+            int error = air_net_last_error();
             free(response);
             air_net_close_handle(socket);
-            air_net_fail_system("réception de la réponse HTTP impossible");
+            air_net_fail_system_code("réception de la réponse HTTP impossible", error);
         }
         if (count == 0) break;
         length += (size_t)count;

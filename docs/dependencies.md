@@ -13,7 +13,7 @@ Cette page distingue les dépendances réellement utilisées des fonctionnalité
 
 - Les modules `net` et `http` utilisent les sockets du système d’exploitation.
 - Sous Windows, le linkage utilise la bibliothèque système `ws2_32` ; sous Linux et macOS, les sockets font partie de l’API système standard.
-- Le client actuel supporte HTTP/1.0 en clair, avec une réponse maximale de 16 Mio.
+- Le client actuel supporte HTTP/1.0 en clair, avec une réponse maximale de 16 Mio et un timeout de réception/envoi socket de 30 secondes. Les URL avec espaces ou caractères de contrôle sont refusées.
 - HTTPS/TLS, les redirections, le chunked transfer encoding et un client HTTP complet nécessitent encore une bibliothèque TLS/HTTP et son linkage sur chaque plateforme. Ils ne sont pas déclarés installés.
 
 ## Concurrence et self-hosting

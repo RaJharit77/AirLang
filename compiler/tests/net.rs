@@ -90,3 +90,27 @@ fn tcp_and_http_work_on_loopback() {
     server.join().unwrap();
     let _ = fs::remove_dir_all(directory);
 }
+
+#[test]
+fn http_rejects_unsafe_urls() {
+    if find_c_compiler().is_none() {
+        eprintln!("aucun compilateur C : test ignoré");
+        return;
+    }
+    let directory = std::env::temp_dir().join(format!("air_http_invalid_test_{}", std::process::id()));
+    let _ = fs::remove_dir_all(&directory);
+    fs::create_dir_all(&directory).unwrap();
+    let source_path = directory.join("invalid.air");
+    let source = "import http\n\nfun main()\n    http.get(\"http://127.0.0.1:80/bad path\")\nend\n\nmain()\n";
+    fs::write(&source_path, source).unwrap();
+    let executable = directory.join("invalid");
+    driver::build_binary(Path::new("invalid.air"), source, &executable).unwrap();
+    let output = Command::new(&executable).output().unwrap();
+    assert!(!output.status.success(), "une URL avec espace aurait dû être refusée");
+    assert!(
+        String::from_utf8_lossy(&output.stderr).contains("espace"),
+        "message d'erreur inattendu : {}",
+        String::from_utf8_lossy(&output.stderr)
+    );
+    let _ = fs::remove_dir_all(directory);
+}

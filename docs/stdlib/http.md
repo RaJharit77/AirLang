@@ -11,7 +11,7 @@ Import : `import http`
 fun get(url: String) -> String
 ```
 
-Effectue un GET et retourne la réponse HTTP brute, en-têtes compris. La réponse est limitée à 16 Mio. HTTPS nécessite un client TLS à ajouter.
+Effectue un GET et retourne la réponse HTTP brute, en-têtes compris. La réponse est limitée à 16 Mio. Les opérations de réception/envoi des sockets ont un timeout de 30 secondes. HTTPS nécessite un client TLS à ajouter.
 
 ## `status`
 

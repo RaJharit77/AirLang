@@ -312,7 +312,22 @@ fn copy_directory(source: &Path, destination: &Path) -> io::Result<()> {
     Ok(())
 }
 
+fn validate_layout(source: &Path) -> Result<(), String> {
+    for file in ["runtime/air_runtime.h", "runtime/air_runtime.c", "runtime/air_stdlib.c"] {
+        if !source.join(file).is_file() {
+            return Err(format!("archive AirLang incomplète : {} introuvable", file));
+        }
+    }
+    for directory in ["stdlib", "packages"] {
+        if !source.join(directory).is_dir() {
+            return Err(format!("archive AirLang incomplète : dossier {} introuvable", directory));
+        }
+    }
+    Ok(())
+}
+
 fn stage_layout(source: &Path, staging: &Path) -> Result<(), String> {
+    validate_layout(source)?;
     let air = air_executable(source);
     if !air.is_file() {
         return Err(format!("binaire air introuvable dans {}", source.display()));
@@ -351,11 +366,13 @@ fn verify_air(root: &Path) -> Result<(), String> {
 }
 
 fn replace_directory(staging: &Path, destination: &Path) -> Result<(), String> {
-    if destination.exists() && !destination.is_dir() {
-        return Err(format!(
-            "le chemin d'installation {} n'est pas un dossier",
-            destination.display()
-        ));
+    if let Ok(metadata) = fs::symlink_metadata(destination) {
+        if metadata.file_type().is_symlink() || !metadata.is_dir() {
+            return Err(format!(
+                "le chemin d'installation {} doit être un dossier réel, pas un fichier ou un lien symbolique",
+                destination.display()
+            ));
+        }
     }
     let parent = destination.parent().filter(|path| !path.as_os_str().is_empty()).unwrap_or(Path::new("."));
     fs::create_dir_all(parent)
@@ -497,13 +514,28 @@ mod tests {
         let destination = base.join("destination");
         fs::create_dir_all(source.join("bin")).unwrap();
         fs::create_dir_all(source.join("runtime")).unwrap();
+        fs::create_dir_all(source.join("stdlib")).unwrap();
+        fs::create_dir_all(source.join("packages")).unwrap();
         fs::write(source.join("bin").join(if cfg!(windows) { "air.exe" } else { "air" }), "air").unwrap();
         fs::write(source.join("bin").join(if cfg!(windows) { "wind.exe" } else { "wind" }), "wind").unwrap();
-        fs::write(source.join("runtime").join("air_runtime.h"), "runtime").unwrap();
+        fs::write(source.join("runtime/air_runtime.h"), "runtime").unwrap();
+        fs::write(source.join("runtime/air_runtime.c"), "runtime").unwrap();
+        fs::write(source.join("runtime/air_stdlib.c"), "stdlib").unwrap();
         stage_layout(&source, &destination).unwrap();
         assert!(air_executable(&destination).is_file());
         assert!(destination.join("bin").join(if cfg!(windows) { "wind.exe" } else { "wind" }).is_file());
         assert_eq!(fs::read_to_string(destination.join("runtime/air_runtime.h")).unwrap(), "runtime");
+        let _ = fs::remove_dir_all(base);
+    }
+
+    #[test]
+    fn rejects_incomplete_layout() {
+        let base = unique_path("wind-incomplete-test");
+        let source = base.join("source");
+        fs::create_dir_all(source.join("bin")).unwrap();
+        fs::write(source.join("bin").join(if cfg!(windows) { "air.exe" } else { "air" }), "air").unwrap();
+        let error = stage_layout(&source, &base.join("destination")).unwrap_err();
+        assert!(error.contains("incomplète"), "erreur inattendue : {error}");
         let _ = fs::remove_dir_all(base);
     }
 }

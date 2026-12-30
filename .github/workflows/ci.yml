@@ -18,6 +18,8 @@ jobs:
         run: cargo test --workspace
       - name: Vérifie le gestionnaire wind
         run: compiler/target/release/wind version
+      - name: Vérifie les sources AirLang vendored
+        run: make wind-vendor-check
       - uses: ruby/setup-ruby@v1
         with:
           ruby-version: "3.3"

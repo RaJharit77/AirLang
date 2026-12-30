@@ -3,7 +3,7 @@
 ## Import : import http
 
 ## Effectue un GET et retourne la réponse HTTP brute, en-têtes compris.
-## La réponse est limitée à 16 Mio. HTTPS nécessite un client TLS à ajouter.
+## La réponse est limitée à 16 Mio. Les opérations de réception/envoi des sockets ont un timeout de 30 secondes. HTTPS nécessite un client TLS à ajouter.
 export fun get(url: String) -> String
     @native("air_http_get")
 end
