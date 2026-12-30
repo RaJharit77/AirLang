@@ -1,13 +1,13 @@
 fun main()
     write("Chargement")
     write("…")
-    echo(" terminé")
+    putsLn " terminé"
     write("A")
     write("B")
-    echo("")
+    putsLn ""
     write("Somme : ")
-    echo(2 + 3)
-    echo("fin")
+    putsLn 2 + 3
+    putsLn "fin"
 end
 
 main()

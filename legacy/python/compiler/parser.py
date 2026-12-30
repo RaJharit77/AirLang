@@ -128,6 +128,8 @@ class Parser:
             return self.parse_match()
         if tok.type == TokenType.TRY:
             return self.parse_try_catch()
+        if tok.type == TokenType.OUT:
+            return self.parse_out()
         if tok.type == TokenType.RETURN:
             return self.parse_return()
         if tok.type == TokenType.BREAK:
@@ -442,6 +444,32 @@ class Parser:
         self.expect_end("try")
         return TryCatch(try_body=try_body, error_var=error_var,
                         error_type=error_type, catch_body=catch_body, **pos)
+
+    def parse_out(self) -> ExprStmt:
+        """`putsLn` — instruction d'affichage sans parenthèses, désucrée en un
+        appel interne `echo(...)`. `putsLn "x", 1 + 2` ≡ `echo("x", 1 + 2)`.
+        Les parenthèses restent acceptées : `putsLn("x")` ≡ `putsLn "x"`."""
+        pos = self._pos()
+        self.advance()  # putsLn
+        args: List[Node] = []
+        if self.at(TokenType.LPAREN):
+            args, kwargs = self.parse_call_args()
+            if kwargs:
+                raise ParseError(
+                    "putsLn n'accepte pas d'arguments nommés",
+                    pos["line"], pos["column"], filename=self.filename, source=self.source,
+                    hint="affichez des valeurs : putsLn \"x\", 1 + 2")
+        else:
+            same_line = self.current().line == pos["line"]
+            if same_line and not self.at(TokenType.EOF):
+                args.append(self.parse_expression())
+                while self.match(TokenType.COMMA):
+                    if self.current().line != pos["line"] or self.at(TokenType.EOF):
+                        break
+                    args.append(self.parse_expression())
+        callee = Identifier(name="echo", **pos)
+        call = Call(callee=callee, args=args, **pos)
+        return ExprStmt(expr=call, **pos)
 
     def parse_return(self) -> Return:
         pos = self._pos()

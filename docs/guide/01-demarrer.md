@@ -23,10 +23,10 @@ Créez un fichier `bonjour.air` :
 
 ```air
 nom = "Monde"
-echo("Bonjour, {nom} !")
+putsLn "Bonjour, {nom} !"
 
 for i in 1..3
-    echo("Itération {i}")
+    putsLn "Itération {i}"
 end
 ```
 

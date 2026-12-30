@@ -1,0 +1,8 @@
+sortie normale
+alias println
+alias echo
+[debug] x = 42
+[info] service démarré
+[warn] mémoire à 90%
+[debug]
+[debug] n vaut 3

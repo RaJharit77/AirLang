@@ -207,7 +207,8 @@ AirVal    air_unwrap(AirResult r);   /* Panic si Err */
 
 /* ── I/O ─────────────────────────────────────────────────────────────────────── */
 
-void    air_print(AirStr s);            /* affiche + saut de ligne (echo, print) */
+void    air_print(AirStr s);            /* affiche + saut de ligne (echo, print, println) */
+void    air_log(AirStr level, AirStr s);/* affiche "[level] s" + saut de ligne (debug, info, warn) */
 void    air_io_print(AirStr s);         /* affiche sans saut de ligne (write) */
 void    air_print_int(int64_t n);
 void    air_print_float(double f);

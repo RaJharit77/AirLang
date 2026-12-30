@@ -8,7 +8,7 @@ Tout ce qui est « figé » est couvert par des tests (`tests/`, `tests/programs
 ## Figé (ne changera plus avant la 1.0, sauf bug)
 
 **Mots réservés** : `and as blueprint break catch const continue else end export extends false for fun if
-implements import in match new not null or return then trait true try unless while`.
+implements import in match new not null or putsLn return then trait true try unless while`.
 
 **Blocs** : tout bloc se ferme par `end` (pas d'accolades, pas d'indentation significative).
 Commentaires `# ...` ; documentation `## ...` (lue par `airdoc`).
@@ -46,7 +46,7 @@ type (`Named`, `Named?`, `List[Named]`).
 - **Bibliothèque standard** (`io`, `math`, `string`, `list`) : en 1.x on **ajoute** seulement. Un renommage ou une
   suppression exige une version majeure.
 - **`@native("symbole_c")`** : réservé à la bibliothèque standard ; ce n'est pas une FFI utilisateur.
-- **Affichage par `echo`** (avec saut de ligne ; `write` affiche sans saut de ligne ; alias historique : `print`) : figé pour `Int Float Bool String`, les listes, `null` et `Ok(v)` (voir `docs/spec.md`
+- **Affichage par l'instruction `putsLn`** (sans parenthèses ; `echo(...)`/`print(...)` restent des fonctions équivalentes, `write(...)` affiche sans saut de ligne) : figé pour `Int Float Bool String`, les listes, `null` et `Ok(v)` (voir `docs/spec.md`
   et `tests/syntax/`). L'affichage des instances de blueprint et des maps n'est **pas** garanti.
 - **Capture** : les fermetures capturent par valeur (figé) ; les fonctions imbriquées ne capturent rien.
 

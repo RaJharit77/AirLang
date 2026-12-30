@@ -5,6 +5,7 @@ use super::errors::{err_unexpected_char, err_unterminated_string, AirError};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum TokenType {
+    Out,
     Int,
     Float,
     String,
@@ -89,6 +90,7 @@ impl TokenType {
             TokenType::Implements => "IMPLEMENTS",
             TokenType::Import => "IMPORT",
             TokenType::Export => "EXPORT",
+            TokenType::Out => "OUT",
             TokenType::Return => "RETURN",
             TokenType::Break => "BREAK",
             TokenType::Continue => "CONTINUE",
@@ -148,6 +150,7 @@ impl TokenType {
 
 fn keyword(word: &str) -> Option<TokenType> {
     Some(match word {
+        "putsLn" => TokenType::Out,
         "fun" => TokenType::Fun,
         "blueprint" => TokenType::Blueprint,
         "trait" => TokenType::Trait,
@@ -259,13 +262,13 @@ impl<'a> Lexer<'a> {
         }
     }
 
-    fn read_string(&mut self) -> Result<Token, AirError> {
+    fn read_string(&mut self, quote: char) -> Result<Token, AirError> {
         let (start_line, start_col) = (self.line, self.column);
-        self.advance(); // "
+        self.advance(); // opening quote
         let mut parts: Vec<StrPart> = Vec::new();
         let mut buf: Vec<char> = Vec::new();
         while let Some(c) = self.peek(0) {
-            if c == '"' || c == '\n' {
+            if c == quote || c == '\n' {
                 break;
             }
             let ch = self.advance();
@@ -279,6 +282,9 @@ impl<'a> Lexer<'a> {
                     't' => buf.push('\t'),
                     'r' => buf.push('\r'),
                     '"' => buf.push('"'),
+                    '\'' => buf.push('\''),
+                    '`' => buf.push('`'),
+                    '$' => buf.push('$'),
                     '\\' => buf.push('\\'),
                     '{' => buf.push('{'),
                     '}' => buf.push('}'),
@@ -288,12 +294,15 @@ impl<'a> Lexer<'a> {
                         buf.push(other);
                     }
                 }
-            } else if ch == '{' {
+            } else if ch == '{' || (ch == '$' && self.peek(0) == Some('{')) {
+                if ch == '$' {
+                    self.advance(); // $
+                }
                 let (expr_line, expr_col) = (self.line, self.column);
                 let mut depth = 1i32;
                 let mut expr = String::new();
                 while let Some(c2) = self.peek(0) {
-                    if c2 == '"' || c2 == '\n' {
+                    if c2 == quote || c2 == '\n' {
                         break;
                     }
                     let c = self.advance();
@@ -335,10 +344,10 @@ impl<'a> Lexer<'a> {
                 buf.push(ch);
             }
         }
-        if self.peek(0) != Some('"') {
+        if self.peek(0) != Some(quote) {
             return Err(err_unterminated_string(start_line, start_col, self.filename, self.source));
         }
-        self.advance(); // "
+        self.advance(); // closing quote
         if parts.is_empty() {
             return Ok(Token::plain(TokenType::String, buf.iter().collect(), start_line, start_col));
         }
@@ -404,13 +413,39 @@ impl<'a> Lexer<'a> {
                 }
                 continue;
             }
+            if ch == '/' && self.peek(1) == Some('/') {
+                while matches!(self.peek(0), Some(c) if c != '\n') {
+                    self.advance();
+                }
+                continue;
+            }
+            if ch == '/' && self.peek(1) == Some('*') {
+                self.advance();
+                self.advance();
+                let mut newlines = 0usize;
+                while let Some(c) = self.peek(0) {
+                    if c == '*' && self.peek(1) == Some('/') {
+                        self.advance();
+                        self.advance();
+                        break;
+                    }
+                    if c == '\n' {
+                        newlines += 1;
+                    }
+                    self.advance();
+                }
+                for _ in 0..newlines {
+                    tokens.push(Token::plain(TokenType::Newline, "\\n".into(), start_line, start_col));
+                }
+                continue;
+            }
             if ch == '\n' {
                 tokens.push(Token::plain(TokenType::Newline, "\\n".into(), start_line, start_col));
                 self.advance();
                 continue;
             }
-            if ch == '"' {
-                tokens.push(self.read_string()?);
+            if ch == '"' || ch == '\'' || ch == '`' {
+                tokens.push(self.read_string(ch)?);
                 continue;
             }
             if ch.is_ascii_digit() {

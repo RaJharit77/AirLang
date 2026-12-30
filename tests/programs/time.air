@@ -1,13 +1,13 @@
 import time
 
 fun main()
-    echo(time.now() > 1000000000)
-    echo(time.now_ms() > 1000000000000)
+    putsLn time.now() > 1000000000
+    putsLn time.now_ms() > 1000000000000
     start = time.monotonic()
     time.sleep(0.02)
-    echo(time.monotonic() - start >= 0.02)
+    putsLn time.monotonic() - start >= 0.02
     time.sleep_ms(1)
-    echo(time.format(1700000000) != "")
+    putsLn time.format(1700000000) != ""
 end
 
 main()

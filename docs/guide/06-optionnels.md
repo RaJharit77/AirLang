@@ -8,10 +8,10 @@ dans le type** : `T?` se lit « un T, ou rien ».
 
 ```air-run
 x: Int? = null
-echo(x)
-echo(x == null)
+putsLn x
+putsLn x == null
 x = 5
-echo(x)
+putsLn x
 ```
 ```text
 null
@@ -40,9 +40,9 @@ Le compilateur **suit les tests** : après un `if x != null` (ou une sortie anti
 mot = "123"
 nombre = mot.to_int()
 if nombre == null
-    echo("pas un nombre")
+    putsLn "pas un nombre"
 else
-    echo("le double est {nombre * 2}")
+    putsLn "le double est {nombre * 2}"
 end
 ```
 ```text
@@ -60,7 +60,7 @@ fun double_si_nombre(mot: String) -> Int
     return nombre * 2
 end
 
-echo(double_si_nombre("21"), double_si_nombre("zz"))
+putsLn double_si_nombre("21"), double_si_nombre("zz")
 ```
 ```text
 42 0
@@ -82,12 +82,12 @@ end
 
 position = trouver([4, 8, 15], 8)
 if position != null
-    echo("trouvé à l'indice {position}")
+    putsLn "trouvé à l'indice {position}"
 else
-    echo("absent")
+    putsLn "absent"
 end
 
-echo(trouver([4, 8, 15], 99))
+putsLn trouver([4, 8, 15], 99)
 ```
 ```text
 trouvé à l'indice 1

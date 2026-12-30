@@ -784,6 +784,15 @@ void air_print(AirStr s) {
     else printf("\n");
 }
 
+void air_log(AirStr level, AirStr s) {
+    if (!level.data) {
+        printf("%s\n", s.data ? s.data : "");
+        return;
+    }
+    if (s.data && s.len > 0) printf("[%s] %s\n", level.data, s.data);
+    else printf("[%s]\n", level.data);
+}
+
 void air_print_int(int64_t n) {
     printf("%ld\n", (long)n);
 }

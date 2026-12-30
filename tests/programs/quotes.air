@@ -1,0 +1,14 @@
+fun main()
+    nom = "Léa"
+    putsLn "double {nom}"
+    putsLn "dollar ${nom}"
+    putsLn 'simple {nom}'
+    putsLn `backtick ${nom}`
+    putsLn 'apostrophe échappée : \' et {nom}'
+    putsLn "accolade littérale \{nom\}"
+    putsLn("avec parenthèses {nom}")
+    putsLn()
+    putsLn 41 + 1
+end
+
+main()

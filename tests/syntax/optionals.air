@@ -15,24 +15,24 @@ fun describe(x: Int?) -> String
 end
 
 fun main()
-    echo(half("5"), half("zz"))
-    echo(describe(null), describe(41))
+    putsLn half("5"), half("zz")
+    putsLn describe(null), describe(41)
     y: Int? = null
-    echo(y, y == null)
+    putsLn y, y == null
     y = 5
-    echo(y, y != null)
+    putsLn y, y != null
     if y != null and y > 3
-        echo("grand {y}")
+        putsLn "grand {y}"
     end
     for s in ["4", "oops", "10"]
         v = s.to_float()
         if v == null
-            echo("pas un nombre : {s}")
+            putsLn "pas un nombre : {s}"
             continue
         end
-        echo(v + 1.0)
+        putsLn v + 1.0
     end
     name: String? = "Ana"
-    echo(name)
+    putsLn name
 end
 main()

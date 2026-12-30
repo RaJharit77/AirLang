@@ -19,8 +19,8 @@ fun diviser(a: Int, b: Int) -> Result[Int]
     return Ok(a / b)
 end
 
-echo(diviser(10, 2))
-echo(diviser(1, 0))
+putsLn diviser(10, 2)
+putsLn diviser(1, 0)
 ```
 ```text
 Ok(5)
@@ -99,8 +99,8 @@ fun diviser(a: Int, b: Int) -> Result[Int]
     return Ok(a / b)
 end
 
-echo(diviser(9, 3).unwrap_or(-1))
-echo(diviser(1, 0).unwrap_or(-1))
+putsLn diviser(9, 3).unwrap_or(-1)
+putsLn diviser(1, 0).unwrap_or(-1)
 ```
 ```text
 3
@@ -116,14 +116,14 @@ sont rattrapables de la même façon :
 try
     fail("boum")
 catch e
-    echo("capturé : {e.message}")
+    putsLn "capturé : {e.message}"
 end
 
 try
     x = 10 / 0
-    echo(x)
+    putsLn x
 catch e
-    echo("capturé : {e.message}")
+    putsLn "capturé : {e.message}"
 end
 ```
 ```text
@@ -141,7 +141,7 @@ Pour la programmation défensive et les tests :
 ```air-run
 assert(2 + 2 == 4, "les maths se portent bien")
 assert_eq("abc".upper(), "ABC")
-echo("tout va bien")
+putsLn "tout va bien"
 ```
 ```text
 tout va bien

@@ -7,21 +7,21 @@
 # telles quelles (`"42"`, `"true"`, `"null"`). Entrée malformée → `Err`.
 
 export fun escape(s: String) -> String
-    out = ""
+    res = ""
     for ch in s
         if ch == "\""
-            out += "\\\""
+            res += "\\\""
         else if ch == "\\"
-            out += "\\\\"
+            res += "\\\\"
         else if ch == "\n"
-            out += "\\n"
+            res += "\\n"
         else if ch == "\t"
-            out += "\\t"
+            res += "\\t"
         else
-            out += ch
+            res += ch
         end
     end
-    return out
+    return res
 end
 
 export fun from_string(s: String) -> String
@@ -114,7 +114,7 @@ fun string_end(s: String, start: Int) -> Int
 end
 
 fun unescape(s: String) -> String
-    out = ""
+    res = ""
     n = s.length()
     i = 0
     while i < n
@@ -122,19 +122,19 @@ fun unescape(s: String) -> String
         if c == "\\" and i + 1 < n
             nxt = s.slice(i + 1, i + 2)
             if nxt == "n"
-                out += "\n"
+                res += "\n"
             else if nxt == "t"
-                out += "\t"
+                res += "\t"
             else
-                out += nxt
+                res += nxt
             end
             i += 2
         else
-            out += c
+            res += c
             i += 1
         end
     end
-    return out
+    return res
 end
 
 export fun decode_flat(text: String) -> Result[Map[String, String]]

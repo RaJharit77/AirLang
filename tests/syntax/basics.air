@@ -7,24 +7,24 @@ fun main()
     pi = 3.5
     ok: Bool = true
     name = "Air"
-    echo(a + b, a - b, a * b, a / b, a % b)
-    echo(pi * 2.0, a + pi, 7 / 2, 7.0 / 2.0)
-    echo(a > b, a >= 7, a < b, a <= 6, a == 7, a != 7)
-    echo(ok and not false, false or ok)
-    echo("Bonjour {name}, {a + b} ans, limite {LIMIT}")
-    echo("accolade \{ ok \} et guillemet \" et tab\tfin")
+    putsLn a + b, a - b, a * b, a / b, a % b
+    putsLn pi * 2.0, a + pi, 7 / 2, 7.0 / 2.0
+    putsLn a > b, a >= 7, a < b, a <= 6, a == 7, a != 7
+    putsLn ok and not false, false or ok
+    putsLn "Bonjour {name}, {a + b} ans, limite {LIMIT}"
+    putsLn "accolade \{ ok \} et guillemet \" et tab\tfin"
     a += 1
     a -= 2
     a *= 3
     a /= 2
-    echo(a)
-    echo("abc" < "abd", "b" >= "a", "x" == "x")
+    putsLn a
+    putsLn "abc" < "abd", "b" >= "a", "x" == "x"
     s = "  Air Lang  "
-    echo(s.trim().upper(), s.trim().lower(), s.length())
-    echo("a,b,c".split(","), "hello".slice(1, 3), "hello".replace("l", "L"))
-    echo("hello".contains("ell"), "hello".starts_with("he"), "hello".ends_with("lo"))
-    echo("42".to_int(), "3.5".to_float(), "zz".to_int())
+    putsLn s.trim().upper(), s.trim().lower(), s.length()
+    putsLn "a,b,c".split(","), "hello".slice(1, 3), "hello".replace("l", "L")
+    putsLn "hello".contains("ell"), "hello".starts_with("he"), "hello".ends_with("lo")
+    putsLn "42".to_int(), "3.5".to_float(), "zz".to_int()
     x = if a > 3 then "grand" else "petit" end
-    echo(x)
+    putsLn x
 end
 main()

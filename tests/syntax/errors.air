@@ -28,31 +28,31 @@ fun main()
         Err(m) => echo("erreur {m}")
     end
     r = divide(9, 3)
-    echo(r, r.is_ok(), r.unwrap(), divide(1, 0).unwrap_or(-1), divide(1, 0).is_err())
+    putsLn r, r.is_ok(), r.unwrap(), divide(1, 0).unwrap_or(-1), divide(1, 0).is_err()
     msg = match divide(5, 0)
         Ok(v) => "v={v}"
         Err(m) => "e={m}"
     end
-    echo(msg)
+    putsLn msg
     try
-        echo(check(3))
-        echo(check(-1))
-        echo("jamais")
+        putsLn check(3)
+        putsLn check(-1)
+        putsLn "jamais"
     catch e
-        echo("capturé : {e.message}")
+        putsLn "capturé : {e.message}"
     end
     try
         x = 10 / 0
-        echo(x)
+        putsLn x
     catch e
-        echo("capturé : {e.message}")
+        putsLn "capturé : {e.message}"
     end
     assert(1 + 1 == 2)
     assert_eq("a" + "b", "ab")
     try
         assert(false, "pas vrai")
     catch e
-        echo("assert : {e.message}")
+        putsLn "assert : {e.message}"
     end
 end
 main()

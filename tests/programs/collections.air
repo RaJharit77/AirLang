@@ -5,20 +5,20 @@ fun main()
         if n == 1 then continue end
         total = total + n
     end
-    echo(total)
+    putsLn total
     nums.append(10)
-    echo(nums, nums.length())
-    echo(nums.sort())
+    putsLn nums, nums.length()
+    putsLn nums.sort()
     words = ["b", "a"]
-    echo(words.join("-"))
+    putsLn words.join("-")
     ages = {"alice": 30, "bob": 25}
     ages["carl"] = 41
     ages["bob"] += 1
     for name in ages
-        echo("{name} -> {ages[name]}")
+        putsLn "{name} -> {ages[name]}"
     end
-    echo(ages.has("zed"), len(ages), nums[0])
+    putsLn ages.has("zed"), len(ages), nums[0]
     nums[0] = 99
-    echo(nums)
+    putsLn nums
 end
 main()

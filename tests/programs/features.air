@@ -44,37 +44,37 @@ blueprint Person
 end
 
 fun main()
-    echo(fact(5))
-    echo(avg(3, 4))
-    echo(greet("Ana"))
-    echo(greet(punct: "?", name: "Bob"))
+    putsLn fact(5)
+    putsLn avg(3, 4)
+    putsLn greet("Ana")
+    putsLn greet(punct: "?", name: "Bob")
     bump()
     bump()
-    echo("compteur = {counter}")
+    putsLn "compteur = {counter}"
 
     p = Person.new(name: "Zoé")
     p.birthday()
     p.twice()
-    echo(p.describe())
-    echo(p.is_adult(), p.age)
+    putsLn p.describe()
+    putsLn p.is_adult(), p.age
     p.age = 40
-    echo(p.age + 1)
+    putsLn p.age + 1
 
     total = 0
     for i in 0..MAX
         total += i
     end
-    echo("total {total}")
+    putsLn "total {total}"
     f = 1.0
     f *= 2.5
-    echo(f)
+    putsLn f
 
     s = "  Air Lang  ".trim()
-    echo(s.upper(), s.lower(), s.length(), s.contains("Lang"))
+    putsLn s.upper(), s.lower(), s.length(), s.contains("Lang")
     status = if total > 2 then "grand" else "petit" end
-    echo(status)
+    putsLn status
     unless total == 0
-        echo("non nul")
+        putsLn "non nul"
     end
     match status
         "grand" => echo("G")
@@ -82,11 +82,11 @@ fun main()
         _ => echo("?")
     end
     ok = total == 3 and not (f < 1.0)
-    echo(ok, -total, 7 % 4, 2 + 3 * 4)
-    echo(str(42) + "!", int("12") + 1, float(3) / 2, len("héllo"))
-    echo("accolade \{ ok \} et tab[\t]")
-    echo()
-    echo("fin")
+    putsLn ok, -total, 7 % 4, 2 + 3 * 4
+    putsLn str(42) + "!", int("12") + 1, float(3) / 2, len("héllo")
+    putsLn "accolade \{ ok \} et tab[\t]"
+    putsLn
+    putsLn "fin"
 end
 
 main()

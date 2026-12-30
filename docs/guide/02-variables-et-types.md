@@ -9,7 +9,7 @@ nom = "Ada"          # String
 age = 36             # Int
 taille = 1.68        # Float
 majeur = true        # Bool
-echo("nom={nom} age={age} taille={taille} majeur={majeur}")
+putsLn "nom={nom} age={age} taille={taille} majeur={majeur}"
 ```
 ```text
 nom=Ada age=36 taille=1.68 majeur=true
@@ -20,7 +20,7 @@ Pour documenter votre intention (ou forcer un type), annoncez-le avec `:` :
 ```air-run
 age: Int = 36
 prix: Float = 9.99
-echo(age, prix)
+putsLn age, prix
 ```
 ```text
 36 9.99
@@ -30,7 +30,7 @@ echo(age, prix)
 
 ```air-run
 const LIMITE = 10
-echo(LIMITE)
+putsLn LIMITE
 ```
 ```text
 10
@@ -49,10 +49,10 @@ Un littéral avec un point est un `Float`, sans point un `Int`. `Int / Int` est 
 (comme en C) : utilisez `float(x)` pour une division décimale.
 
 ```air-run
-echo(7 / 2)
-echo(7 % 2)
-echo(7 / 2.0)
-echo(float(7) / 2)
+putsLn 7 / 2
+putsLn 7 % 2
+putsLn 7 / 2.0
+putsLn float(7) / 2
 ```
 ```text
 3
@@ -71,9 +71,9 @@ article = "café"
 prix = 2.5
 quantite = 3
 total = prix * quantite
-echo("3 café(s) à 2.5 = {total}")
-echo("demain : {article} x{quantite + 1}")
-echo("accolade littérale : \{comme ceci\}")
+putsLn "3 café(s) à 2.5 = {total}"
+putsLn "demain : {article} x{quantite + 1}"
+putsLn "accolade littérale : \{comme ceci\}"
 ```
 ```text
 3 café(s) à 2.5 = 7.5
@@ -103,8 +103,8 @@ Erreur de type : impossible d'ajouter `String` et `Int` : AirLang ne convertit p
 score = 0
 score += 10
 score *= 2
-echo(score, score > 15, score >= 20 and score < 100, not (score == 20))
-echo("abc" < "abd")
+putsLn score, score > 15, score >= 20 and score < 100, not (score == 20)
+putsLn "abc" < "abd"
 ```
 ```text
 20 true true false

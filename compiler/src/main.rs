@@ -52,7 +52,7 @@ fn main() {
     exit(code);
 }
 
-const HELP: &str = "AirLang — simple comme respirer (compilateur en Rust, v2.10.0).
+const HELP: &str = "AirLang — simple comme respirer (compilateur en Rust, v2.12.0).
 
 Usage :
   air run <fichier.air>            compile et exécute
@@ -301,10 +301,10 @@ fn runner_source(names: &[String]) -> String {
     let mut out = String::from("\nfun air_run_all_tests()\n    passed = 0\n    failed = 0\n");
     for n in names {
         out.push_str(&format!(
-            "    try\n        {n}()\n        passed += 1\n        echo(\"  ✔ {n}\")\n    catch e\n        failed += 1\n        echo(\"  ✘ {n} : {{e.message}}\")\n    end\n"
+            "    try\n        {n}()\n        passed += 1\n        putsLn \"  ✔ {n}\"\n    catch e\n        failed += 1\n        putsLn \"  ✘ {n} : {{e.message}}\"\n    end\n"
         ));
     }
-    out.push_str("    echo(\"{passed} réussi(s), {failed} échoué(s)\")\n    if failed > 0\n        exit(1)\n    end\nend\nair_run_all_tests()\n");
+    out.push_str("    putsLn \"{passed} réussi(s), {failed} échoué(s)\"\n    if failed > 0\n        exit(1)\n    end\nend\nair_run_all_tests()\n");
     out
 }
 
@@ -469,7 +469,7 @@ fn cmd_init(args: &[String]) -> i32 {
         return 1;
     }
     if !Path::new("main.air").exists() {
-        let hello = "# Projet AirLang — point d'entrée\n\nfun main()\n    print(\"Bonjour, Monde !\")\nend\n\nmain()\n";
+        let hello = "# Projet AirLang — point d'entrée\n\nfun main()\n    putsLn \"Bonjour, Monde !\"\nend\n\nmain()\n";
         let _ = fs::write("main.air", hello);
     }
     println!("Projet « {name} » créé.");

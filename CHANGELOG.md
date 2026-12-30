@@ -1,5 +1,54 @@
 # Journal des changements
 
+## 2.12.0
+
+**Famille d'affichage : `putsLn`, diagnostics `debug` / `info` / `warn`**
+- L'instruction d'affichage signature s'appelle désormais **`putsLn`** (l'ancien nom `putsOut`
+  disparaît avant publication) ; corpus `tests/programs/putsln.air`.
+- Nouvelles fonctions intégrées de diagnostic : **`debug(...)`, `info(...), warn(...)`** —
+  affichent les valeurs (interpolation incluse) avec un préfixe de niveau : `[debug]`, `[info]`,
+  `[warn]`, et `debug()` seul affiche `[debug]`. Implémentées dans le runtime (`air_log`) pour
+  les deux compilateurs ; colorées par la grammaire VS Code. Corpus `tests/programs/diagnostics.air`.
+- Nouvel alias **`println(...)`** (même sémantique que `echo`, familiarité Java/Rust) : le choix
+  d'affichage devient `putsLn` (instruction), `echo` / `print` / `println` (fonctions), `write`
+  (sans saut de ligne), `debug` / `info` / `warn` (niveaux de diagnostic).
+
+**Syntaxe familière : commentaires C, guillemets multiples, `${...}`**
+- **Commentaires** : `//` et `#` (ligne), `/* ... */` (bloc, une ou plusieurs lignes) et
+  `/** ... */` (documentation) en plus du `#` historique. Un bloc multi-ligne compte comme un
+  saut de ligne. `air fmt` les préserve (les blocs multi-lignes sont recopiés tels quels).
+- **Guillemets** : les chaînes acceptent `"..."` (canonique), `'...'` et `` `...` `` (optionnel) —
+  même sémantique, interpolation incluse.
+- **Interpolation** : `{expr}` ou `${expr}` (le `$` est optionnel) dans **toutes** les formes de
+  guillemets.
+- **`putsLn`** : les parenthèses sont maintenant optionnelles dans l'autre sens aussi —
+  `putsLn("x", 1 + 2)` ≡ `putsLn "x", 1 + 2` (pas d'arguments nommés).
+- Reconnu par les deux compilateurs (Rust et référence Python) ; coloré par la grammaire
+  VS Code (commentaires, trois guillemets, interpolation, règle dédiée `putsLn`).
+- Test corpus `tests/programs/comments.air` et `tests/programs/quotes.air` (ajoutés au
+  balayage ASan).
+
+**`putsLn` : l'affichage devient une instruction, sans parenthèses**
+- Nouvelle instruction **`putsLn`** — la façon idiomatique d'afficher dans AirLang, unique au langage :
+  ```air
+  putsLn "Bonjour, {nom} !"
+  putsLn "Somme :", 2 + 3      # Somme : 5
+  putsLn                       # ligne vide
+  ```
+  Une instruction, pas une fonction : pas de parenthèses, plusieurs valeurs séparées par des
+  virgules, affichées sur une ligne suivie d'un saut de ligne.
+- `putsLn` est désucré en un appel interne `echo(...)` : une seule implémentation, zéro coût.
+- **Compatibilité** : `echo(...)` et `print(...)` restent des fonctions intégrées équivalentes
+  (aucun programme existant ne casse) ; `write(...)` reste l'affichage sans saut de ligne.
+- `putsLn` (7 lettres, unique au langage) devient un **mot réservé** : les variables nommées `out` (stdlib, paquets) sont
+  renommées `res`.
+- Migré partout (les exemples montrent `putsLn`, l'affichage signature d'AirLang) : exemples, corpus, tests de syntaxe, guide, spécification, README,
+  paquet auto-hébergé, sortie de `air test`, modèle `air init`.
+- Les deux compilateurs (Rust et référence Python) le reconnaissent ; `air fmt` préserve
+  l'instruction ; la grammaire VS Code colore `putsLn` comme mot-clé.
+- Nouveau test corpus `tests/programs/putsout.air` (multi-arguments, sans argument, interpolation),
+  ajouté au balayage ASan.
+
 ## 2.11.0
 
 **`write` : affichage sans saut de ligne**

@@ -16,8 +16,9 @@ const SPACED_BEFORE_PAREN: [&str; 15] = [
     "catch", "const", "as",
 ];
 /// Mots-clés après lesquels un `-` est unaire (`return -1`, `x and -y`).
-const UNARY_AFTER: [&str; 12] = [
-    "return", "in", "and", "or", "not", "if", "while", "unless", "match", "then", "else", "for",
+const UNARY_AFTER: [&str; 13] = [
+    "putsLn", "return", "in", "and", "or", "not", "if", "while", "unless", "match", "then", "else",
+    "for",
 ];
 #[derive(Clone, Copy, PartialEq)]
 enum Block {
@@ -93,7 +94,9 @@ fn render(toks: &[Tok]) -> String {
                 out.push_str("  ");
             }
             out.push_str(&t.text);
-            break;
+            prev = Some(t);
+            prev_unary = false;
+            continue;
         }
         let unary = t.is("-") && minus_is_unary(prev, prev_unary);
         if let Some(p) = prev {
@@ -147,8 +150,16 @@ pub fn format_with(src: &str, opts: Options) -> Result<String, String> {
     let mut stack: Vec<Block> = Vec::new();
     let mut brackets: i32 = 0;
     let mut blank_pending = false;
+    let mut in_block_comment = false;
 
     for (n, raw) in src.lines().enumerate() {
+        if in_block_comment {
+            out.push(Line { text: raw.to_string(), field: None });
+            if raw.contains("*/") {
+                in_block_comment = false;
+            }
+            continue;
+        }
         let toks = lex_line(raw).map_err(|e| format!("ligne {} : {}", n + 1, e))?;
         if toks.is_empty() {
             if !out.is_empty() {
@@ -159,6 +170,13 @@ pub fn format_with(src: &str, opts: Options) -> Result<String, String> {
         if blank_pending {
             out.push(Line { text: String::new(), field: None });
             blank_pending = false;
+        }
+
+        if toks
+            .iter()
+            .any(|t| t.kind == Kind::Comment && t.text.starts_with("/*") && !t.text[2..].contains("*/"))
+        {
+            in_block_comment = true;
         }
 
         // Première pièce de code (hors commentaire) de la ligne.

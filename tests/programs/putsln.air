@@ -1,0 +1,12 @@
+fun main()
+    putsLn "Bonjour", "Monde"
+    putsLn
+    putsLn "Somme :", 2 + 3
+    ok = 1 < 2
+    putsLn ok
+    nom = "AirLang"
+    putsLn "Salut {nom} !"
+    putsLn 3.5, "et", ok
+end
+
+main()

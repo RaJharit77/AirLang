@@ -2,23 +2,23 @@
 fun main()
     xs: List[Int] = [3, 1, 2]
     xs.append(9)
-    echo(xs, xs.length(), xs[0], xs.first(), xs.last())
-    echo(xs.sort(), xs.reverse(), xs, xs.contains(9), xs.index_of(2), xs.index_of(77))
-    echo(xs.pop(), xs.remove_at(0), xs)
+    putsLn xs, xs.length(), xs[0], xs.first(), xs.last()
+    putsLn xs.sort(), xs.reverse(), xs, xs.contains(9), xs.index_of(2), xs.index_of(77)
+    putsLn xs.pop(), xs.remove_at(0), xs
     xs.clear()
-    echo(xs.length())
+    putsLn xs.length()
     words = ["b", "a"]
-    echo(words.sort().join("-"))
+    putsLn words.sort().join("-")
     m: Map[String, Int] = {"a": 1, "b": 2}
     m["c"] = 3
-    echo(m["a"], m.length(), m.has("b"), m.has("z"), m.get_or("z", 0))
-    echo(m.keys(), m.values())
+    putsLn m["a"], m.length(), m.has("b"), m.has("z"), m.get_or("z", 0)
+    putsLn m.keys(), m.values()
     m.delete("a")
-    echo(m.keys())
+    putsLn m.keys()
     for k in m.keys()
-        echo("{k}={m[k]}")
+        putsLn "{k}={m[k]}"
     end
     empty: List[String] = []
-    echo(empty.length(), empty)
+    putsLn empty.length(), empty
 end
 main()

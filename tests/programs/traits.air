@@ -21,9 +21,9 @@ end
 fun main()
     items: List[Named] = [Dog.new(), Puppy.new()]
     for it in items
-        echo(show(it), it.shout(2))
+        putsLn show(it), it.shout(2)
     end
     x: Named = Puppy.new()
-    echo(x.label())
+    putsLn x.label()
 end
 main()

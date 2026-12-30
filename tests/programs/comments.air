@@ -1,0 +1,14 @@
+// commentaire de ligne C
+# commentaire de ligne dièse
+/* commentaire de bloc
+   sur plusieurs lignes */
+/** commentaire de documentation */
+fun main()
+    // dans une fonction
+    putsLn "a"  // après du code
+    /* bloc inline */ putsLn "b"
+    x = 1  /* un */ + 2
+    putsLn x
+end
+
+main()
