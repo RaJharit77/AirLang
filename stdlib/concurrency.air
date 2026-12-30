@@ -1,0 +1,14 @@
+## Module : concurrency
+## Threads natifs pour fonctions pures `Fun[Int, Int]`.
+## Import : import concurrency
+
+## Lance une fonction `Int -> Int` dans un thread et retourne un descripteur.
+## La fonction ne doit pas allouer ni partager de données mutables avec le thread principal.
+export fun spawn(function: Fun[Int, Int], argument: Int) -> Int
+    @native("air_thread_spawn")
+end
+
+## Attend la fin du thread et retourne sa valeur `Int`.
+export fun join(handle: Int) -> Int
+    @native("air_thread_join")
+end

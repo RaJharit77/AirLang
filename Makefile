@@ -56,7 +56,7 @@ sanitize: air
 	@for f in tests/programs/collections tests/programs/features tests/programs/inheritance tests/programs/loops tests/programs/echo tests/programs/output tests/programs/comments tests/programs/quotes tests/programs/diagnostics tests/programs/write tests/programs/time tests/programs/v04 tests/programs/traits tests/programs/optional_traits tests/syntax/functions tests/syntax/collections tests/syntax/oop tests/syntax/errors tests/syntax/optionals examples/modules/main examples/students; do \
 	  n=$$(basename $$f); \
 	  compiler/target/release/air emit-c $$f.air > build/san/$$n.c; \
-	  gcc -std=gnu11 -g -O1 -fsanitize=address,undefined -w -Iruntime build/san/$$n.c runtime/air_runtime.c runtime/air_stdlib.c -lm -o build/san/$$n && \
+	  gcc -std=gnu11 -g -O1 -fsanitize=address,undefined -w -Iruntime build/san/$$n.c runtime/air_runtime.c runtime/air_stdlib.c -pthread -lm -o build/san/$$n && \
 	  ASAN_OPTIONS=detect_leaks=0 build/san/$$n > /dev/null && echo "ok  $$n"; \
 	done
 

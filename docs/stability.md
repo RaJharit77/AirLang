@@ -20,4 +20,4 @@ Le site `AirLang-Website` synchronise les tags, releases, guides et commandes d�
 
 ## Chantiers encore ouverts
 
-La stabilité de l’installation ne vaut pas achèvement des fonctionnalités. La bibliothèque réseau, HTTP et concurrence, les benchmarks de référence sur plusieurs plateformes, les tests approfondis du GC sur chaque système et le compilateur entièrement auto-hébergé restent suivies dans `ROADMAP.md`.
+La stabilité de l’installation ne vaut pas achèvement des fonctionnalités. Les modules TCP et HTTP/1.0 sont une base testée ; HTTPS/TLS, le client HTTP complet, la concurrence générale, les benchmarks de référence sur plusieurs plateformes, les tests approfondis du GC sur chaque système et le compilateur entièrement auto-hébergé restent suivis dans `ROADMAP.md`.

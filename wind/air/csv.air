@@ -1,0 +1,93 @@
+# csv — lecture et écriture de CSV pour AirLang
+# version : 1.0.0
+#
+# Séparateur `,`, guillemets `"` avec échappement `""`.
+# `parse` lit un CSV dont la première ligne donne les noms de colonnes et
+# renvoie une liste de maps (nom de colonne → valeur, toutes en String).
+
+export fun encode_row(cells: List[String]) -> String
+    parts: List[String] = []
+    for cell in cells
+        parts.append(encode_cell(cell))
+    end
+    return parts.join(",")
+end
+
+export fun encode_cell(cell: String) -> String
+    if cell.contains(",") or cell.contains("\"") or cell.contains("\n")
+        return "\"" + cell.replace("\"", "\"\"") + "\""
+    end
+    return cell
+end
+
+export fun encode(rows: List[Map[String, String]], columns: List[String]) -> String
+    lines: List[String] = [encode_row(columns)]
+    for row in rows
+        cells: List[String] = []
+        for col in columns
+            cells.append(row.get_or(col, ""))
+        end
+        lines.append(encode_row(cells))
+    end
+    return lines.join("\n")
+end
+
+export fun parse_row(line: String) -> List[String]
+    cells: List[String] = []
+    buf = ""
+    in_quotes = false
+    n = line.length()
+    i = 0
+    while i < n
+        c = line.slice(i, i + 1)
+        if in_quotes
+            if c == "\""
+                if i + 1 < n and line.slice(i + 1, i + 2) == "\""
+                    buf += "\""
+                    i += 1
+                else
+                    in_quotes = false
+                end
+            else
+                buf += c
+            end
+        else if c == "\""
+            in_quotes = true
+        else if c == ","
+            cells.append(buf)
+            buf = ""
+        else
+            buf += c
+        end
+        i += 1
+    end
+    cells.append(buf)
+    return cells
+end
+
+export fun parse(content: String) -> List[Map[String, String]]
+    rows: List[Map[String, String]] = []
+    lines = content.split("\n")
+    if lines.length() == 0
+        return rows
+    end
+    headers = parse_row(lines.first())
+    for i, line in lines
+        if i == 0 or line == ""
+            continue
+        end
+        cells = parse_row(line)
+        row: Map[String, String] = {}
+        for idx, h in headers
+            if idx < cells.length()
+                row[h] = cells[idx]
+            end
+        end
+        rows.append(row)
+    end
+    return rows
+end
+
+export fun get(row: Map[String, String], column: String) -> String
+    return row.get_or(column, "")
+end

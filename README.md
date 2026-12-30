@@ -151,7 +151,7 @@ air remove mathx         # désinstalle
 air install              # (ré)installe tous les paquets de project.air
 ```
 
-Les mêmes opérations sont disponibles avec `wind`, qui utilise l’installation locale ou `air` du PATH :
+Les mêmes opérations sont disponibles avec `wind`, qui les exécute nativement sans passer par `air`. Les sources `csv`, `json`, `mathx` et `stringx` sont embarquées dans le binaire depuis `wind/air/` :
 
 ```bash
 wind packages
@@ -209,7 +209,7 @@ blueprints avec **héritage et redéfinition de méthodes**, erreurs claires (li
 **fonctions anonymes et fermetures** (`fun(x) => x * 2`, `map`/`filter`/`reduce`/`each`/`any`/`all`),
 **`Result[T]`** avec `Ok` / `Err` / `?`, **`match`** (instruction et expression) à motifs,
 **`try` / `catch` / `fail`**, **optionnels** `Float?` / `Int?` / `String?` avec promotion après `if x == null … return end`,
-modules standard `io` `math` `string` `list`, **imports de fichiers** (`import "./utils"`, `export` de fonctions, constantes, blueprints et traits), tests intégrés (`assert`, `assert_eq`, `air test`), **traits comme types** (`fun f(x: Named)`, `Named?`, `List[Named]`), **fonctions imbriquées**, console **`air repl`**, **mémoire récupérée automatiquement** (ramasse-miettes, `docs/memory.md`), `for ch in texte`, `"42".to_int()`, `"3.5".to_float()`, `texte.slice(a, b)`.
+modules standard `io` `math` `string` `list` `time`, sockets TCP `net`, client HTTP/1.0 `http` et threads `concurrency` pour `Fun[Int, Int]`, **imports de fichiers** (`import "./utils"`, `export` de fonctions, constantes, blueprints et traits), tests intégrés (`assert`, `assert_eq`, `air test`), **traits comme types** (`fun f(x: Named)`, `Named?`, `List[Named]`), **fonctions imbriquées**, console **`air repl`**, **mémoire récupérée automatiquement** (ramasse-miettes, `docs/memory.md`), `for ch in texte`, `"42".to_int()`, `"3.5".to_float()`, `texte.slice(a, b)`.
 
 Référence complète et vérifiée par les tests : [docs/spec.md](docs/spec.md) ; ce qui est figé pour la 1.0 : [docs/syntax-freeze.md](docs/syntax-freeze.md).
 
@@ -220,8 +220,8 @@ Référence complète et vérifiée par les tests : [docs/spec.md](docs/spec.md)
   `@native("symbole_c")` n'est utilisable que comme unique corps d'une fonction.
 - Types génériques définis par l'utilisateur ; clés de `Map` non `String` ; REPL par compilation
   incrémentale ; expressions régulières dans la bibliothèque standard.
-- Modules réseau, client HTTP et primitives de concurrence : leurs API et leurs tests restent à
-  définir avant publication dans la bibliothèque standard.
+- HTTPS/TLS, client HTTP complet (redirections, chunked transfer encoding) et concurrence générale
+  (async/await, annulation, fonctions génériques) : les bases TCP/HTTP/1.0 et `Fun[Int, Int]` sont testées.
 - Le compilateur principal reste écrit en Rust ; la stdlib et les outils sont auto-hébergés, mais
   le compilateur lui-même n'est pas encore compilé par une version d'AirLang.
 - Le ramasse-miettes est actif sous **Linux, macOS et Windows (MinGW)** ; il reste inactif avec MSVC
@@ -234,12 +234,16 @@ Référence complète et vérifiée par les tests : [docs/spec.md](docs/spec.md)
 | Outil | Langage | Rôle |
 |---|---|---|
 | compilateur (`compiler/src/airc/`) | Rust | lexer → parser → vérificateur de types → génération de C |
-| gestionnaire (`wind/`) | Rust | installation du SDK, mises à jour et aliases de paquets |
+| gestionnaire (`wind/`) | Rust | installation du SDK, mises à jour et gestion native des paquets AirLang embarqués |
 | référence Python (`legacy/python/compiler/`) | Python | référence historique (1.x), mêmes garanties d'erreurs |
-| runtime (`runtime/`) | C | chaînes, listes, maps, erreurs d'exécution |
+| runtime (`runtime/`) | C | chaînes, listes, maps, GC, sockets TCP et HTTP/1.0 |
 | `airdoc` (`tools/airdoc.rb`) | Ruby | génère `docs/stdlib/*.md` depuis les commentaires `##` |
 
 `make help` liste les raccourcis (`make test`, `make docs`, `make fmt`, `make sanitize`, `make bench`).
+
+## Dépendances
+
+Les dépendances Rust, C, sockets et les limites TLS/concurrence sont listées dans [docs/dependencies.md](docs/dependencies.md).
 
 ## Stabilité et versions
 
@@ -257,11 +261,11 @@ Les releases stables n’ont pas de date d’expiration et n’imposent pas de m
 
 ```
 compiler/          compilateur Rust + CLI `air` (run, build, check, emit-c, test, fmt, version, add)
-wind/              gestionnaire d’installation et de paquets `wind`
+wind/              gestionnaire autonome `wind` + sources AirLang vendored dans wind/air/
 benchmarks/        benchmark reproductible et mesures de performance
 legacy/python/     compilateur Python de référence (1.x) et sa suite de tests ; airc.py est son point d'entrée
 runtime/           runtime C lié à chaque binaire (chaînes, listes, maps, GC, erreurs)
-stdlib/            modules standard en AirLang (io, math, string, list, time) via @native
+stdlib/            modules standard en AirLang (io, math, string, list, time, net, http, concurrency) via @native
 packages/          paquets intégrés en AirLang (csv, json, mathx, stringx)
 selfhost/          outils de la chaîne écrits en AirLang (exécutés par la CI)
 docs/              spec, guide (docs/guide/), doc stdlib (docs/stdlib/), propositions, différenciation

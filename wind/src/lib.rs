@@ -5,6 +5,8 @@ use std::path::{Path, PathBuf};
 use std::process::{Command, Output, Stdio};
 use std::time::{SystemTime, UNIX_EPOCH};
 
+pub mod packages;
+
 pub const REPOSITORY: &str = "RaJharit77/AirLang";
 pub const LAYOUT_DIRECTORIES: &[&str] = &["runtime", "stdlib", "packages", "editors"];
 

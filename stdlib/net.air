@@ -1,0 +1,29 @@
+## Module : net
+## Sockets TCP synchrones pour les applications réseau.
+## Import : import net
+
+## Ouvre une connexion TCP et retourne son descripteur.
+## Exemple : socket = net.connect("127.0.0.1", 8080)
+export fun connect(host: String, port: Int) -> Int
+    @native("air_net_connect_int")
+end
+
+## Ouvre une connexion TCP avec un service ou un port textuel.
+export fun connect_service(host: String, port: String) -> Int
+    @native("air_net_connect")
+end
+
+## Envoie toutes les données et retourne le nombre d’octets écrits.
+export fun send(socket: Int, data: String) -> Int
+    @native("air_net_send")
+end
+
+## Réceptionne au plus `max_bytes` octets ; une chaîne vide signale la fin de flux.
+export fun recv(socket: Int, max_bytes: Int) -> String
+    @native("air_net_recv")
+end
+
+## Ferme le descripteur TCP.
+export fun close(socket: Int)
+    @native("air_net_close")
+end

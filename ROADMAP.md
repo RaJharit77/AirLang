@@ -32,8 +32,9 @@
 3. REPL plus rapide (compilation incrémentale) ; ramasse-miettes hors Linux — **fait pour macOS et
    Windows/MinGW (2.7.0)** ; reste MSVC.
 4. Bibliothèque standard : JSON (**fait**, paquet `json`), temps (**fait**, module `time`, 2.7.0),
-   expressions régulières, puis réseau, client HTTP et primitives de concurrence avec API documentée
-   et tests d'intégration.
+   TCP et HTTP/1.0 (**base faite**, modules `net` et `http`, test loopback). Restent HTTPS/TLS,
+   client HTTP complet, expressions régulières et concurrence générale ; `spawn`/`join` pour
+   `Fun[Int, Int]` est une base testée.
 5. Performances : conserver les benchmarks reproductibles de `benchmarks/`, ajouter des mesures de
    compilation, d'exécution, de mémoire et de taille sur chaque plateforme de release.
 6. Runtime : poursuivre les tests du GC conservatif sous `AIR_GC_STRESS=1`, ASan/UBSan et les tests

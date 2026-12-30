@@ -1,7 +1,7 @@
 /*
  * air_runtime.h — AirLang Runtime Minimal v0.1
  * Inclus automatiquement dans tout programme compilé AirLang.
- * Zéro dépendance externe, uniquement la libc standard.
+ * Dépendances système : libc, libm et sockets (ws2_32 sous Windows).
  */
 
 #ifndef AIR_RUNTIME_H

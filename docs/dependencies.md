@@ -1,0 +1,25 @@
+# Dépendances AirLang
+
+Cette page distingue les dépendances réellement utilisées des fonctionnalités qui restent à implémenter.
+
+## Compilateur et `wind`
+
+- Le compilateur Rust utilise la bibliothèque standard Rust, sans crate tierce.
+- La génération de programmes natifs nécessite un compilateur C (`gcc`, `clang` ou MinGW-w64), la bibliothèque mathématique système `libm` et, sous Unix, `pthread` pour le module de concurrence.
+- `wind` utilise uniquement la bibliothèque standard Rust pour la gestion des paquets et des installations.
+- Le téléchargement par `wind` nécessite `curl`, `wget` ou PowerShell, ainsi que `tar` ou l’archiveur natif du système.
+
+## Réseau et HTTP
+
+- Les modules `net` et `http` utilisent les sockets du système d’exploitation.
+- Sous Windows, le linkage utilise la bibliothèque système `ws2_32` ; sous Linux et macOS, les sockets font partie de l’API système standard.
+- Le client actuel supporte HTTP/1.0 en clair, avec une réponse maximale de 16 Mio.
+- HTTPS/TLS, les redirections, le chunked transfer encoding et un client HTTP complet nécessitent encore une bibliothèque TLS/HTTP et son linkage sur chaque plateforme. Ils ne sont pas déclarés installés.
+
+## Concurrence et self-hosting
+
+- `concurrency.spawn` et `concurrency.join` supportent uniquement `Fun[Int, Int]` ; ils utilisent `pthread` sous Unix et `CreateThread` sous Windows.
+- Les fonctions threadées doivent être pures : pas d’allocation AirLang ni de données mutables partagées avec le thread principal. L’async/await, l’annulation et les fonctions génériques ne sont pas encore disponibles.
+- Le compilateur principal reste en Rust. Les outils AirLang existants ne constituent pas encore un bootstrap complet du compilateur.
+
+Les dépendances ajoutées ou modifiées dans une PR doivent être accompagnées de leur commande de linkage et d’un test sur les plateformes concernées.

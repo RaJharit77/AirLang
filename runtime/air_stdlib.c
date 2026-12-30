@@ -1,7 +1,7 @@
 /*
  * air_stdlib.c — Bibliothèque Standard AirLang v0.1
  * Alignée avec air_runtime.h : types AirStr (data/len), AirList*, AirMap*.
- * Zéro dépendance externe — uniquement la libc standard.
+ * Dépendances système : libc, libm et sockets (ws2_32 sous Windows).
  */
 
 #include "air_runtime.h"
@@ -12,10 +12,15 @@
 #include <sys/stat.h>
 
 #ifdef _WIN32
+  #include <winsock2.h>
+  #include <ws2tcpip.h>
   #include <windows.h>
   #define AIR_SLEEP(ms) Sleep((DWORD)(ms))
 #else
   #include <unistd.h>
+  #include <pthread.h>
+  #include <sys/socket.h>
+  #include <netdb.h>
   #define AIR_SLEEP(ms) usleep((useconds_t)((ms)*1000))
 #endif
 
@@ -335,4 +340,366 @@ AirStr air_json_float_to_string(double f) {
     char buf[64];
     snprintf(buf, sizeof(buf), "%g", f);
     return air_str(buf);
+}
+
+#ifdef _WIN32
+typedef SOCKET AirNetSocket;
+#define AIR_NET_INVALID_SOCKET INVALID_SOCKET
+#else
+typedef int AirNetSocket;
+#define AIR_NET_INVALID_SOCKET (-1)
+#endif
+
+static void air_net_fail_message(const char* message) {
+    air_fail(air_str(message));
+}
+
+static void air_net_fail_system(const char* operation) {
+    char buffer[256];
+#ifdef _WIN32
+    snprintf(buffer, sizeof(buffer), "%s (code Windows %d)", operation, WSAGetLastError());
+#else
+    snprintf(buffer, sizeof(buffer), "%s : %s", operation, strerror(errno));
+#endif
+    air_net_fail_message(buffer);
+}
+
+static void air_net_initialize(void) {
+#ifdef _WIN32
+    static bool initialized = false;
+    if (!initialized) {
+        WSADATA data;
+        if (WSAStartup(2, 2, &data) != 0) {
+            air_net_fail_message("impossible d'initialiser Winsock");
+        }
+        initialized = true;
+    }
+#endif
+}
+
+static void air_net_close_handle(AirNetSocket socket) {
+    if (socket == AIR_NET_INVALID_SOCKET) return;
+#ifdef _WIN32
+    closesocket(socket);
+#else
+    close(socket);
+#endif
+}
+
+static AirNetSocket air_net_connect_c(const char* host, const char* port) {
+    air_net_initialize();
+    struct addrinfo hints;
+    memset(&hints, 0, sizeof(hints));
+    hints.ai_family = AF_UNSPEC;
+    hints.ai_socktype = SOCK_STREAM;
+    struct addrinfo* addresses = NULL;
+    int status = getaddrinfo(host, port, &hints, &addresses);
+    if (status != 0) {
+        char buffer[256];
+        snprintf(buffer, sizeof(buffer), "résolution DNS impossible pour %s : %s", host, gai_strerror(status));
+        air_net_fail_message(buffer);
+    }
+    AirNetSocket connected = AIR_NET_INVALID_SOCKET;
+    for (struct addrinfo* current = addresses; current; current = current->ai_next) {
+        AirNetSocket candidate = socket(current->ai_family, current->ai_socktype, current->ai_protocol);
+        if (candidate == AIR_NET_INVALID_SOCKET) continue;
+        if (connect(candidate, current->ai_addr, current->ai_addrlen) == 0) {
+            connected = candidate;
+            break;
+        }
+        air_net_close_handle(candidate);
+    }
+    freeaddrinfo(addresses);
+    if (connected == AIR_NET_INVALID_SOCKET) {
+        air_net_fail_system("connexion TCP impossible");
+    }
+    return connected;
+}
+
+static int64_t air_net_send_raw(AirNetSocket socket, const char* data, size_t length) {
+    size_t sent_total = 0;
+    while (sent_total < length) {
+        size_t remaining = length - sent_total;
+        int chunk = remaining > 1024 * 1024 ? 1024 * 1024 : (int)remaining;
+        int flags = 0;
+#ifdef MSG_NOSIGNAL
+        flags = MSG_NOSIGNAL;
+#endif
+        int sent = send(socket, data + sent_total, chunk, flags);
+        if (sent <= 0) return -1;
+        sent_total += (size_t)sent;
+    }
+    return (int64_t)sent_total;
+}
+
+static int air_net_recv_raw(AirNetSocket socket, char* data, size_t capacity) {
+    return recv(socket, data, (int)capacity, 0);
+}
+
+int64_t air_net_connect(AirStr host, AirStr port) {
+    if (host.len == 0 || host.len >= 256 || port.len == 0 || port.len >= 32) {
+        air_net_fail_message("hôte ou port TCP invalide");
+    }
+    char host_buffer[256];
+    char port_buffer[32];
+    memcpy(host_buffer, host.data, host.len);
+    host_buffer[host.len] = '\0';
+    memcpy(port_buffer, port.data, port.len);
+    port_buffer[port.len] = '\0';
+    return (int64_t)air_net_connect_c(host_buffer, port_buffer);
+}
+
+int64_t air_net_connect_int(AirStr host, int64_t port) {
+    char buffer[32];
+    snprintf(buffer, sizeof(buffer), "%lld", (long long)port);
+    return air_net_connect(host, air_str(buffer));
+}
+
+int64_t air_net_send(int64_t socket_value, AirStr data) {
+    AirNetSocket socket = (AirNetSocket)socket_value;
+    if (socket == AIR_NET_INVALID_SOCKET) {
+        air_net_fail_message("descripteur TCP invalide");
+    }
+    int64_t result = air_net_send_raw(socket, data.data, data.len);
+    if (result < 0) air_net_fail_system("envoi TCP impossible");
+    return result;
+}
+
+AirStr air_net_recv(int64_t socket_value, int64_t max_bytes) {
+    if (max_bytes <= 0) return air_str("");
+    size_t capacity = (size_t)max_bytes;
+    if (capacity > 16u * 1024u * 1024u) capacity = 16u * 1024u * 1024u;
+    AirNetSocket socket = (AirNetSocket)socket_value;
+    if (socket == AIR_NET_INVALID_SOCKET) {
+        air_net_fail_message("descripteur TCP invalide");
+    }
+    char* buffer = (char*)malloc(capacity);
+    if (!buffer) air_net_fail_message("mémoire insuffisante pour recv");
+    int count = air_net_recv_raw(socket, buffer, capacity);
+    if (count < 0) {
+        free(buffer);
+        air_net_fail_system("réception TCP impossible");
+    }
+    AirStr result = air_str_n(buffer, (size_t)count);
+    free(buffer);
+    return result;
+}
+
+void air_net_close(int64_t socket_value) {
+    air_net_close_handle((AirNetSocket)socket_value);
+}
+
+static void air_http_parse_url(
+    AirStr url,
+    char* host,
+    size_t host_capacity,
+    char* port,
+    size_t port_capacity,
+    char* path,
+    size_t path_capacity
+) {
+    if (url.len >= 8 && memcmp(url.data, "https://", 8) == 0) {
+        air_net_fail_message("HTTPS nécessite un client TLS ; cette base supporte HTTP/1.0 uniquement");
+    }
+    if (url.len <= 7 || memcmp(url.data, "http://", 7) != 0) {
+        air_net_fail_message("URL HTTP attendue : http://hôte[:port]/chemin");
+    }
+    const char* authority = url.data + 7;
+    const char* end = url.data + url.len;
+    const char* slash = (const char*)memchr(authority, '/', (size_t)(end - authority));
+    const char* authority_end = slash ? slash : end;
+    if (authority_end == authority) air_net_fail_message("hôte absent de l'URL HTTP");
+    const char* colon = (const char*)memchr(authority, ':', (size_t)(authority_end - authority));
+    size_t host_length = colon ? (size_t)(colon - authority) : (size_t)(authority_end - authority);
+    size_t port_length = colon ? (size_t)(authority_end - colon - 1) : 2;
+    if (host_length == 0 || host_length >= host_capacity || port_length == 0 || port_length >= port_capacity) {
+        air_net_fail_message("hôte ou port HTTP trop long");
+    }
+    memcpy(host, authority, host_length);
+    host[host_length] = '\0';
+    if (colon) {
+        memcpy(port, colon + 1, port_length);
+    } else {
+        memcpy(port, "80", 2);
+    }
+    port[port_length] = '\0';
+    if (slash) {
+        size_t path_length = (size_t)(end - slash);
+        if (path_length >= path_capacity) air_net_fail_message("chemin HTTP trop long");
+        memcpy(path, slash, path_length);
+        path[path_length] = '\0';
+    } else {
+        if (path_capacity < 2) air_net_fail_message("tampon de chemin HTTP trop petit");
+        memcpy(path, "/", 2);
+    }
+}
+
+AirStr air_http_get(AirStr url) {
+    char host[256];
+    char port[32];
+    char path[2048];
+    air_http_parse_url(url, host, sizeof(host), port, sizeof(port), path, sizeof(path));
+    AirNetSocket socket = air_net_connect_c(host, port);
+    const char* format = "GET %s HTTP/1.0\r\nHost: %s:%s\r\nConnection: close\r\n\r\n";
+    int request_length = snprintf(NULL, 0, format, path, host, port);
+    if (request_length < 0) {
+        air_net_close_handle(socket);
+        air_net_fail_message("impossible de construire la requête HTTP");
+    }
+    char* request = (char*)malloc((size_t)request_length + 1);
+    if (!request) {
+        air_net_close_handle(socket);
+        air_net_fail_message("mémoire insuffisante pour la requête HTTP");
+    }
+    snprintf(request, (size_t)request_length + 1, format, path, host, port);
+    if (air_net_send_raw(socket, request, (size_t)request_length) < 0) {
+        free(request);
+        air_net_close_handle(socket);
+        air_net_fail_system("envoi de la requête HTTP impossible");
+    }
+    free(request);
+    size_t capacity = 8192;
+    size_t length = 0;
+    char* response = (char*)malloc(capacity + 1);
+    if (!response) {
+        air_net_close_handle(socket);
+        air_net_fail_message("mémoire insuffisante pour la réponse HTTP");
+    }
+    for (;;) {
+        if (length == capacity) {
+            if (capacity >= 16u * 1024u * 1024u) {
+                free(response);
+                air_net_close_handle(socket);
+                air_net_fail_message("réponse HTTP supérieure à 16 Mio");
+            }
+            capacity *= 2;
+            char* larger = (char*)realloc(response, capacity + 1);
+            if (!larger) {
+                free(response);
+                air_net_close_handle(socket);
+                air_net_fail_message("mémoire insuffisante pour la réponse HTTP");
+            }
+            response = larger;
+        }
+        int count = air_net_recv_raw(socket, response + length, capacity - length);
+        if (count < 0) {
+            free(response);
+            air_net_close_handle(socket);
+            air_net_fail_system("réception de la réponse HTTP impossible");
+        }
+        if (count == 0) break;
+        length += (size_t)count;
+    }
+    air_net_close_handle(socket);
+    response[length] = '\0';
+    AirStr result = air_str_n(response, length);
+    free(response);
+    return result;
+}
+
+int64_t air_http_status(AirStr response) {
+    if (response.len < 12 || memcmp(response.data, "HTTP/", 5) != 0) return 0;
+    int status = 0;
+    for (size_t index = 9; index < 12; index++) {
+        if (response.data[index] < '0' || response.data[index] > '9') return 0;
+        status = status * 10 + (response.data[index] - '0');
+    }
+    return status;
+}
+
+AirStr air_http_body(AirStr response) {
+    for (size_t index = 0; index + 3 < response.len; index++) {
+        if (response.data[index] == '\r' && response.data[index + 1] == '\n' &&
+            response.data[index + 2] == '\r' && response.data[index + 3] == '\n') {
+            size_t start = index + 4;
+            return air_str_n(response.data + start, response.len - start);
+        }
+    }
+    return air_str("");
+}
+
+typedef struct {
+    AirFn function;
+    int64_t argument;
+    int64_t result;
+} AirThreadTask;
+
+#ifdef _WIN32
+typedef struct {
+    HANDLE handle;
+    AirThreadTask* task;
+} AirThreadHandle;
+
+static DWORD WINAPI air_thread_windows_main(LPVOID pointer) {
+    AirThreadTask* task = (AirThreadTask*)pointer;
+    int64_t (*function)(void*, int64_t) = (int64_t (*)(void*, int64_t))task->function.fn;
+    task->result = function(task->function.env, task->argument);
+    return 0;
+}
+#else
+typedef struct {
+    pthread_t handle;
+    AirThreadTask* task;
+} AirThreadHandle;
+
+static void* air_thread_posix_main(void* pointer) {
+    AirThreadTask* task = (AirThreadTask*)pointer;
+    int64_t (*function)(void*, int64_t) = (int64_t (*)(void*, int64_t))task->function.fn;
+    task->result = function(task->function.env, task->argument);
+    return NULL;
+}
+#endif
+
+int64_t air_thread_spawn(AirFn function, int64_t argument) {
+    if (!function.fn) {
+        air_net_fail_message("fonction de thread absente");
+    }
+    AirThreadTask* task = (AirThreadTask*)malloc(sizeof(AirThreadTask));
+    AirThreadHandle* handle = (AirThreadHandle*)malloc(sizeof(AirThreadHandle));
+    if (!task || !handle) {
+        free(task);
+        free(handle);
+        air_net_fail_message("mémoire insuffisante pour créer un thread");
+    }
+    task->function = function;
+    task->argument = argument;
+    task->result = 0;
+    handle->task = task;
+#ifdef _WIN32
+    handle->handle = CreateThread(NULL, 0, air_thread_windows_main, task, 0, NULL);
+    if (!handle->handle) {
+        free(task);
+        free(handle);
+        air_net_fail_system("création du thread Windows impossible");
+    }
+#else
+    int status = pthread_create(&handle->handle, NULL, air_thread_posix_main, task);
+    if (status != 0) {
+        free(task);
+        free(handle);
+        air_net_fail_message("création du thread POSIX impossible");
+    }
+#endif
+    return (int64_t)handle;
+}
+
+int64_t air_thread_join(int64_t handle_value) {
+    AirThreadHandle* handle = (AirThreadHandle*)handle_value;
+    if (!handle || !handle->task) {
+        air_net_fail_message("descripteur de thread invalide");
+    }
+#ifdef _WIN32
+    if (WaitForSingleObject(handle->handle, INFINITE) != WAIT_OBJECT_0) {
+        air_net_fail_system("attente du thread Windows impossible");
+    }
+    CloseHandle(handle->handle);
+#else
+    if (pthread_join(handle->handle, NULL) != 0) {
+        air_net_fail_message("attente du thread POSIX impossible");
+    }
+#endif
+    int64_t result = handle->task->result;
+    free(handle->task);
+    free(handle);
+    return result;
 }

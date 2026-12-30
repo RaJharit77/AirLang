@@ -1,7 +1,7 @@
 use std::env;
 use std::process::{exit, Output};
 
-use wind::{air_program, current_target, installation_root, install, run_air, InstallReport};
+use wind::{air_program, current_target, installation_root, install, packages, run_air, InstallReport};
 
 const HELP: &str = "wind — installation et gestion d'AirLang
 
@@ -73,6 +73,75 @@ fn forward_air(args: &[&str]) -> i32 {
     }
 }
 
+fn list_packages() -> i32 {
+    match packages::list_builtin() {
+        Ok(list) => {
+            if list.is_empty() {
+                println!("Aucun paquet embarqué dans wind.");
+                return 1;
+            }
+            println!("Paquets embarqués dans wind (wind add <paquet> pour installer) :");
+            for (name, version, installed) in list {
+                let state = if installed { "installé" } else { "-" };
+                println!("  {name:<10} v{version:<8} {state}");
+            }
+            0
+        }
+        Err(error) => {
+            eprintln!("Erreur : {error}");
+            1
+        }
+    }
+}
+
+fn add_package(name: &str) -> i32 {
+    match packages::install_package(name) {
+        Ok(version) => {
+            println!("{name} v{version} installé dans air_modules/.");
+            println!("Utilisation : import {name}  →  {name}.fonction(...)");
+            0
+        }
+        Err(error) => {
+            eprintln!("Erreur : {error}");
+            1
+        }
+    }
+}
+
+fn remove_package(name: &str) -> i32 {
+    match packages::remove_package(name) {
+        Ok(()) => {
+            println!("{name} désinstallé.");
+            0
+        }
+        Err(error) => {
+            eprintln!("Erreur : {error}");
+            1
+        }
+    }
+}
+
+fn install_dependencies() -> i32 {
+    match packages::install_all() {
+        Ok(installed) => {
+            if installed.is_empty() {
+                println!("Aucun paquet dans project.air ([packages] vide).");
+            } else {
+                println!(
+                    "{} paquet(s) installé(s) : {}",
+                    installed.len(),
+                    installed.join(", ")
+                );
+            }
+            0
+        }
+        Err(error) => {
+            eprintln!("Erreur : {error}");
+            1
+        }
+    }
+}
+
 fn doctor() -> i32 {
     let target = match current_target() {
         Ok(target) => target,
@@ -118,13 +187,13 @@ fn main() {
             }
         },
         Some("doctor") => doctor(),
-        Some("packages") => forward_air(&["packages"]),
+        Some("packages") => list_packages(),
         Some("add") => {
             if args.len() != 2 {
                 eprintln!("Erreur : usage : wind add <paquet>");
                 2
             } else {
-                forward_air(&["add", &args[1]])
+                add_package(&args[1])
             }
         }
         Some("remove") => {
@@ -132,10 +201,10 @@ fn main() {
                 eprintln!("Erreur : usage : wind remove <paquet>");
                 2
             } else {
-                forward_air(&["remove", &args[1]])
+                remove_package(&args[1])
             }
         }
-        Some("install-deps") => forward_air(&["install"]),
+        Some("install-deps") => install_dependencies(),
         Some(other) => {
             eprintln!("Erreur : commande inconnue `{other}`\n  = aide : `wind help`");
             2

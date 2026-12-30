@@ -1,0 +1,19 @@
+## Module : http
+## Client HTTP/1.0 synchrone, limité aux URL `http://`.
+## Import : import http
+
+## Effectue un GET et retourne la réponse HTTP brute, en-têtes compris.
+## La réponse est limitée à 16 Mio. HTTPS nécessite un client TLS à ajouter.
+export fun get(url: String) -> String
+    @native("air_http_get")
+end
+
+## Extrait le code de statut, ou 0 si la réponse est invalide.
+export fun status(response: String) -> Int
+    @native("air_http_status")
+end
+
+## Extrait le corps après le séparateur d’en-têtes HTTP.
+export fun body(response: String) -> String
+    @native("air_http_body")
+end
