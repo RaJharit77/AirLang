@@ -114,7 +114,7 @@ pub fn air_executable(root: &Path) -> PathBuf {
     root.join("bin").join(if cfg!(windows) { "air.exe" } else { "air" })
 }
 
-fn unique_path(prefix: &str) -> PathBuf {
+pub(crate) fn unique_path(prefix: &str) -> PathBuf {
     let nonce = SystemTime::now()
         .duration_since(UNIX_EPOCH)
         .unwrap_or_default()

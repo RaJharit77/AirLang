@@ -151,7 +151,7 @@ air remove mathx         # désinstalle
 air install              # (ré)installe tous les paquets de project.air
 ```
 
-Les mêmes opérations sont disponibles avec `wind`, qui les exécute nativement sans passer par `air`. Les sources `csv`, `json`, `mathx` et `stringx` sont embarquées dans le binaire depuis `wind/air/` :
+Les mêmes opérations sont disponibles avec `wind`. Lorsque `air` est disponible, `wind` exécute le cœur de gestion des paquets écrit en AirLang (`wind/core.air`) ; sinon, il utilise son implémentation Rust native de repli. Les sources `csv`, `json`, `mathx` et `stringx` sont embarquées dans le binaire depuis `wind/air/` :
 
 ```bash
 wind packages
@@ -234,7 +234,7 @@ Référence complète et vérifiée par les tests : [docs/spec.md](docs/spec.md)
 | Outil | Langage | Rôle |
 |---|---|---|
 | compilateur (`compiler/src/airc/`) | Rust | lexer → parser → vérificateur de types → génération de C |
-| gestionnaire (`wind/`) | Rust | installation du SDK, mises à jour et gestion native des paquets AirLang embarqués |
+| gestionnaire (`wind/`) | Rust + AirLang | installation du SDK en Rust, cœur de paquets en AirLang et repli Rust natif |
 | référence Python (`legacy/python/compiler/`) | Python | référence historique (1.x), mêmes garanties d'erreurs |
 | runtime (`runtime/`) | C | chaînes, listes, maps, GC, sockets TCP et HTTP/1.0 |
 | `airdoc` (`tools/airdoc.rb`) | Ruby | génère `docs/stdlib/*.md` depuis les commentaires `##` |
@@ -262,7 +262,7 @@ Les releases stables n’ont pas de date d’expiration et n’imposent pas de m
 
 ```
 compiler/          compilateur Rust + CLI `air` (run, build, check, emit-c, test, fmt, version, add)
-wind/              gestionnaire autonome `wind` + sources AirLang vendored dans wind/air/
+wind/              gestionnaire `wind`, cœur AirLang et sources AirLang vendored dans wind/air/
 benchmarks/        benchmark reproductible et mesures de performance
 legacy/python/     compilateur Python de référence (1.x) et sa suite de tests ; airc.py est son point d'entrée
 runtime/           runtime C lié à chaque binaire (chaînes, listes, maps, GC, erreurs)

@@ -1,0 +1,211 @@
+import io
+
+fun without_comment(line: String) -> String
+    parts = line.split("#")
+    return parts[0]
+end
+
+fun package_key(line: String) -> String
+    parts = line.split("=")
+    if parts.length() < 2
+        return ""
+    end
+    return parts[0].trim()
+end
+
+fun join_lines(lines: List[String]) -> String
+    result = ""
+    for line in lines
+        result += line + "\n"
+    end
+    return result
+end
+
+fun update_manifest(lines: List[String], name: String, version: String, remove: Bool) -> List[String]
+    result: List[String] = []
+    in_packages = false
+    section_seen = false
+    written = false
+    for raw_line in lines
+        line = without_comment(raw_line).trim()
+        if line.starts_with("[") and line.ends_with("]")
+            if in_packages and not written and not remove
+                result.append(name + " = \"" + version + "\"")
+                written = true
+            end
+            in_packages = line == "[packages]"
+            if in_packages
+                section_seen = true
+            end
+            result.append(raw_line)
+        else
+            replaced = false
+            if in_packages and not written
+                key = package_key(line)
+                if key == name
+                    if not remove
+                        result.append(name + " = \"" + version + "\"")
+                        written = true
+                    end
+                    replaced = true
+                end
+            end
+            if not replaced
+                result.append(raw_line)
+            end
+        end
+    end
+    if in_packages and not written and not remove
+        result.append(name + " = \"" + version + "\"")
+        written = true
+    end
+    if not section_seen and not remove
+        result.append("")
+        result.append("[packages]")
+        result.append(name + " = \"" + version + "\"")
+    end
+    return result
+end
+
+fun package_path(name: String) -> String
+    directory = io.getenv("WIND_PACKAGES_DIR")
+    if directory.length() == 0
+        return ""
+    end
+    return directory + "/" + name + ".air"
+end
+
+fun package_source(name: String) -> String
+    path = package_path(name)
+    if path.length() == 0
+        return ""
+    end
+    if not io.exists(path)
+        return ""
+    end
+    return io.read(path)
+end
+
+fun package_version(source: String) -> String
+    for line in source.split("\n")
+        trimmed = line.trim()
+        if trimmed.starts_with("# version")
+            rest = trimmed.slice(9, trimmed.length()).trim()
+            if rest.starts_with(":")
+                rest = rest.slice(1, rest.length()).trim()
+            end
+            if rest.length() > 0
+                return rest
+            end
+        end
+    end
+    return "0.0.0"
+end
+
+fun ensure_modules() -> Bool
+    if not io.exists("air_modules")
+        return io.mkdir("air_modules")
+    end
+    return true
+end
+
+fun install_package(name: String) -> String
+    if not io.exists("project.air")
+        return ""
+    end
+    source = package_source(name)
+    if source.length() == 0
+        return ""
+    end
+    if not ensure_modules()
+        return ""
+    end
+    version = package_version(source)
+    if not io.write("air_modules/" + name + ".air", source)
+        return ""
+    end
+    updated = update_manifest(io.lines("project.air"), name, version, false)
+    if not io.write("project.air", join_lines(updated))
+        return ""
+    end
+    return version
+end
+
+fun remove_package(name: String) -> Bool
+    if not io.exists("project.air")
+        return false
+    end
+    path = "air_modules/" + name + ".air"
+    if io.exists(path)
+        if not io.delete(path)
+            return false
+        end
+    end
+    updated = update_manifest(io.lines("project.air"), name, "", true)
+    return io.write("project.air", join_lines(updated))
+end
+
+fun manifest_packages() -> List[String]
+    names: List[String] = []
+    if not io.exists("project.air")
+        return names
+    end
+    in_packages = false
+    for raw_line in io.lines("project.air")
+        line = without_comment(raw_line).trim()
+        if line.starts_with("[") and line.ends_with("]")
+            in_packages = line == "[packages]"
+        else if in_packages
+            name = package_key(line)
+            if name.length() > 0 and not names.contains(name)
+                names.append(name)
+            end
+        end
+    end
+    return names
+end
+
+fun install_all() -> Bool
+    names = manifest_packages()
+    for name in names
+        version = install_package(name)
+        if version.length() == 0
+            return false
+        end
+    end
+    return true
+end
+
+fun fail(message: String)
+    output message
+    exit(1)
+end
+
+fun main()
+    command = io.getenv("WIND_COMMAND")
+    name = io.getenv("WIND_PACKAGE")
+    if command == "add"
+        version = install_package(name)
+        if version.length() == 0
+            fail("installation AirLang impossible pour " + name)
+        end
+        result_file = io.getenv("WIND_RESULT_FILE")
+        if result_file.length() > 0
+            if not io.write(result_file, version)
+                fail("impossible d'écrire le résultat wind")
+            end
+        end
+    else if command == "remove"
+        if not remove_package(name)
+            fail("suppression AirLang impossible pour " + name)
+        end
+    else if command == "install-deps"
+        if not install_all()
+            fail("réinstallation des dépendances impossible")
+        end
+    else
+        fail("commande wind AirLang inconnue")
+    end
+end
+
+main()

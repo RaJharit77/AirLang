@@ -1,9 +1,17 @@
 use std::fs;
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 use std::process::Command;
+use std::time::{SystemTime, UNIX_EPOCH};
 
-fn project_dir() -> PathBuf {
-    let directory = std::env::temp_dir().join(format!("wind_packages_test_{}", std::process::id()));
+fn project_dir(label: &str) -> PathBuf {
+    let nonce = SystemTime::now()
+        .duration_since(UNIX_EPOCH)
+        .unwrap_or_default()
+        .as_nanos();
+    let directory = std::env::temp_dir().join(format!(
+        "wind_packages_{label}_{}_{nonce}",
+        std::process::id()
+    ));
     let _ = fs::remove_dir_all(&directory);
     fs::create_dir_all(&directory).unwrap();
     fs::write(
@@ -14,11 +22,11 @@ fn project_dir() -> PathBuf {
     directory
 }
 
-fn run_wind(directory: &PathBuf, args: &[&str]) -> (i32, String, String) {
+fn run_wind_with_air(directory: &Path, args: &[&str], air: &Path) -> (i32, String, String) {
     let output = Command::new(env!("CARGO_BIN_EXE_wind"))
         .args(args)
         .current_dir(directory)
-        .env("AIR", "/chemin/inexistant/air")
+        .env("AIR", air)
         .output()
         .unwrap();
     (
@@ -28,9 +36,32 @@ fn run_wind(directory: &PathBuf, args: &[&str]) -> (i32, String, String) {
     )
 }
 
+fn run_wind(directory: &Path, args: &[&str]) -> (i32, String, String) {
+    run_wind_with_air(directory, args, Path::new("/chemin/inexistant/air"))
+}
+
+fn air_binary() -> Option<PathBuf> {
+    if let Some(program) = std::env::var_os("AIR") {
+        let path = PathBuf::from(program);
+        if path.is_file() {
+            return Some(path);
+        }
+    }
+    let target = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
+        .parent()?
+        .join("compiler/target");
+    for profile in ["debug", "release"] {
+        let candidate = target.join(profile).join(if cfg!(windows) { "air.exe" } else { "air" });
+        if candidate.is_file() {
+            return Some(candidate);
+        }
+    }
+    None
+}
+
 #[test]
 fn embedded_packages_work_without_air() {
-    let directory = project_dir();
+    let directory = project_dir("fallback");
     let (code, output, error) = run_wind(&directory, &["packages"]);
     assert_eq!(code, 0, "wind packages a échoué : {error}");
     for name in ["csv", "json", "mathx", "stringx"] {
@@ -57,6 +88,38 @@ fn embedded_packages_work_without_air() {
     assert_eq!(code, 0, "wind install-deps a échoué : {error}");
     assert!(output.contains("json"));
     assert!(directory.join("air_modules/json.air").is_file());
+
+    let _ = fs::remove_dir_all(directory);
+}
+
+#[test]
+fn embedded_packages_work_with_airlang_core() {
+    let Some(air) = air_binary() else {
+        eprintln!("compilateur air introuvable ; test du cœur AirLang ignoré");
+        return;
+    };
+    let directory = project_dir("airlang-core");
+
+    let (code, _, error) = run_wind_with_air(&directory, &["add", "json"], &air);
+    assert_eq!(code, 0, "wind add avec AirLang a échoué : {error}");
+    assert!(directory.join("air_modules/json.air").is_file());
+    let manifest = fs::read_to_string(directory.join("project.air")).unwrap();
+    assert_eq!(manifest.matches("json =").count(), 1, "{manifest}");
+
+    let (code, _, error) = run_wind_with_air(&directory, &["add", "json"], &air);
+    assert_eq!(code, 0, "la réinstallation avec AirLang a échoué : {error}");
+    let manifest = fs::read_to_string(directory.join("project.air")).unwrap();
+    assert_eq!(manifest.matches("json =").count(), 1, "{manifest}");
+
+    let (code, output, error) = run_wind_with_air(&directory, &["install-deps"], &air);
+    assert_eq!(code, 0, "wind install-deps avec AirLang a échoué : {error}");
+    assert!(output.contains("json"));
+
+    let (code, _, error) = run_wind_with_air(&directory, &["remove", "json"], &air);
+    assert_eq!(code, 0, "wind remove avec AirLang a échoué : {error}");
+    assert!(!directory.join("air_modules/json.air").exists());
+    let manifest = fs::read_to_string(directory.join("project.air")).unwrap();
+    assert!(!manifest.contains("json ="), "{manifest}");
 
     let _ = fs::remove_dir_all(directory);
 }

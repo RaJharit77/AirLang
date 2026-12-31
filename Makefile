@@ -46,13 +46,13 @@ docs-check:
 	ruby tools/airdoc.rb --check stdlib/*.air
 
 fmt: air
-	compiler/target/release/air fmt examples tests/programs tests/syntax
+	compiler/target/release/air fmt examples tests/programs tests/syntax wind/core.air
 
 lint: air
-	compiler/target/release/air lint examples stdlib packages selfhost
+	compiler/target/release/air lint examples stdlib packages selfhost wind/core.air
 
 fmt-check: air
-	compiler/target/release/air fmt --check examples tests/programs tests/syntax
+	compiler/target/release/air fmt --check examples tests/programs tests/syntax wind/core.air
 
 # Mémoire : détecte accès hors limites et comportements indéfinis. `AIR_GC_STRESS=1 make sanitize` collecte à chaque allocation
 # (détecte une libération trop précoce du GC). Les fuites ne sont pas testées : le GC les récupère.

@@ -18,6 +18,8 @@ jobs:
         run: cargo test --workspace
       - name: Vérifie le gestionnaire wind
         run: compiler/target/release/wind version
+      - name: Vérifie le cœur AirLang de wind
+        run: compiler/target/release/air check wind/core.air
       - name: Vérifie les sources AirLang vendored
         run: make wind-vendor-check
       - uses: ruby/setup-ruby@v1
@@ -28,9 +30,9 @@ jobs:
       - name: La doc de la stdlib est à jour
         run: ruby tools/airdoc.rb --check stdlib/*.air
       - name: Les exemples sont formatés
-        run: compiler/target/release/air fmt --check examples tests/programs
+        run: compiler/target/release/air fmt --check examples tests/programs wind/core.air
       - name: Linter (nommage et affichage officiel)
-        run: compiler/target/release/air lint examples stdlib packages selfhost
+        run: compiler/target/release/air lint examples stdlib packages selfhost wind/core.air
       - name: Auto-hébergement (outil de la chaîne écrit en AirLang)
         run: compiler/target/release/air run selfhost/airstats.air
       - name: Mémoire (ASan + UBSan, C généré par le compilateur Rust)
