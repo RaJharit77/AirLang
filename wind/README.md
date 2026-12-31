@@ -22,7 +22,7 @@ Vérifiez ensuite l’installation avec `gust doctor`. `gust install vX.Y.Z` ré
 
 ## Dépendances du projet
 
-`wind install-deps` installe tous les paquets déclarés dans `project.air`. `wind install-deps --all` installe en plus tous les paquets AirLang embarqués (`csv`, `json`, `mathx` et `stringx`). Les commandes `wind packages`, `wind add` et `wind remove` gèrent les paquets un par un.
+`wind install-deps` installe tous les paquets déclarés dans `project.air`. `wind install-deps --all` installe en plus tous les paquets AirLang embarqués (`csv`, `json`, `mathx` et `stringx`) et peut être relancé sans dupliquer les entrées du manifeste. Les commandes `wind packages`, `wind add` et `wind remove` gèrent les paquets un par un.
 
 ## Architecture AirLang / Rust
 
