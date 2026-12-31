@@ -7,6 +7,13 @@ name = "air"
 version = "2.12.3"
 
 [[package]]
+name = "blast"
+version = "0.1.0"
+dependencies = [
+ "wind",
+]
+
+[[package]]
 name = "gust"
 version = "0.1.0"
 dependencies = [
