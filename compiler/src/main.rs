@@ -15,11 +15,11 @@ use std::fs;
 use std::path::{Path, PathBuf};
 use std::process::exit;
 
-use airc::ast::{self, NodeData, unwrap_export};
+use airc::ast::{NodeData, unwrap_export};
 use airc::driver;
 use airc::errors::AirError;
 use airc::pkg;
-use airc::{is_source_file, SOURCE_EXTS};
+use airc::is_source_file;
 
 fn main() {
     let args: Vec<String> = env::args().skip(1).collect();
