@@ -6,7 +6,7 @@ trait Named
 end
 
 blueprint Product implements Named
-    name: String
+    name:  String
     price: Float
 
     fun label() -> String

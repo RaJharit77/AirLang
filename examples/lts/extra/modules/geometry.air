@@ -5,7 +5,7 @@ export fun circle_area(radius: Float) -> Float
 end
 
 export blueprint Rectangle
-    width: Int = 1
+    width:  Int = 1
     height: Int = 1
 
     fun area() -> Int

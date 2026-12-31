@@ -1,7 +1,7 @@
 import io
 
 blueprint Product
-    name: String
+    name:  String
     price: Float
 
     fun total(quantity: Int) -> Float

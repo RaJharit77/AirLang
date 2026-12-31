@@ -4,6 +4,9 @@
 
 ### Added
 
+- Politique **AirLang LTS** dans `docs/lts.md`, sans changement de syntaxe 1.x.
+- Guide de lisibilité et exemples LTS simple, moyen, complexe et annexe avec sorties attendues.
+- Harness `cargo test -p air --test lts_examples`, cible `make test-lts` et vérification CI.
 - Nouveau gestionnaire de dépendances `wind` avec repli natif sans CLI `air`.
 - Nouvel installateur multiplateforme `gust` avec `install`, `update`, `fix`, `path` et `doctor`.
 - `wind install-deps --all` installe tous les paquets AirLang embarqués en plus des dépendances de `project.air`.
