@@ -94,5 +94,18 @@ air lint examples        # un dossier ou des fichiers ; code 1 s'il y a des aver
 | Blueprints et traits | `PascalCase` | `UserAccount` |
 | Constantes | `UPPER_SNAKE_CASE` | `MAX_SIZE` |
 
+## Installateurs de dépendances
+
+`wind` gère les paquets obligatoires de `[packages]` ; `blast` gère les paquets optionnels de `[optional]`.
+
+```bash
+blast packages
+blast add mathx
+blast install-deps
+blast remove mathx
+```
+
+Les deux outils copient les modules dans `air_modules/`. `blast` ne nécessite pas le compilateur `air` et préserve un paquet obligatoire lors de la suppression d’une entrée optionnelle.
+
 L'affichage officiel est `output` : le linter signale `echo`, `print` et `println`, qui restent
 acceptés par le compilateur. `write` (sans saut de ligne) n'est pas signalé.

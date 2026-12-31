@@ -4,6 +4,8 @@
 
 ### Added
 
+- Nouveau second installateur `blast` pour les paquets optionnels de `[optional]`, avec repli Rust natif.
+- `blast packages`, `blast add`, `blast remove` et `blast install-deps`, avec préservation des paquets `[packages]`.
 - Politique **AirLang LTS** dans `docs/lts.md`, sans changement de syntaxe 1.x.
 - Guide de lisibilité et exemples LTS simple, moyen, complexe et annexe avec sorties attendues.
 - Harness `cargo test -p air --test lts_examples`, cible `make test-lts` et vérification CI.
@@ -27,8 +29,8 @@
 
 - L’installation principale utilise `install.sh` ou `install.ps1` pour télécharger les binaires sans Git ni Rust ; les instructions `cargo install --git` ne sont plus recommandées aux utilisateurs.
 - `install.sh` ne compile plus automatiquement depuis un dossier local : la compilation reste réservée à l’option explicite `--from-source`.
-- Les archives de release et les installateurs embarquent `air`, `wind` et `gust` ensemble.
-- Le workspace Cargo compile et teste les trois binaires avec les profils de release centralisés.
+- Les archives de release et les installateurs embarquent `air`, `wind` et `gust`, avec `blast` lorsqu’il est disponible.
+- Le workspace Cargo compile et teste les quatre binaires avec les profils de release centralisés.
 
 ## 2.12.3
 
