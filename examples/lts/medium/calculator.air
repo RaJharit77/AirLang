@@ -1,0 +1,23 @@
+import io
+import math
+
+fun divide(a: Float, b: Float) -> Result[Float]
+    if b == 0.0
+        return Err("Division par zéro")
+    end
+    return Ok(a / b)
+end
+
+fun main()
+    match divide(10.0, 2.0)
+        Ok(value) => output "10 / 2 = {value}"
+        Err(message) => output message
+    end
+    match divide(1.0, 0.0)
+        Ok(value) => output value
+        Err(message) => output message
+    end
+    output "racine de 9 = {math.sqrt(9.0)}"
+end
+
+main()
