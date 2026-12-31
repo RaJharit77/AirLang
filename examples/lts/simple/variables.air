@@ -1,0 +1,17 @@
+import io
+
+fun main()
+    name: String = "AirLang"
+    count: Int = 2
+    count += 1
+    active = true
+
+    output "{name} : {count}"
+    if active
+        output "Syntaxe simple"
+    else
+        output "Syntaxe complexe"
+    end
+end
+
+main()

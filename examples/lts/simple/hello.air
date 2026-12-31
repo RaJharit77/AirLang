@@ -1,0 +1,11 @@
+import io
+
+fun main()
+    name = "Monde"
+    output "Bonjour, {name} !"
+    for i in 1..3
+        output "Itération {i}"
+    end
+end
+
+main()
