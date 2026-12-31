@@ -9,7 +9,8 @@ mkdir -p "$TMP/pkg/airlang-test/bin" "$TMP/pkg/airlang-test/stdlib" "$TMP/fakebi
 printf '#!/bin/sh\necho "air test"\n' > "$TMP/pkg/airlang-test/bin/air"
 printf '#!/bin/sh\necho "wind test"\n' > "$TMP/pkg/airlang-test/bin/wind"
 printf '#!/bin/sh\necho "gust test"\n' > "$TMP/pkg/airlang-test/bin/gust"
-chmod +x "$TMP/pkg/airlang-test/bin/air" "$TMP/pkg/airlang-test/bin/wind" "$TMP/pkg/airlang-test/bin/gust"
+printf '#!/bin/sh\necho "blast test"\n' > "$TMP/pkg/airlang-test/bin/blast"
+chmod +x "$TMP/pkg/airlang-test/bin/air" "$TMP/pkg/airlang-test/bin/wind" "$TMP/pkg/airlang-test/bin/gust" "$TMP/pkg/airlang-test/bin/blast"
 printf 'io test\n' > "$TMP/pkg/airlang-test/stdlib/io.air"
 tar -czf "$TMP/complete.tar.gz" -C "$TMP/pkg" airlang-test
 
@@ -44,6 +45,15 @@ test -f "$TMP/sdk/stdlib/io.air"
 test "$("$TMP/sdk/bin/air" version)" = "air test"
 test "$("$TMP/sdk/bin/wind" version)" = "wind test"
 test "$("$TMP/sdk/bin/gust" version)" = "gust test"
+test -x "$TMP/sdk/bin/blast"
+test "$("$TMP/sdk/bin/blast" version)" = "blast test"
+
+rm "$TMP/pkg/airlang-test/bin/blast"
+tar -czf "$TMP/without-blast.tar.gz" -C "$TMP/pkg" airlang-test
+rm -rf "$TMP/sdk"
+run_installer "$TMP/without-blast.tar.gz"
+test -x "$TMP/sdk/bin/air"
+test ! -e "$TMP/sdk/bin/blast"
 
 rm "$TMP/pkg/airlang-test/bin/wind"
 tar -czf "$TMP/incomplete.tar.gz" -C "$TMP/pkg" airlang-test
