@@ -18,6 +18,8 @@ AirLang LTS est une ligne de versions longue durée fondée sur la compatibilit�
 
 ## Contrôles attendus
 
+Les versions patch `2.12.x` conservent la syntaxe 1.x et passent les mêmes contrôles de non-régression.
+
 - Tests Rust du workspace et corpus de syntaxe.
 - Exécution des exemples simple, moyen, complexe et annexe.
 - Vérifications ASan/UBSan disponibles et compilation des archives de release.

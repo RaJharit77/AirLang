@@ -5,7 +5,7 @@
 
 use super::super::ast::*;
 use super::super::errors::AirError;
-use super::{c_string_literal, CCodegen, DeclAccess, GResult};
+use super::{c_string_literal, CCodegen, GResult};
 
 impl<'a> CCodegen<'a> {
     pub(super) fn expr(&mut self, node: &N) -> GResult<String> {
@@ -976,10 +976,10 @@ impl<'a> CCodegen<'a> {
     }
 
     fn match_expr(&mut self, node: &N) -> GResult<String> {
-        let (subject, cases, st, rt) = {
+        let (subject, cases, rt) = {
             let b = node.borrow();
             match &b.data {
-                NodeData::MatchExpr { subject, cases } => (subject.clone(), cases.clone(), b.ty.clone().unwrap(), b.ty.clone().unwrap()),
+                NodeData::MatchExpr { subject, cases } => (subject.clone(), cases.clone(), b.ty.clone().unwrap()),
                 _ => unreachable!(),
             }
         };

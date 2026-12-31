@@ -122,7 +122,6 @@ pub fn set_package_entry(raw: &str, name: &str, version: &str) -> String {
     }
     if in_packages && !entry_written && !version.is_empty() {
         out.push(format!("{name} = \"{version}\""));
-        entry_written = true;
     }
     if !section_seen && !version.is_empty() {
         out.push(String::new());

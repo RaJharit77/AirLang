@@ -30,6 +30,12 @@
 - Les archives de release et les installateurs embarquent `air`, `wind` et `gust` ensemble.
 - Le workspace Cargo compile et teste les trois binaires avec les profils de release centralisés.
 
+## 2.12.1
+
+**Stabilisation du compilateur et des exemples LTS**
+- Suppression des avertissements Rust restants dans le compilateur, sans changement de syntaxe.
+- Ajout d’un test qui vérifie le formatage de tous les exemples LTS.
+
 ## 2.12.0
 
 **Linter officiel et conventions de nommage**

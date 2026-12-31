@@ -5,7 +5,6 @@
 //! sont ajoutées au programme avant celles de l'importateur, et les accès `math.floor(...)`
 //! sont réécrits en appels directs.
 
-use std::cell::RefCell;
 use std::collections::{HashMap, HashSet};
 use std::path::{Path, PathBuf};
 use std::rc::Rc;
@@ -460,7 +459,7 @@ fn rewrite_access(n: &N, modules: &HashMap<String, Rc<Module>>, filename: &str, 
             let (callee, args, kwargs) = {
                 let b = n.borrow();
                 match &b.data {
-                    NodeData::MethodCall { method: m, args, kwargs, .. } => (
+                    NodeData::MethodCall { method: _m, args, kwargs, .. } => (
                         lookup(modules, &mod_name, &method, filename, source, line, column,
                                mod_name.chars().count() + method.chars().count() + 1)?,
                         args.clone(),

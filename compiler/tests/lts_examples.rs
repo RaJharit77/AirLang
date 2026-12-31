@@ -18,6 +18,23 @@ fn repo_path(relative: &str) -> PathBuf {
 }
 
 #[test]
+fn lts_examples_are_formatted() {
+    let output = Command::new(env!("CARGO_BIN_EXE_air"))
+        .arg("fmt")
+        .arg("--check")
+        .arg(repo_path("examples/lts"))
+        .current_dir(repo_path("."))
+        .output()
+        .expect("lancement du formateur AirLang");
+    assert!(
+        output.status.success(),
+        "les exemples LTS ne sont pas formatés :\n{}{}",
+        String::from_utf8_lossy(&output.stdout),
+        String::from_utf8_lossy(&output.stderr)
+    );
+}
+
+#[test]
 fn lts_examples_match_expected_output() {
     for relative in EXAMPLES {
         let path = repo_path(relative);
