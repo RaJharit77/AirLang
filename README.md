@@ -247,7 +247,7 @@ Les releases stables n’ont pas de date d’expiration et n’imposent pas de m
 - [Guide de lisibilité](docs/style-guide.md) — conventions de code simples et lisibles
 - [Spécification](docs/spec.md) · [Référence de la stdlib](docs/stdlib/)
 - [Ce qui différencie AirLang](docs/differentiation.md) · [Propositions d'évolution](docs/propositions.md)
-- [Audit et feuille de route](ROADMAP.md) · [AirLang LTS](docs/lts.md) · [Stabilité et cycle de vie](docs/stability.md) · [Journal des changements](CHANGELOG.md)
+- [Audit et feuille de route](ROADMAP.md) · [AirLang LTS](docs/lts.md) · [Stabilité et cycle de vie](docs/stability.md) · [Checklist de release](docs/release-checklist.md) · [Journal des changements](CHANGELOG.md)
 - [Mise à jour automatique du site](docs/website-sync.md)
 - [Code de conduite](CODE_OF_CONDUCT.md) · [Politique de sécurité](SECURITY.md)
 
