@@ -571,7 +571,7 @@ impl<'a> CCodegen<'a> {
 
     // ── Traits comme types de valeur : (objet, table de méthodes) ──────────────
 
-    fn trait_sig(&mut self, tr: &N, m: &N, name: &str) -> GResult<String> {
+    fn trait_sig(&mut self, _tr: &N, m: &N, name: &str) -> GResult<String> {
         let mb = m.borrow();
         let mfd = mb.fun_data();
         let mut params = vec!["void* self".to_string()];
