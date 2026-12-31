@@ -432,7 +432,7 @@ pub struct Program {
 /// Tous les enfants nœuds d'un nœud (y compris les champs des Param/Field imbriqués).
 pub fn children(node: &Node) -> Vec<N> {
     let mut out: Vec<N> = Vec::new();
-    let mut push = |n: &Option<N>, out: &mut Vec<N>| {
+    let push = |n: &Option<N>, out: &mut Vec<N>| {
         if let Some(n) = n {
             out.push(n.clone());
         }
@@ -572,7 +572,6 @@ pub fn children(node: &Node) -> Vec<N> {
         | NodeData::BoolLiteral(_)
         | NodeData::NullLiteral
         | NodeData::Identifier(_)
-        | NodeData::VarDecl { value: None, type_ann: None, .. }
         | NodeData::ImportDecl { .. }
         | NodeData::Break
         | NodeData::Continue
