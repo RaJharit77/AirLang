@@ -1,10 +1,10 @@
 # wind
 
-`wind` installe le SDK AirLang et gère les paquets d’un projet. Il ne dépend d’aucun crate Rust tiers.
+`wind` installe les dépendances d’un projet AirLang et ne dépend d’aucun crate Rust tiers. L’installation multiplateforme du SDK est assurée par [`gust`](../gust/).
 
-## Installation
+## Installation du SDK
 
-`wind` est inclus dans l’archive AirLang. Installez le SDK sans Git ni Rust :
+Les scripts installent `air`, `wind` et `gust` sans Git ni Rust :
 
 ```bash
 # Linux et macOS
@@ -16,9 +16,13 @@ curl -fsSL https://raw.githubusercontent.com/RaJharit77/AirLang/main/install.sh 
 iwr https://raw.githubusercontent.com/RaJharit77/AirLang/main/install.ps1 | iex
 ```
 
-Vérifiez ensuite l’installation avec `wind doctor`. `wind install vX.Y.Z` réinstalle une version précise et `wind update` effectue une mise à jour explicite. L’archive couvre Linux x86_64/AArch64, macOS Intel/Apple Silicon et Windows x86_64.
+Vérifiez ensuite l’installation avec `gust doctor`. `gust install vX.Y.Z` réinstalle une version précise et `gust update` effectue une mise à jour explicite. L’archive couvre Linux x86_64/AArch64, macOS Intel/Apple Silicon et Windows x86_64.
 
-L’installation du SDK, la détection de plateforme et les opérations système restent dans le moteur Rust. `AIRLANG_HOME` permet de choisir un autre dossier que `~/.airlang`.
+`AIRLANG_HOME` permet de choisir un autre dossier que `~/.airlang`.
+
+## Dépendances du projet
+
+`wind install-deps` installe tous les paquets déclarés dans `project.air`. Les commandes `wind packages`, `wind add` et `wind remove` gèrent les paquets un par un.
 
 ## Architecture AirLang / Rust
 
@@ -40,7 +44,7 @@ wind remove json
 wind install-deps
 ```
 
-La répartition est approximative, pas une égalité exacte de lignes. Sur cette branche, le cœur et les paquets AirLang représentent 838 lignes contre 1 153 lignes de sources Rust dans `wind/src`, soit **42 % AirLang / 58 % Rust**. Les sources vendored sont incluses dans cette mesure ; le cœur seul ne représente pas la moitié du code.
+La répartition est approximative, pas une égalité exacte de lignes. Sur cette branche, le cœur et les paquets AirLang représentent 838 lignes contre 1 174 lignes de sources Rust dans `wind/src`, soit **42 % AirLang / 58 % Rust**. Les sources vendored sont incluses dans cette mesure ; le cœur seul ne représente pas la moitié du code.
 
 ## Vérifications
 

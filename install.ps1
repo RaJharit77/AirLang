@@ -10,7 +10,7 @@
 # Compilation depuis les sources (contributeurs, git + Rust requis) :
 #   & ([scriptblock]::Create((iwr https://raw.githubusercontent.com/RaJharit77/AirLang/main/install.ps1))) -FromSource
 #
-# Installation dans %USERPROFILE%\.airlang : bin\air.exe + bin\wind.exe + runtime\ + stdlib\ + packages\,
+# Installation dans %USERPROFILE%\.airlang : bin\air.exe + bin\wind.exe + bin\gust.exe + runtime\ + stdlib\ + packages\,
 # puis ajout du dossier bin au PATH utilisateur.
 param([switch]$FromSource)
 $ErrorActionPreference = "Stop"
@@ -21,11 +21,14 @@ $Dest = Join-Path $env:USERPROFILE ".airlang"
 function Add-Layout($src) {
     $air = Join-Path $src "bin\air.exe"
     $wind = Join-Path $src "bin\wind.exe"
+    $gust = Join-Path $src "bin\gust.exe"
     if (-not (Test-Path $air)) { throw "Binaire air introuvable dans $src." }
     if (-not (Test-Path $wind)) { throw "Archive incomplète : binaire wind introuvable dans $src." }
+    if (-not (Test-Path $gust)) { throw "Archive incomplète : binaire gust introuvable dans $src." }
     New-Item -ItemType Directory -Force -Path (Join-Path $Dest "bin") | Out-Null
     Copy-Item $air (Join-Path $Dest "bin\air.exe") -Force
     Copy-Item $wind (Join-Path $Dest "bin\wind.exe") -Force
+    Copy-Item $gust (Join-Path $Dest "bin\gust.exe") -Force
     foreach ($d in @("runtime", "stdlib", "packages", "editors")) {
         $from = Join-Path $src $d
         if (Test-Path $from) {
@@ -80,6 +83,7 @@ if (-not $installed) {
     New-Item -ItemType Directory -Force -Path (Join-Path $pkg "bin") | Out-Null
     Copy-Item (Join-Path $src "compiler\target\release\air.exe") (Join-Path $pkg "bin\")
     Copy-Item (Join-Path $src "compiler\target\release\wind.exe") (Join-Path $pkg "bin\")
+    Copy-Item (Join-Path $src "compiler\target\release\gust.exe") (Join-Path $pkg "bin\")
     Copy-Item -Recurse (Join-Path $src "runtime") (Join-Path $pkg "runtime")
     Copy-Item -Recurse (Join-Path $src "stdlib") (Join-Path $pkg "stdlib")
     Copy-Item -Recurse (Join-Path $src "packages") (Join-Path $pkg "packages")

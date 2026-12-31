@@ -1,12 +1,13 @@
 # AirLang — raccourcis de développement.   make help
 PY ?= python3
 
-.PHONY: help test test-py test-rust test-ruby air wind wind-vendor-check bench docs docs-check fmt fmt-check lint sanitize clean
+.PHONY: help test test-py test-rust test-ruby air wind gust wind-vendor-check bench docs docs-check fmt fmt-check lint sanitize clean
 
 help:
 	@echo "make test        tous les tests (Python, Rust, Ruby)"
-	@echo "make air         compile les CLI Rust (air et wind)"
+	@echo "make air         compile les CLI Rust (air, wind et gust)"
 	@echo "make wind        compile uniquement le gestionnaire wind"
+	@echo "make gust        compile uniquement l’installateur gust"
 	@echo "make wind-vendor-check vérifie les sources AirLang vendored"
 	@echo "make docs        régénère docs/stdlib/*.md (Ruby)"
 	@echo "make fmt         formate les .air (examples, tests/programs, tests/syntax)"
@@ -30,6 +31,9 @@ air:
 
 wind:
 	cargo build --release -p wind --quiet
+
+gust:
+	cargo build --release -p gust --quiet
 
 wind-vendor-check:
 	@for name in csv json mathx stringx; do \

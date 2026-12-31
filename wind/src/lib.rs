@@ -335,13 +335,14 @@ fn stage_layout(source: &Path, staging: &Path) -> Result<(), String> {
     let staging_bin = staging.join("bin");
     fs::create_dir_all(&staging_bin)
         .map_err(|error| format!("impossible de créer {} : {error}", staging_bin.display()))?;
-    fs::copy(&air, air_executable(staging))
-        .map_err(|error| format!("impossible de copier air : {error}"))?;
-    let wind = source.join("bin").join(if cfg!(windows) { "wind.exe" } else { "wind" });
-    if wind.is_file() {
-        let destination = staging.join("bin").join(if cfg!(windows) { "wind.exe" } else { "wind" });
-        fs::copy(wind, destination)
-            .map_err(|error| format!("impossible de copier wind : {error}"))?;
+    for tool in ["air", "wind", "gust"] {
+        let file_name = if cfg!(windows) { format!("{tool}.exe") } else { tool.to_string() };
+        let source_binary = source.join("bin").join(&file_name);
+        if !source_binary.is_file() {
+            return Err(format!("binaire {tool} introuvable dans {}", source.display()));
+        }
+        fs::copy(source_binary, staging_bin.join(file_name))
+            .map_err(|error| format!("impossible de copier {tool} : {error}"))?;
     }
     for directory in LAYOUT_DIRECTORIES {
         let source_directory = source.join(directory);
@@ -508,7 +509,7 @@ mod tests {
     }
 
     #[test]
-    fn copies_complete_layout_and_optional_wind() {
+    fn copies_complete_layout() {
         let base = unique_path("wind-layout-test");
         let source = base.join("source");
         let destination = base.join("destination");
@@ -518,13 +519,33 @@ mod tests {
         fs::create_dir_all(source.join("packages")).unwrap();
         fs::write(source.join("bin").join(if cfg!(windows) { "air.exe" } else { "air" }), "air").unwrap();
         fs::write(source.join("bin").join(if cfg!(windows) { "wind.exe" } else { "wind" }), "wind").unwrap();
+        fs::write(source.join("bin").join(if cfg!(windows) { "gust.exe" } else { "gust" }), "gust").unwrap();
         fs::write(source.join("runtime/air_runtime.h"), "runtime").unwrap();
         fs::write(source.join("runtime/air_runtime.c"), "runtime").unwrap();
         fs::write(source.join("runtime/air_stdlib.c"), "stdlib").unwrap();
         stage_layout(&source, &destination).unwrap();
         assert!(air_executable(&destination).is_file());
         assert!(destination.join("bin").join(if cfg!(windows) { "wind.exe" } else { "wind" }).is_file());
+        assert!(destination.join("bin").join(if cfg!(windows) { "gust.exe" } else { "gust" }).is_file());
         assert_eq!(fs::read_to_string(destination.join("runtime/air_runtime.h")).unwrap(), "runtime");
+        let _ = fs::remove_dir_all(base);
+    }
+
+    #[test]
+    fn rejects_layout_without_gust() {
+        let base = unique_path("wind-missing-gust-test");
+        let source = base.join("source");
+        fs::create_dir_all(source.join("bin")).unwrap();
+        fs::create_dir_all(source.join("runtime")).unwrap();
+        fs::create_dir_all(source.join("stdlib")).unwrap();
+        fs::create_dir_all(source.join("packages")).unwrap();
+        fs::write(source.join("bin").join(if cfg!(windows) { "air.exe" } else { "air" }), "air").unwrap();
+        fs::write(source.join("bin").join(if cfg!(windows) { "wind.exe" } else { "wind" }), "wind").unwrap();
+        fs::write(source.join("runtime/air_runtime.h"), "runtime").unwrap();
+        fs::write(source.join("runtime/air_runtime.c"), "runtime").unwrap();
+        fs::write(source.join("runtime/air_stdlib.c"), "stdlib").unwrap();
+        let error = stage_layout(&source, &base.join("destination")).unwrap_err();
+        assert!(error.contains("gust"), "erreur inattendue : {error}");
         let _ = fs::remove_dir_all(base);
     }
 

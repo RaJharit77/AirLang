@@ -4,8 +4,9 @@
 
 ### Added
 
-- Nouveau gestionnaire `wind`, installable avec `cargo install --git https://github.com/RaJharit77/AirLang wind`.
-- Commandes `wind install`, `wind update`, `wind path`, `wind doctor` et gestion des paquets avec repli natif sans CLI `air`.
+- Nouveau gestionnaire de dépendances `wind` avec repli natif sans CLI `air`.
+- Nouvel installateur multiplateforme `gust` avec `install`, `update`, `path` et `doctor`.
+- Commandes `wind path`, `wind doctor` et gestion des paquets ; `wind install` et `wind update` restent des compatibilités vers le SDK.
 - Cœur de gestion des paquets écrit en AirLang dans `wind/core.air`, exécuté par `wind` lorsqu’un compilateur est disponible.
 - Nouvelles fonctions stdlib `io.mkdir` et `io.getenv`, utilisées par le cœur AirLang de `wind`.
 - Sources AirLang `csv`, `json`, `mathx` et `stringx` vendored dans `wind/air/` et embarquées dans le binaire, avec contrôle CI de synchronisation.
@@ -22,8 +23,8 @@
 
 - L’installation principale utilise `install.sh` ou `install.ps1` pour télécharger les binaires sans Git ni Rust ; les instructions `cargo install --git` ne sont plus recommandées aux utilisateurs.
 - `install.sh` ne compile plus automatiquement depuis un dossier local : la compilation reste réservée à l’option explicite `--from-source`.
-- Les archives de release et les installateurs embarquent `air` et `wind` ensemble.
-- Le workspace Cargo compile et teste les deux binaires avec les profils de release centralisés.
+- Les archives de release et les installateurs embarquent `air`, `wind` et `gust` ensemble.
+- Le workspace Cargo compile et teste les trois binaires avec les profils de release centralisés.
 
 ## 2.12.0
 

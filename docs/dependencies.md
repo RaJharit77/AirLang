@@ -2,13 +2,14 @@
 
 Cette page distingue les dépendances réellement utilisées des fonctionnalités qui restent à implémenter.
 
-## Compilateur et `wind`
+## Compilateur, `wind` et `gust`
 
 - Le compilateur Rust utilise la bibliothèque standard Rust, sans crate tierce.
 - La génération de programmes natifs nécessite un compilateur C (`gcc`, `clang` ou MinGW-w64), la bibliothèque mathématique système `libm` et, sous Unix, `pthread` pour le module de concurrence.
-- `wind` utilise uniquement la bibliothèque standard Rust, sans crate tierce, pour l’installation du SDK et le repli natif de gestion des paquets.
+- `wind` utilise uniquement la bibliothèque standard Rust, sans crate tierce, pour le repli natif de gestion des paquets ; `gust` réutilise ce moteur pour installer le SDK multiplateforme.
+- `wind install-deps` installe les paquets déclarés dans `project.air`.
 - Lorsque `air` est disponible, `wind` exécute aussi son cœur de paquets `wind/core.air` en AirLang ; ce chemin utilise les modules standard `io` et ne demande aucune dépendance externe.
-- Le téléchargement par `wind` nécessite `curl`, `wget` ou PowerShell, ainsi que `tar` ou l’archiveur natif du système.
+- Le téléchargement par `gust` nécessite `curl`, `wget` ou PowerShell, ainsi que `tar` ou l’archiveur natif du système.
 
 ## Réseau et HTTP
 

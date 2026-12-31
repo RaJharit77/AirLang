@@ -6,16 +6,17 @@ AirLang ne doit pas dépendre d’une date d’expiration ou d’une mise à jou
 
 - La version du compilateur est définie dans `compiler/Cargo.toml` et documentée dans `CHANGELOG.md`.
 - Les tags GitHub `vX.Y.Z` sont la référence des releases publiques.
-- `install.sh` (Linux/macOS) et `install.ps1` (Windows) téléchargent les binaires précompilés sans Git, Rust ni clone du dépôt ; `wind` est inclus dans l’archive.
-- `wind install` utilise la release la plus récente.
-- `wind install vX.Y.Z` conserve la possibilité d’installer une version précise, sans dépendre d’une mise à jour automatique.
-- `wind update` est explicite : il ne modifie pas l’installation pendant l’exécution d’un programme.
+- `install.sh` (Linux/macOS) et `install.ps1` (Windows) téléchargent les binaires précompilés sans Git, Rust ni clone du dépôt ; `air`, `wind` et `gust` sont inclus dans l’archive.
+- `gust install` utilise la release la plus récente.
+- `gust install vX.Y.Z` conserve la possibilité d’installer une version précise, sans dépendre d’une mise à jour automatique.
+- `gust update` est explicite : il ne modifie pas l’installation pendant l’exécution d’un programme.
+- `wind install-deps` installe les dépendances déclarées dans `project.air`.
 
 Les archives publiées couvrent Linux x86_64 et AArch64, macOS Intel et Apple Silicon, ainsi que Windows x86_64. Une cible absente doit produire une erreur claire et proposer la compilation depuis les sources, jamais un téléchargement deviné.
 
 ## Contrôles de release
 
-Chaque release doit passer les tests Rust du workspace, le corpus de programmes sous GC stress, les vérifications ASan/UBSan disponibles et la compilation des cinq archives. Les binaires `air` et `wind` sont empaquetés ensemble pour éviter qu’une installation contienne un compilateur et un gestionnaire de versions incompatibles.
+Chaque release doit passer les tests Rust du workspace, le corpus de programmes sous GC stress, les vérifications ASan/UBSan disponibles et la compilation des cinq archives. Les binaires `air`, `wind` et `gust` sont empaquetés ensemble pour éviter qu’une installation contienne un compilateur, un gestionnaire de dépendances et un installateur incompatibles.
 
 Le site `AirLang-Website` synchronise les tags, releases, guides et commandes d’installation depuis ce dépôt. Les versions affichées par le site, le README et le changelog doivent donc être vérifiées ensemble avant une communication publique.
 

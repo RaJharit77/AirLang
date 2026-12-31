@@ -12,6 +12,7 @@ on:
       - ".cargo/config.toml"
       - "compiler/**"
       - "wind/**"
+      - "gust/**"
       - "runtime/**"
       - "stdlib/**"
       - "packages/**"
@@ -89,7 +90,7 @@ jobs:
         with:
           targets: ${{ matrix.targets }}
 
-      - name: Compiler air et wind en mode release
+      - name: Compiler air, wind et gust en mode release
         working-directory: compiler
         shell: bash
         run: |
@@ -122,9 +123,9 @@ jobs:
             dir="airlang-$name"
             mkdir -p "dist/$dir/bin"
             if [ -n "$t" ]; then
-              cp "compiler/target/$t/release/air" "compiler/target/$t/release/wind" "dist/$dir/bin/"
+              cp "compiler/target/$t/release/air" "compiler/target/$t/release/wind" "compiler/target/$t/release/gust" "dist/$dir/bin/"
             else
-              cp compiler/target/release/air compiler/target/release/wind "dist/$dir/bin/"
+              cp compiler/target/release/air compiler/target/release/wind compiler/target/release/gust "dist/$dir/bin/"
             fi
             cp -r runtime stdlib packages editors "dist/$dir/"
             tar -czf "dist/airlang-$name.tar.gz" -C dist "$dir"
@@ -137,7 +138,7 @@ jobs:
         run: |
           $dir = "airlang-${{ matrix.name }}"
           New-Item -ItemType Directory -Force -Path "dist/$dir/bin" | Out-Null
-          Copy-Item -Path "compiler/target/release/air.exe", "compiler/target/release/wind.exe" -Destination "dist/$dir/bin/"
+          Copy-Item -Path "compiler/target/release/air.exe", "compiler/target/release/wind.exe", "compiler/target/release/gust.exe" -Destination "dist/$dir/bin/"
           Copy-Item -Recurse runtime, stdlib, packages, editors "dist/$dir/"
           Compress-Archive -Path "dist/$dir" -DestinationPath "dist/airlang-${{ matrix.name }}.zip"
 

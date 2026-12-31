@@ -1,0 +1,9 @@
+[package]
+name = "gust"
+version = "0.1.0"
+edition = "2021"
+description = "Installe AirLang sur Linux, macOS et Windows"
+license = "MIT"
+
+[dependencies]
+wind = { path = "../wind" }

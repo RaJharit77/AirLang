@@ -6,8 +6,8 @@ use wind::{air_program, current_target, installation_root, install, packages, ru
 const HELP: &str = "wind — installation et gestion d'AirLang
 
 Usage :
-  wind install [version]       installe la dernière release ou une version exacte
-  wind update [version]        met à jour l'installation AirLang
+  wind install [version]       compatibilité SDK : préférez `gust install`
+  wind update [version]        compatibilité SDK : préférez `gust update`
   wind path                    affiche le dossier d'installation
   wind doctor                  vérifie la plateforme et le binaire air
   wind packages                liste les paquets du projet
@@ -67,7 +67,7 @@ fn forward_air(args: &[&str]) -> i32 {
         }
         Err(error) => {
             eprintln!("Erreur : {error}");
-            eprintln!("Installez AirLang avec `wind install` ou vérifiez AIRLANG_HOME.");
+            eprintln!("Installez AirLang avec `gust install` ou vérifiez AIRLANG_HOME.");
             1
         }
     }
