@@ -1,0 +1,16 @@
+import io
+
+fun main()
+    numbers = [3, 1, 2]
+    numbers.append(4)
+    output numbers.sort()
+
+    words = ["air", "lang"]
+    output words.join("-")
+
+    ages = {"alice": 30}
+    ages["bob"] = 25
+    output ages.has("alice"), ages.has("zed"), len(ages)
+end
+
+main()
