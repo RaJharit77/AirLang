@@ -6,6 +6,7 @@ AirLang ne doit pas dépendre d’une date d’expiration ou d’une mise à jou
 
 - La version du compilateur est définie dans `compiler/Cargo.toml` et documentée dans `CHANGELOG.md`.
 - Les tags GitHub `vX.Y.Z` sont la référence des releases publiques.
+- `install.sh` (Linux/macOS) et `install.ps1` (Windows) téléchargent les binaires précompilés sans Git, Rust ni clone du dépôt ; `wind` est inclus dans l’archive.
 - `wind install` utilise la release la plus récente.
 - `wind install vX.Y.Z` conserve la possibilité d’installer une version précise, sans dépendre d’une mise à jour automatique.
 - `wind update` est explicite : il ne modifie pas l’installation pendant l’exécution d’un programme.

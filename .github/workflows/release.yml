@@ -15,6 +15,8 @@ on:
       - "runtime/**"
       - "stdlib/**"
       - "packages/**"
+      - "install.sh"
+      - "install.ps1"
   # Reconstruire et republier les archives d'un tag existant (ex. archives manquantes).
   workflow_dispatch:
     inputs:

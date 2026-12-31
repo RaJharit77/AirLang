@@ -16,25 +16,6 @@ version — **aucun clone git, aucun compilateur Rust, aucune dépendance de bui
 premier lancement) ; `wind` est fourni à côté pour gérer les versions. Seule exigence pour **compiler vos programmes** : gcc ou clang
 (Windows : MinGW-w64) — l'installation elle-même n'en a pas besoin.
 
-### Via wind (recommandé, tous OS)
-
-`wind` installe et met à jour AirLang depuis les archives de release, avec la même logique de versionnement que Cargo. Rust est nécessaire uniquement pour installer `wind` lui-même ; l’installation du SDK ne demande ni Rust ni Git.
-
-```bash
-cargo install --git https://github.com/RaJharit77/AirLang wind
-wind install
-```
-
-Pour rester sur une version précise ou mettre à jour explicitement :
-
-```bash
-wind install v2.12.0
-wind update
-wind doctor
-```
-
-`wind` utilise `curl` ou `wget` sous Linux/macOS, et PowerShell sous Windows, ainsi que `tar` ou l’archiveur natif du système. L’installation se fait dans `~/.airlang` (`%USERPROFILE%\.airlang` sous Windows), ou dans le dossier défini par `AIRLANG_HOME`.
-
 ### Linux et macOS
 
 ```bash
@@ -47,22 +28,25 @@ curl -fsSL https://raw.githubusercontent.com/RaJharit77/AirLang/main/install.sh 
 iwr https://raw.githubusercontent.com/RaJharit77/AirLang/main/install.ps1 | iex
 ```
 
-Le script installe `air`, `wind` et leur bibliothèque dans `~/.airlang` (Windows : `%USERPROFILE%\.airlang`),
-puis ajoute le binaire au PATH. Plateformes couvertes par les binaires précompilés : Linux
-x86_64/arm64, macOS Intel/Apple Silicon, Windows x86_64
+Le script installe `air`, `wind` et leur bibliothèque dans `~/.airlang` (`%USERPROFILE%\.airlang` sous Windows).
+Si l’installateur affiche une commande `export PATH`, ajoutez-la à votre shell pour utiliser `air` et `wind` directement.
+Plateformes couvertes : Linux x86_64/arm64, macOS Intel/Apple Silicon et Windows x86_64
 ([GitHub Releases](https://github.com/RaJharit77/AirLang/releases)).
 Si l'interface en ligne de commande `code` (VS Code) est détectée, l'extension AirLang
 (coloration syntaxique, snippets) est installée automatiquement — voir [Extension VS Code](#extension-vs-code).
 
-### Via cargo (binaire `air`, tous OS, façon Rust)
+### Mises à jour et versions
 
-Si Rust est installé (via [rustup](https://rustup.rs)), une commande suffit :
+`wind` est inclus dans l’installation. Pour vérifier l’installation, choisir une version précise ou mettre à jour :
 
 ```bash
-cargo install --git https://github.com/RaJharit77/AirLang air
+air version
+wind doctor
+wind install v2.12.0
+wind update
 ```
 
-Il est installé dans `~/.cargo/bin`, déjà présent dans le PATH.
+L’installation se fait dans `~/.airlang` (`%USERPROFILE%\.airlang` sous Windows), ou dans le dossier défini par `AIRLANG_HOME`.
 
 ### Archive manuelle (sans script, façon Go)
 
