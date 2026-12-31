@@ -44,9 +44,12 @@ air version
 gust doctor
 gust install v2.12.0
 gust update
+gust fix
 ```
 
-Pour installer les dépendances d’un projet, utilisez `wind install-deps`.
+Pour installer les dépendances d’un projet, utilisez `wind install-deps` ; avec `--all`, `wind` installe aussi tous les paquets AirLang embarqués.
+
+`gust fix` réinstalle la version détectée pour réparer un SDK incomplet ou corrompu.
 
 L’installation se fait dans `~/.airlang` (`%USERPROFILE%\.airlang` sous Windows), ou dans le dossier défini par `AIRLANG_HOME`.
 

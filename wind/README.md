@@ -22,7 +22,7 @@ Vérifiez ensuite l’installation avec `gust doctor`. `gust install vX.Y.Z` ré
 
 ## Dépendances du projet
 
-`wind install-deps` installe tous les paquets déclarés dans `project.air`. Les commandes `wind packages`, `wind add` et `wind remove` gèrent les paquets un par un.
+`wind install-deps` installe tous les paquets déclarés dans `project.air`. `wind install-deps --all` installe en plus tous les paquets AirLang embarqués (`csv`, `json`, `mathx` et `stringx`). Les commandes `wind packages`, `wind add` et `wind remove` gèrent les paquets un par un.
 
 ## Architecture AirLang / Rust
 
@@ -42,6 +42,7 @@ wind packages
 wind add json
 wind remove json
 wind install-deps
+wind install-deps --all
 ```
 
 La répartition est approximative, pas une égalité exacte de lignes. Sur cette branche, le cœur et les paquets AirLang représentent 838 lignes contre 1 174 lignes de sources Rust dans `wind/src`, soit **42 % AirLang / 58 % Rust**. Les sources vendored sont incluses dans cette mesure ; le cœur seul ne représente pas la moitié du code.

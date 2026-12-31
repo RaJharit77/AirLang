@@ -10,7 +10,8 @@ AirLang ne doit pas dépendre d’une date d’expiration ou d’une mise à jou
 - `gust install` utilise la release la plus récente.
 - `gust install vX.Y.Z` conserve la possibilité d’installer une version précise, sans dépendre d’une mise à jour automatique.
 - `gust update` est explicite : il ne modifie pas l’installation pendant l’exécution d’un programme.
-- `wind install-deps` installe les dépendances déclarées dans `project.air`.
+- `gust fix` réinstalle la version détectée pour réparer le SDK.
+- `wind install-deps` installe les dépendances déclarées dans `project.air` ; `--all` ajoute tous les paquets embarqués.
 
 Les archives publiées couvrent Linux x86_64 et AArch64, macOS Intel et Apple Silicon, ainsi que Windows x86_64. Une cible absente doit produire une erreur claire et proposer la compilation depuis les sources, jamais un téléchargement deviné.
 

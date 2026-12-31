@@ -349,6 +349,17 @@ pub fn install_all() -> Result<Vec<String>, String> {
     install_all_native()
 }
 
+pub fn install_all_embedded() -> Result<Vec<String>, String> {
+    let mut installed = install_all()?;
+    for package in EMBEDDED_PACKAGES {
+        if !installed.iter().any(|name| name == package.name) {
+            install_package(package.name)?;
+            installed.push(package.name.to_string());
+        }
+    }
+    Ok(installed)
+}
+
 fn install_all_native() -> Result<Vec<String>, String> {
     let manifest = load()?;
     let mut installed = Vec::new();

@@ -13,7 +13,7 @@ Usage :
   wind packages                liste les paquets du projet
   wind add <paquet>            installe un paquet dans le projet
   wind remove <paquet>         désinstalle un paquet du projet
-  wind install-deps            réinstalle les paquets de project.air
+  wind install-deps [--all]    réinstalle project.air ou tous les paquets embarqués
   wind version                 affiche la version de wind
   wind help                    affiche cette aide
 
@@ -121,8 +121,21 @@ fn remove_package(name: &str) -> i32 {
     }
 }
 
-fn install_dependencies() -> i32 {
-    match packages::install_all() {
+fn install_dependencies(args: &[String]) -> i32 {
+    let all = match args {
+        [] => false,
+        [flag] if flag == "--all" => true,
+        _ => {
+            eprintln!("Erreur : usage : wind install-deps [--all]");
+            return 2;
+        }
+    };
+    let result = if all {
+        packages::install_all_embedded()
+    } else {
+        packages::install_all()
+    };
+    match result {
         Ok(installed) => {
             if installed.is_empty() {
                 println!("Aucun paquet dans project.air ([packages] vide).");
@@ -204,7 +217,7 @@ fn main() {
                 remove_package(&args[1])
             }
         }
-        Some("install-deps") => install_dependencies(),
+        Some("install-deps") => install_dependencies(&args[1..]),
         Some(other) => {
             eprintln!("Erreur : commande inconnue `{other}`\n  = aide : `wind help`");
             2

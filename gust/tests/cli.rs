@@ -32,6 +32,7 @@ fn version_and_help_are_available() {
     assert!(output.status.success());
     let stdout = String::from_utf8_lossy(&output.stdout);
     assert!(stdout.contains("gust install"));
+    assert!(stdout.contains("gust fix"));
     assert!(stdout.contains("Linux x86_64/AArch64"));
     let _ = fs::remove_dir_all(home);
 }
@@ -49,6 +50,11 @@ fn path_uses_airlang_home() {
 fn invalid_version_is_rejected_before_download() {
     let home = home();
     let output = run(&home, &["install", "../main"]);
+    assert_eq!(output.status.code(), Some(1));
+    let stderr = String::from_utf8_lossy(&output.stderr);
+    assert!(stderr.contains("tag de release invalide"), "{stderr}");
+
+    let output = run(&home, &["fix", "../main"]);
     assert_eq!(output.status.code(), Some(1));
     let stderr = String::from_utf8_lossy(&output.stderr);
     assert!(stderr.contains("tag de release invalide"), "{stderr}");

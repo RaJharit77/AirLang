@@ -5,7 +5,8 @@
 ### Added
 
 - Nouveau gestionnaire de dépendances `wind` avec repli natif sans CLI `air`.
-- Nouvel installateur multiplateforme `gust` avec `install`, `update`, `path` et `doctor`.
+- Nouvel installateur multiplateforme `gust` avec `install`, `update`, `fix`, `path` et `doctor`.
+- `wind install-deps --all` installe tous les paquets AirLang embarqués en plus des dépendances de `project.air`.
 - Commandes `wind path`, `wind doctor` et gestion des paquets ; `wind install` et `wind update` restent des compatibilités vers le SDK.
 - Cœur de gestion des paquets écrit en AirLang dans `wind/core.air`, exécuté par `wind` lorsqu’un compilateur est disponible.
 - Nouvelles fonctions stdlib `io.mkdir` et `io.getenv`, utilisées par le cœur AirLang de `wind`.

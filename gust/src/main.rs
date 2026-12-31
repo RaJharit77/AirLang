@@ -1,13 +1,15 @@
 use std::env;
-use std::process::{exit, Output};
+use std::path::Path;
+use std::process::{exit, Command, Output};
 
-use wind::{air_program, current_target, installation_root, install, run_air, InstallReport};
+use wind::{air_executable, air_program, current_target, installation_root, install, run_air, InstallReport};
 
 const HELP: &str = "gust — installation multiplateforme d'AirLang
 
 Usage :
   gust install [version]       installe la dernière release ou une version exacte
   gust update [version]        met à jour l'installation AirLang
+  gust fix [version]           répare le SDK avec la version installée ou celle indiquée
   gust path                    affiche le dossier d'installation
   gust doctor                  vérifie la plateforme et le binaire air
   gust version                 affiche la version de gust
@@ -44,6 +46,47 @@ fn install_command(args: &[String], command: &str) -> i32 {
         return 2;
     }
     match install(args.first().map(String::as_str)) {
+        Ok(report) => {
+            report_install(report);
+            0
+        }
+        Err(error) => {
+            eprintln!("Erreur : {error}");
+            1
+        }
+    }
+}
+
+fn installed_version(root: &Path) -> Option<String> {
+    let output = Command::new(air_executable(root)).arg("version").output().ok()?;
+    if !output.status.success() {
+        return None;
+    }
+    let stdout = String::from_utf8_lossy(&output.stdout);
+    let version = stdout.trim().strip_prefix("air ")?.trim();
+    if version.is_empty() || version.chars().any(char::is_whitespace) {
+        return None;
+    }
+    Some(format!("v{version}"))
+}
+
+fn fix_command(args: &[String]) -> i32 {
+    if args.len() > 1 {
+        eprintln!("Erreur : usage : gust fix [version]");
+        return 2;
+    }
+    let root = match installation_root() {
+        Ok(root) => root,
+        Err(error) => {
+            eprintln!("Erreur : {error}");
+            return 1;
+        }
+    };
+    let version = args
+        .first()
+        .cloned()
+        .or_else(|| installed_version(&root));
+    match install(version.as_deref()) {
         Ok(report) => {
             report_install(report);
             0
@@ -103,6 +146,7 @@ fn main() {
         }
         Some("install") => install_command(&args[1..], "install"),
         Some("update") => install_command(&args[1..], "update"),
+        Some("fix") => fix_command(&args[1..]),
         Some("path") => match installation_root() {
             Ok(root) => {
                 println!("{}", root.display());
