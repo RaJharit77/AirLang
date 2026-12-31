@@ -21,6 +21,8 @@ Les archives publiées couvrent Linux x86_64 et AArch64, macOS Intel et Apple Si
 
 Chaque release doit passer les tests Rust du workspace, le corpus de programmes sous GC stress, les vérifications ASan/UBSan disponibles et la compilation des cinq archives. Les binaires `air`, `wind` et `gust` sont empaquetés ensemble pour éviter qu’une installation contienne un compilateur, un gestionnaire de dépendances et un installateur incompatibles.
 
+La procédure détaillée est dans [Checklist de release](release-checklist.md).
+
 Le site `AirLang-Website` synchronise les tags, releases, guides et commandes d’installation depuis ce dépôt. Les versions affichées par le site, le README et le changelog doivent donc être vérifiées ensemble avant une communication publique.
 
 ## Chantiers encore ouverts
