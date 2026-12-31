@@ -57,17 +57,20 @@ fn install_command(args: &[String], command: &str) -> i32 {
     }
 }
 
-fn installed_version(root: &Path) -> Option<String> {
-    let output = Command::new(air_executable(root)).arg("version").output().ok()?;
-    if !output.status.success() {
-        return None;
-    }
-    let stdout = String::from_utf8_lossy(&output.stdout);
+fn parse_installed_version(stdout: &str) -> Option<String> {
     let version = stdout.trim().strip_prefix("air ")?.trim();
     if version.is_empty() || version.chars().any(char::is_whitespace) {
         return None;
     }
     Some(format!("v{version}"))
+}
+
+fn installed_version(root: &Path) -> Option<String> {
+    let output = Command::new(air_executable(root)).arg("version").output().ok()?;
+    if !output.status.success() {
+        return None;
+    }
+    parse_installed_version(&String::from_utf8_lossy(&output.stdout))
 }
 
 fn fix_command(args: &[String]) -> i32 {
@@ -164,4 +167,18 @@ fn main() {
         }
     };
     exit(code);
+}
+
+#[cfg(test)]
+mod tests {
+    use super::parse_installed_version;
+
+    #[test]
+    fn parses_only_a_single_air_version() {
+        assert_eq!(parse_installed_version("air 2.12.0\n"), Some("v2.12.0".to_string()));
+        assert_eq!(parse_installed_version("air 2.12.1\n"), Some("v2.12.1".to_string()));
+        assert_eq!(parse_installed_version("air \n"), None);
+        assert_eq!(parse_installed_version("air 2.12.0 extra\n"), None);
+        assert_eq!(parse_installed_version("wind 2.12.0\n"), None);
+    }
 }

@@ -96,6 +96,16 @@ fn embedded_packages_work_without_air() {
         assert!(directory.join(format!("air_modules/{name}.air")).is_file());
     }
 
+    let (code, _, error) = run_wind(&directory, &["install-deps", "--invalid"]);
+    assert_eq!(code, 2, "une option inconnue doit être refusée : {error}");
+    assert!(error.contains("usage : wind install-deps [--all]"), "{error}");
+
+    let manifest_before = fs::read_to_string(directory.join("project.air")).unwrap();
+    let (code, _, error) = run_wind(&directory, &["install-deps", "--all"]);
+    assert_eq!(code, 0, "la réinstallation --all doit être idempotente : {error}");
+    let manifest_after = fs::read_to_string(directory.join("project.air")).unwrap();
+    assert_eq!(manifest_after, manifest_before, "le manifeste a été dupliqué");
+
     let _ = fs::remove_dir_all(directory);
 }
 

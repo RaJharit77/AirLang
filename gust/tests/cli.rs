@@ -58,5 +58,10 @@ fn invalid_version_is_rejected_before_download() {
     assert_eq!(output.status.code(), Some(1));
     let stderr = String::from_utf8_lossy(&output.stderr);
     assert!(stderr.contains("tag de release invalide"), "{stderr}");
+
+    let output = run(&home, &["fix", "v2.12.1", "v2.12.2"]);
+    assert_eq!(output.status.code(), Some(2));
+    let stderr = String::from_utf8_lossy(&output.stderr);
+    assert!(stderr.contains("usage : gust fix [version]"), "{stderr}");
     let _ = fs::remove_dir_all(home);
 }
