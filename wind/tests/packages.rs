@@ -96,6 +96,10 @@ fn embedded_packages_work_without_air() {
         assert!(directory.join(format!("air_modules/{name}.air")).is_file());
     }
 
+    let (code, _, error) = run_wind(&directory, &["install-deps", "--invalid"]);
+    assert_eq!(code, 2, "une option inconnue doit être refusée : {error}");
+    assert!(error.contains("usage : wind install-deps [--all]"), "{error}");
+
     let _ = fs::remove_dir_all(directory);
 }
 
