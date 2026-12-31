@@ -65,6 +65,22 @@ Supprime un fichier. Retourne true si succès.
 io.delete("temp.txt")
 ```
 
+## `mkdir`
+
+```air
+fun mkdir(path: String) -> Bool
+```
+
+Crée un dossier s’il n’existe pas. Retourne true si le dossier est disponible.
+
+## `getenv`
+
+```air
+fun getenv(name: String) -> String
+```
+
+Lit une variable d’environnement, ou retourne une chaîne vide si elle est absente.
+
 ## `lines`
 
 ```air

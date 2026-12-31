@@ -47,6 +47,25 @@ bool air_io_delete(AirStr path) {
     return remove(path.data) == 0;
 }
 
+bool air_io_mkdir(AirStr path) {
+#ifdef _WIN32
+    if (CreateDirectoryA(path.data, NULL)) return true;
+    if (GetLastError() != ERROR_ALREADY_EXISTS) return false;
+    DWORD attributes = GetFileAttributesA(path.data);
+    return attributes != INVALID_FILE_ATTRIBUTES && (attributes & FILE_ATTRIBUTE_DIRECTORY);
+#else
+    if (mkdir(path.data, 0755) == 0) return true;
+    if (errno != EEXIST) return false;
+    struct stat info;
+    return stat(path.data, &info) == 0 && S_ISDIR(info.st_mode);
+#endif
+}
+
+AirStr air_io_getenv(AirStr name) {
+    const char* value = getenv(name.data);
+    return value ? air_str(value) : air_str("");
+}
+
 AirList* air_io_lines(AirStr path) {
     AirResult r = air_file_read(path);
     if (!r.is_ok) return air_list_new(sizeof(AirStr));

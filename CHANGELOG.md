@@ -5,7 +5,9 @@
 ### Added
 
 - Nouveau gestionnaire `wind`, installable avec `cargo install --git https://github.com/RaJharit77/AirLang wind`.
-- Commandes `wind install`, `wind update`, `wind path`, `wind doctor` et gestion native des paquets, sans dépendance à la CLI `air`.
+- Commandes `wind install`, `wind update`, `wind path`, `wind doctor` et gestion des paquets avec repli natif sans CLI `air`.
+- Cœur de gestion des paquets écrit en AirLang dans `wind/core.air`, exécuté par `wind` lorsqu’un compilateur est disponible.
+- Nouvelles fonctions stdlib `io.mkdir` et `io.getenv`, utilisées par le cœur AirLang de `wind`.
 - Sources AirLang `csv`, `json`, `mathx` et `stringx` vendored dans `wind/air/` et embarquées dans le binaire, avec contrôle CI de synchronisation.
 - Validation des archives SDK complètes avant remplacement et refus des destinations qui sont des fichiers ou des liens symboliques.
 - Installation depuis les archives pour Linux x86_64/AArch64, macOS Intel/Apple Silicon et Windows x86_64.

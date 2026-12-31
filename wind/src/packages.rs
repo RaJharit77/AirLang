@@ -1,5 +1,8 @@
 use std::fs;
 use std::path::{Path, PathBuf};
+use std::process::Command;
+
+use crate::{air_program, unique_path};
 
 pub struct EmbeddedPackage {
     pub name: &'static str,
@@ -203,13 +206,87 @@ pub fn list_builtin() -> Result<Vec<(String, String, bool)>, String> {
         .collect())
 }
 
-pub fn install_package(name: &str) -> Result<String, String> {
-    let package = EMBEDDED_PACKAGES
+fn embedded_package(name: &str) -> Result<&'static EmbeddedPackage, String> {
+    EMBEDDED_PACKAGES
         .iter()
         .find(|package| package.name == name)
         .ok_or_else(|| {
             format!("paquet `{name}` inconnu dans wind. Lancez `wind packages` pour la liste.")
-        })?;
+        })
+}
+
+fn valid_package_name(name: &str) -> bool {
+    !name.is_empty()
+        && name
+            .chars()
+            .all(|character| {
+                character.is_ascii_alphanumeric() || character == '_' || character == '-'
+            })
+}
+
+fn run_air_core(command: &str, name: &str, manifest: &Manifest) -> Result<Option<String>, String> {
+    let work = unique_path("wind-core");
+    let packages_directory = work.join("packages");
+    fs::create_dir_all(&packages_directory)
+        .map_err(|error| format!("impossible de préparer le cœur AirLang : {error}"))?;
+    let core = work.join("core.air");
+    let result = work.join("result.txt");
+    let prepared = (|| {
+        fs::write(&core, include_str!("../core.air"))
+            .map_err(|error| format!("impossible d'écrire le cœur AirLang : {error}"))?;
+        for package in EMBEDDED_PACKAGES {
+            fs::write(packages_directory.join(format!("{}.air", package.name)), package.source)
+                .map_err(|error| format!("impossible d'écrire le paquet {} : {error}", package.name))?;
+        }
+        Ok(())
+    })();
+    if let Err(error) = prepared {
+        let _ = fs::remove_dir_all(&work);
+        return Err(error);
+    }
+
+    let project_directory = manifest.path.parent().unwrap_or(Path::new("."));
+    let output = Command::new(air_program())
+        .arg("run")
+        .arg(&core)
+        .current_dir(project_directory)
+        .env("WIND_PACKAGES_DIR", &packages_directory)
+        .env("WIND_COMMAND", command)
+        .env("WIND_PACKAGE", name)
+        .env("WIND_RESULT_FILE", &result)
+        .output();
+    let mut core_result = match output {
+        Err(_) => Ok(None),
+        Ok(output) if !output.status.success() => Err(format!(
+            "le cœur AirLang a échoué :\n{}{}",
+            String::from_utf8_lossy(&output.stdout),
+            String::from_utf8_lossy(&output.stderr)
+        )),
+        Ok(_) if command == "add" => fs::read_to_string(&result)
+            .map(Some)
+            .map_err(|error| format!("impossible de lire le résultat du cœur AirLang : {error}")),
+        Ok(_) => Ok(Some(String::new())),
+    };
+    let _ = fs::remove_dir_all(&work);
+    if let Ok(Some(version)) = &core_result {
+        if command == "add" && version.is_empty() {
+            core_result = Err("le cœur AirLang n'a pas renvoyé de version".to_string());
+        }
+    }
+    core_result
+}
+
+pub fn install_package(name: &str) -> Result<String, String> {
+    embedded_package(name)?;
+    let manifest = load()?;
+    if let Some(version) = run_air_core("add", name, &manifest)? {
+        return Ok(version);
+    }
+    install_package_native(name)
+}
+
+fn install_package_native(name: &str) -> Result<String, String> {
+    let package = embedded_package(name)?;
     let manifest = load()?;
     let project_directory = manifest.path.parent().unwrap_or(Path::new("."));
     let modules = project_directory.join("air_modules");
@@ -228,6 +305,17 @@ pub fn install_package(name: &str) -> Result<String, String> {
 }
 
 pub fn remove_package(name: &str) -> Result<(), String> {
+    if !valid_package_name(name) {
+        return Err(format!("nom de paquet invalide : `{name}`"));
+    }
+    let manifest = load()?;
+    if run_air_core("remove", name, &manifest)?.is_some() {
+        return Ok(());
+    }
+    remove_package_native(name)
+}
+
+fn remove_package_native(name: &str) -> Result<(), String> {
     let manifest = load()?;
     let project_directory = manifest.path.parent().unwrap_or(Path::new("."));
     let destination = project_directory.join("air_modules").join(format!("{name}.air"));
@@ -245,9 +333,27 @@ pub fn remove_package(name: &str) -> Result<(), String> {
 
 pub fn install_all() -> Result<Vec<String>, String> {
     let manifest = load()?;
+    for (name, _) in &manifest.packages {
+        embedded_package(name)?;
+    }
+    if run_air_core("install-deps", "", &manifest)?.is_some() {
+        for (name, wanted) in &manifest.packages {
+            let package = embedded_package(name)?;
+            let version = package_version(package.source);
+            if !wanted.is_empty() && wanted != &version {
+                eprintln!("attention : {name} demandé en {wanted}, installé en {version}");
+            }
+        }
+        return Ok(manifest.packages.iter().map(|(name, _)| name.clone()).collect());
+    }
+    install_all_native()
+}
+
+fn install_all_native() -> Result<Vec<String>, String> {
+    let manifest = load()?;
     let mut installed = Vec::new();
     for (name, wanted) in &manifest.packages {
-        let version = install_package(name)?;
+        let version = install_package_native(name)?;
         if !wanted.is_empty() && wanted != &version {
             eprintln!("attention : {name} demandé en {wanted}, installé en {version}");
         }

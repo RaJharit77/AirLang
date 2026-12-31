@@ -32,6 +32,16 @@ export fun delete(path: String) -> Bool
     @native("air_io_delete")
 end
 
+## Crée un dossier s’il n’existe pas. Retourne true si le dossier est disponible.
+export fun mkdir(path: String) -> Bool
+    @native("air_io_mkdir")
+end
+
+## Lit une variable d’environnement, ou retourne une chaîne vide si elle est absente.
+export fun getenv(name: String) -> String
+    @native("air_io_getenv")
+end
+
 ## Retourne le contenu d'un fichier sous forme de liste de lignes.
 ## Exemple : for line in io.lines("data.txt") ... end
 export fun lines(path: String) -> List[String]
