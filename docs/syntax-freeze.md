@@ -1,5 +1,7 @@
 # Gel de la syntaxe — AirLang 1.0
 
+La politique de longue durée associée est documentée dans [AirLang LTS](lts.md).
+
 **Engagement de la 1.0** : tout programme valide qui compile avec AirLang 1.0 compilera avec toute version 1.x
 et gardera le même comportement (hors correction de bug de sécurité ou de mémoire). Ce qui casserait un
 programme valide n'arrive que dans une version 2.0 et est annoncé dans le CHANGELOG. Ce document dit ce qui est **figé**, ce qui est **provisoire** et ce qui est **absent**.
