@@ -1,0 +1,9 @@
+[package]
+name = "blast"
+version = "0.1.0"
+edition = "2021"
+description = "Installe les paquets AirLang optionnels d’un projet"
+license = "MIT"
+
+[dependencies]
+wind = { path = "../wind" }

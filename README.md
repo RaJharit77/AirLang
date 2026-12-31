@@ -28,7 +28,7 @@ curl -fsSL https://raw.githubusercontent.com/RaJharit77/AirLang/main/install.sh 
 iwr https://raw.githubusercontent.com/RaJharit77/AirLang/main/install.ps1 | iex
 ```
 
-Le script installe `air`, `wind`, `gust` et leur bibliothèque dans `~/.airlang` (`%USERPROFILE%\.airlang` sous Windows).
+Le script installe `air`, `wind`, `gust` et, lorsqu’il est disponible, `blast` dans `~/.airlang` (`%USERPROFILE%\.airlang` sous Windows).
 Si l’installateur affiche une commande `export PATH`, ajoutez-la à votre shell pour utiliser les commandes directement.
 Plateformes couvertes : Linux x86_64/arm64, macOS Intel/Apple Silicon et Windows x86_64
 ([GitHub Releases](https://github.com/RaJharit77/AirLang/releases)).
@@ -63,7 +63,7 @@ Téléchargez l'archive de votre plateforme depuis
 export PATH="$PWD/airlang-linux-x86_64/bin:$PATH"
 ```
 
-Le dossier contient `air`, `wind`, `gust` ainsi que `runtime/`, `stdlib/` et `packages/` ; gardez-les ensemble
+Le dossier contient `air`, `wind`, `gust`, `blast` lorsqu’il est disponible, ainsi que `runtime/`, `stdlib/` et `packages/` ; gardez-les ensemble
 (ou laissez `air` extraire ce qu'il faut dans `~/.airlang` automatiquement).
 
 ### Compiler depuis les sources (contributeurs, sur demande)
@@ -149,6 +149,17 @@ wind remove mathx
 wind install-deps
 ```
 
+Pour les dépendances optionnelles, `blast` utilise une section `[optional]` distincte de `[packages]` :
+
+```bash
+blast packages
+blast add mathx
+blast install-deps
+blast remove mathx
+```
+
+`blast` est natif Rust et ne modifie pas les paquets obligatoires. Consultez [`blast/README.md`](blast/README.md) pour le format du manifeste.
+
 Paquets intégrés en 2.3 (écrits en AirLang, sans dépendance externe) :
 
 | Paquet | Contenu |
@@ -226,6 +237,7 @@ Référence complète et vérifiée par les tests : [docs/spec.md](docs/spec.md)
 |---|---|---|
 | compilateur (`compiler/src/airc/`) | Rust | lexer → parser → vérificateur de types → génération de C |
 | gestionnaire de dépendances (`wind/`) | Rust + AirLang | cœur de paquets en AirLang et repli Rust natif |
+| installateur optionnel (`blast/`) | Rust | paquets de `[optional]` dans `project.air` |
 | installateur multiplateforme (`gust/`) | Rust | installation et mise à jour du SDK depuis les releases |
 | référence Python (`legacy/python/compiler/`) | Python | référence historique (1.x), mêmes garanties d'erreurs |
 | runtime (`runtime/`) | C | chaînes, listes, maps, GC, sockets TCP et HTTP/1.0 |
@@ -257,6 +269,7 @@ Les releases stables n’ont pas de date d’expiration et n’imposent pas de m
 compiler/          compilateur Rust + CLI `air` (run, build, check, emit-c, test, fmt, version, add)
 wind/              gestionnaire de dépendances `wind`, cœur AirLang et paquets vendored
 gust/              installateur multiplateforme `gust`
+blast/             second installateur Rust pour les paquets `[optional]`
 benchmarks/        benchmark reproductible et mesures de performance
 legacy/python/     compilateur Python de référence (1.x) et sa suite de tests ; airc.py est son point d'entrée
 runtime/           runtime C lié à chaque binaire (chaînes, listes, maps, GC, erreurs)

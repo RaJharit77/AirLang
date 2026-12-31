@@ -1,6 +1,6 @@
 # wind
 
-`wind` installe les dépendances d’un projet AirLang et ne dépend d’aucun crate Rust tiers. L’installation multiplateforme du SDK est assurée par [`gust`](../gust/).
+`wind` installe les dépendances d’un projet AirLang et ne dépend d’aucun crate Rust tiers. L’installation multiplateforme du SDK est assurée par [`gust`](../gust/). Pour les paquets optionnels de `[optional]`, utilisez le second installateur [`blast`](../blast/).
 
 ## Installation du SDK
 

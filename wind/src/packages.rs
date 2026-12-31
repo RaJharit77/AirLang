@@ -31,6 +31,7 @@ pub const EMBEDDED_PACKAGES: &[EmbeddedPackage] = &[
 pub struct Manifest {
     pub path: PathBuf,
     pub packages: Vec<(String, String)>,
+    pub optional: Vec<(String, String)>,
     pub raw: String,
 }
 
@@ -53,6 +54,7 @@ pub fn find_manifest() -> Option<PathBuf> {
 
 pub fn parse(text: &str, path: &Path) -> Manifest {
     let mut packages = Vec::new();
+    let mut optional = Vec::new();
     let mut section = String::new();
     for raw_line in text.lines() {
         let line = strip_comment(raw_line).trim();
@@ -63,20 +65,25 @@ pub fn parse(text: &str, path: &Path) -> Manifest {
             section = line[1..line.len() - 1].trim().to_string();
             continue;
         }
-        if section == "packages" {
+        if section == "packages" || section == "optional" {
             if let Some(equation) = line.find('=') {
                 let name = line[..equation].trim().to_string();
                 let version = line[equation + 1..]
                     .trim()
                     .trim_matches('"')
                     .to_string();
-                packages.push((name, version));
+                if section == "packages" {
+                    packages.push((name, version));
+                } else {
+                    optional.push((name, version));
+                }
             }
         }
     }
     Manifest {
         path: path.to_path_buf(),
         packages,
+        optional,
         raw: text.to_string(),
     }
 }
@@ -104,27 +111,28 @@ pub fn package_version(source: &str) -> String {
     "0.0.0".to_string()
 }
 
-pub fn set_package_entry(raw: &str, name: &str, version: &str) -> String {
+pub fn set_section_entry(raw: &str, section: &str, name: &str, version: &str) -> String {
+    let section_header = format!("[{section}]");
     let mut output = Vec::new();
-    let mut in_packages = false;
+    let mut in_section = false;
     let mut section_seen = false;
     let mut entry_written = false;
     for line in raw.lines() {
         let trimmed = line.trim();
         if trimmed.starts_with('[') && trimmed.ends_with(']') {
-            if in_packages && !entry_written && !version.is_empty() {
+            if in_section && !entry_written && !version.is_empty() {
                 output.push(format!("{name} = \"{version}\""));
                 entry_written = true;
             }
-            in_packages = trimmed == "[packages]";
-            if in_packages {
+            in_section = trimmed == section_header;
+            if in_section {
                 section_seen = true;
             }
             output.push(line.to_string());
             continue;
         }
         let code = strip_comment(line).trim();
-        if in_packages && !code.is_empty() {
+        if in_section && !code.is_empty() {
             if let Some(equation) = code.find('=') {
                 let key = code[..equation].trim();
                 if key == name {
@@ -138,12 +146,12 @@ pub fn set_package_entry(raw: &str, name: &str, version: &str) -> String {
         }
         output.push(line.to_string());
     }
-    if in_packages && !entry_written && !version.is_empty() {
+    if in_section && !entry_written && !version.is_empty() {
         output.push(format!("{name} = \"{version}\""));
     }
     if !section_seen && !version.is_empty() {
         output.push(String::new());
-        output.push("[packages]".to_string());
+        output.push(section_header);
         output.push(format!("{name} = \"{version}\""));
     }
     let mut text = output.join("\n");
@@ -151,6 +159,14 @@ pub fn set_package_entry(raw: &str, name: &str, version: &str) -> String {
         text.push('\n');
     }
     text
+}
+
+pub fn set_package_entry(raw: &str, name: &str, version: &str) -> String {
+    set_section_entry(raw, "packages", name, version)
+}
+
+pub fn set_optional_entry(raw: &str, name: &str, version: &str) -> String {
+    set_section_entry(raw, "optional", name, version)
 }
 
 pub fn installed_names() -> Result<Vec<String>, String> {
@@ -405,5 +421,20 @@ mod tests {
             Path::new("project.air"),
         );
         assert_eq!(manifest.packages, vec![("json".to_string(), "1.2.3".to_string())]);
+    }
+
+    #[test]
+    fn optional_section_is_independent_from_required_packages() {
+        let base = "project = \"demo\"\n\n[packages]\njson = \"1.0.0\"\n\n[optional]\n";
+        let manifest = parse(&base, Path::new("project.air"));
+        assert_eq!(manifest.packages, vec![("json".to_string(), "1.0.0".to_string())]);
+        assert!(manifest.optional.is_empty());
+        let updated = set_optional_entry(&base, "mathx", "1.0.0");
+        let manifest = parse(&updated, Path::new("project.air"));
+        assert_eq!(manifest.optional, vec![("mathx".to_string(), "1.0.0".to_string())]);
+        assert_eq!(manifest.packages, vec![("json".to_string(), "1.0.0".to_string())]);
+        let removed = set_optional_entry(&updated, "mathx", "");
+        assert!(!removed.contains("mathx ="));
+        assert!(removed.contains("json = \"1.0.0\""));
     }
 }

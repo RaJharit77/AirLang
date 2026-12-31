@@ -13,7 +13,7 @@
 #   curl -fsSL https://raw.githubusercontent.com/RaJharit77/AirLang/main/install.sh | sh -s -- --from-source
 #   (ou : export AIRLANG_FROM_SOURCE=1)
 #
-# Installation dans $AIRLANG_HOME (défaut : ~/.airlang) : bin/air + bin/wind + bin/gust + runtime/ + stdlib/ + packages/.
+# Installation dans $AIRLANG_HOME (défaut : ~/.airlang) : bin/air + bin/wind + bin/gust + bin/blast optionnel + runtime/ + stdlib/ + packages/.
 # Variables de surcharge : AIRLANG_HOME, AIRLANG_REPO (dépôt GitHub « owner/repo »).
 set -e
 
@@ -65,6 +65,9 @@ install_layout() {
     cp "$src/bin/air" "$DEST/bin/air"
     cp "$src/bin/wind" "$DEST/bin/wind"
     cp "$src/bin/gust" "$DEST/bin/gust"
+    if [ -x "$src/bin/blast" ]; then
+        cp "$src/bin/blast" "$DEST/bin/blast"
+    fi
     for d in runtime stdlib packages editors; do
         if [ -d "$src/$d" ]; then
             rm -rf "$DEST/$d"
@@ -111,6 +114,9 @@ build_from_source() {
     fi
     mkdir -p "$tmp/pkg/bin"
     cp "$tmp/airlang/compiler/target/release/air" "$tmp/airlang/compiler/target/release/wind" "$tmp/airlang/compiler/target/release/gust" "$tmp/pkg/bin/"
+    if [ -x "$tmp/airlang/compiler/target/release/blast" ]; then
+        cp "$tmp/airlang/compiler/target/release/blast" "$tmp/pkg/bin/"
+    fi
     for d in runtime stdlib packages editors; do
         cp -r "$tmp/airlang/$d" "$tmp/pkg/$d"
     done
