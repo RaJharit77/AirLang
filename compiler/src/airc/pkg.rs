@@ -273,7 +273,7 @@ pub fn install_all() -> Result<Vec<String>, String> {
 /// Modèle de `project.air` créé par `air init`.
 pub fn manifest_template(name: &str) -> String {
     format!(
-        "# project.air — manifeste du projet AirLang « {name} »\n# Lu par `air add`, `air install` et le compilateur (résolution de air_modules/).\n\nproject = \"{name}\"\nversion = \"0.1.0\"\ndescription = \"Projet AirLang\"\nmain = \"main.air\"\n\n[packages]\n# Liste des paquets installés par `air add` / `air install`.\n# Exemple : mathx = \"1.0.0\"\n"
+        "# project.air — manifeste du projet AirLang « {name} »\n# Lu par `air add`, `air install` et le compilateur (résolution de air_modules/).\n\nproject = \"{name}\"\nversion = \"0.1.0\"\ndescription = \"Projet AirLang\"\nmain = \"main.air\"\n\n[packages]\n# Liste des paquets installés par `air add` / `air install`.\n# Exemple : mathx = \"1.0.0\"\n\n[optional]\n# Paquets optionnels gérés par blast.\n"
     )
 }
 
