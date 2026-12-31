@@ -1,6 +1,6 @@
 //! Type checker — vérification des instructions (portage de `type_checker.py`, 2e partie).
 
-use std::collections::{HashMap, HashSet};
+use std::collections::HashSet;
 use std::rc::Rc;
 
 use super::super::ast::*;
