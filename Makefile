@@ -1,10 +1,11 @@
 # AirLang — raccourcis de développement.   make help
 PY ?= python3
 
-.PHONY: help test test-py test-rust test-ruby air wind gust wind-vendor-check bench docs docs-check fmt fmt-check lint sanitize clean
+.PHONY: help test test-py test-rust test-ruby test-lts air wind gust wind-vendor-check bench docs docs-check fmt fmt-check lint sanitize clean
 
 help:
 	@echo "make test        tous les tests (Python, Rust, Ruby)"
+	@echo "make test-lts    vérifie les exemples LTS"
 	@echo "make air         compile les CLI Rust (air, wind et gust)"
 	@echo "make wind        compile uniquement le gestionnaire wind"
 	@echo "make gust        compile uniquement l’installateur gust"
@@ -22,6 +23,9 @@ test-py:
 
 test-rust:
 	cargo test --workspace --quiet
+
+test-lts:
+	cargo test -p air --test lts_examples --quiet
 
 test-ruby:
 	ruby tools/test_airdoc.rb

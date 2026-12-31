@@ -1,0 +1,10 @@
+import io
+import "./geometry"
+
+fun main()
+    output "Aire du cercle : {geometry.circle_area(2.0)}"
+    box = geometry.Rectangle.new(width: 3, height: 4)
+    output "Aire du rectangle : {box.area()}"
+end
+
+main()

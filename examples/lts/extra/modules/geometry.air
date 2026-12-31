@@ -1,0 +1,14 @@
+import math
+
+export fun circle_area(radius: Float) -> Float
+    return math.PI * radius * radius
+end
+
+export blueprint Rectangle
+    width:  Int = 1
+    height: Int = 1
+
+    fun area() -> Int
+        return width * height
+    end
+end

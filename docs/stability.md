@@ -2,6 +2,8 @@
 
 AirLang ne doit pas dépendre d’une date d’expiration ou d’une mise à jour forcée. Une version stable reste installable après sa publication ; il n’y a pas de date limite au 15 janvier 2027 ni de migration obligatoire liée à cette date.
 
+La politique de longue durée est détaillée dans [AirLang LTS](lts.md). Elle confirme la compatibilité 1.x et les contrôles attendus pour les versions LTS.
+
 ## Versions et installation
 
 - La version du compilateur est définie dans `compiler/Cargo.toml` et documentée dans `CHANGELOG.md`.

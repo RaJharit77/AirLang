@@ -16,6 +16,8 @@ jobs:
         run: cargo build --release --workspace
       - name: Tests Rust (formateur + corpus programs/syntax + spec exécutable + erreurs d'exécution)
         run: cargo test --workspace
+      - name: Vérifie les exemples LTS
+        run: cargo test -p air --test lts_examples
       - name: Vérifie le gestionnaire wind
         run: compiler/target/release/wind version
       - name: Vérifie l’installateur gust

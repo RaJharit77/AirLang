@@ -1,0 +1,52 @@
+import io
+
+trait Named
+    fun label() -> String
+    fun total(quantity: Int) -> Float
+end
+
+blueprint Product implements Named
+    name:  String
+    price: Float
+
+    fun label() -> String
+        return name
+    end
+
+    fun total(quantity: Int) -> Float
+        return price * float(quantity)
+    end
+end
+
+blueprint PremiumProduct extends Product
+    fun label() -> String
+        return "Premium {name}"
+    end
+end
+
+fun divide(a: Float, b: Float) -> Result[Float]
+    if b == 0.0
+        return Err("Division par zéro")
+    end
+    return Ok(a / b)
+end
+
+fun main()
+    items: List[Named] = [
+        Product.new(name: "Livre", price: 10.0),
+        PremiumProduct.new(name: "Clavier", price: 20.0),
+    ]
+    total = 0.0
+    for item in items
+        line = item.total(2)
+        total += line
+        output "{item.label()} × 2 : {line}"
+    end
+    output "Total : {total}"
+    match divide(8.0, 2.0)
+        Ok(value) => output "8 / 2 = {value}"
+        Err(message) => output message
+    end
+end
+
+main()

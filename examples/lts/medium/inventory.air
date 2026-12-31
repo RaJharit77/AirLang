@@ -1,0 +1,26 @@
+import io
+
+blueprint Product
+    name:  String
+    price: Float
+
+    fun total(quantity: Int) -> Float
+        return price * float(quantity)
+    end
+end
+
+fun main()
+    products: List[Product] = [
+        Product.new(name: "Cahier", price: 2.5),
+        Product.new(name: "Stylo", price: 1.25),
+    ]
+    total = 0.0
+    for product in products
+        line = product.total(2)
+        total += line
+        output "{product.name} × 2 : {line}"
+    end
+    output "Total : {total}"
+end
+
+main()

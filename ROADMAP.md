@@ -22,8 +22,9 @@
 | 2.0.0 — compilateur réécrit en Rust (`compiler/src/airc/`), `air emit-c`, `air test` ; Python conservé comme référence | **fait** |
 | 2.1.0 — guide du langage pas à pas (`docs/guide/`), exemples vérifiés par le compilateur | **fait** |
 | 2.7.0 — module standard `time` (horloges, durées, dates), ramasse-miettes étendu à macOS et Windows/MinGW | **fait** |
-| 2.x — `wind`, installation multiplateforme et releases contenant `air` + `wind` | en cours |
-| Stabilité continue — aucune expiration au 15 janvier 2027, versions épinglables avec `wind` | en cours |
+| 2.x — `wind`, `gust`, installation multiplateforme et releases contenant `air` + `wind` + `gust` | en cours |
+| LTS — politique de compatibilité 1.x, guide de lisibilité et exemples vérifiés | **fait** |
+| Stabilité continue — aucune expiration au 15 janvier 2027, versions épinglables avec `gust` | en cours |
 | 2.x — voir « Après la 1.0 » ci-dessous (s'applique au noyau Rust) | à faire |
 
 ### Après la 1.0 (non promis, par ordre de priorité)

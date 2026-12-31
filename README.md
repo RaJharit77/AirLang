@@ -188,6 +188,8 @@ main()
 
 AirLang ne convertit jamais implicitement : `"n=" + 1` est une erreur, utilisez `"n={x}"`.
 
+Pour une progression simple, moyenne, complexe et annexe, consultez les [exemples LTS](examples/lts/README.md) et le [guide de lisibilité](docs/style-guide.md).
+
 ## Ce qui fonctionne en 2.0
 
 Variables, fonctions, `if` / `unless` / `while` / `for`, `break` / `continue`, `if … then … end` sur une ligne,
@@ -200,7 +202,7 @@ blueprints avec **héritage et redéfinition de méthodes**, erreurs claires (li
 **`try` / `catch` / `fail`**, **optionnels** `Float?` / `Int?` / `String?` avec promotion après `if x == null … return end`,
 modules standard `io` `math` `string` `list` `time`, sockets TCP `net`, client HTTP/1.0 `http` et threads `concurrency` pour `Fun[Int, Int]`, **imports de fichiers** (`import "./utils"`, `export` de fonctions, constantes, blueprints et traits), tests intégrés (`assert`, `assert_eq`, `air test`), **traits comme types** (`fun f(x: Named)`, `Named?`, `List[Named]`), **fonctions imbriquées**, console **`air repl`**, **mémoire récupérée automatiquement** (ramasse-miettes, `docs/memory.md`), `for ch in texte`, `"42".to_int()`, `"3.5".to_float()`, `texte.slice(a, b)`.
 
-Référence complète et vérifiée par les tests : [docs/spec.md](docs/spec.md) ; ce qui est figé pour la 1.0 : [docs/syntax-freeze.md](docs/syntax-freeze.md).
+Référence complète et vérifiée par les tests : [docs/spec.md](docs/spec.md) ; ce qui est figé pour la 1.0 : [docs/syntax-freeze.md](docs/syntax-freeze.md) ; politique LTS : [docs/lts.md](docs/lts.md).
 
 ## Ce qui n'est pas encore là (voir [ROADMAP.md](ROADMAP.md))
 
@@ -242,9 +244,10 @@ Les releases stables n’ont pas de date d’expiration et n’imposent pas de m
 ## Documentation
 
 - [Guide du langage, pas à pas](docs/guide/README.md) — pour découvrir AirLang chapitre par chapitre
+- [Guide de lisibilité](docs/style-guide.md) — conventions de code simples et lisibles
 - [Spécification](docs/spec.md) · [Référence de la stdlib](docs/stdlib/)
 - [Ce qui différencie AirLang](docs/differentiation.md) · [Propositions d'évolution](docs/propositions.md)
-- [Audit et feuille de route](ROADMAP.md) · [Stabilité et cycle de vie](docs/stability.md) · [Journal des changements](CHANGELOG.md)
+- [Audit et feuille de route](ROADMAP.md) · [AirLang LTS](docs/lts.md) · [Stabilité et cycle de vie](docs/stability.md) · [Journal des changements](CHANGELOG.md)
 - [Mise à jour automatique du site](docs/website-sync.md)
 - [Code de conduite](CODE_OF_CONDUCT.md) · [Politique de sécurité](SECURITY.md)
 
