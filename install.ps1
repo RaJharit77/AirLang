@@ -19,12 +19,13 @@ $Repo = "RaJharit77/AirLang"
 $Dest = Join-Path $env:USERPROFILE ".airlang"
 
 function Add-Layout($src) {
-    New-Item -ItemType Directory -Force -Path (Join-Path $Dest "bin") | Out-Null
-    Copy-Item (Join-Path $src "bin\air.exe") (Join-Path $Dest "bin\air.exe") -Force
+    $air = Join-Path $src "bin\air.exe"
     $wind = Join-Path $src "bin\wind.exe"
-    if (Test-Path $wind) {
-        Copy-Item $wind (Join-Path $Dest "bin\wind.exe") -Force
-    }
+    if (-not (Test-Path $air)) { throw "Binaire air introuvable dans $src." }
+    if (-not (Test-Path $wind)) { throw "Archive incomplète : binaire wind introuvable dans $src." }
+    New-Item -ItemType Directory -Force -Path (Join-Path $Dest "bin") | Out-Null
+    Copy-Item $air (Join-Path $Dest "bin\air.exe") -Force
+    Copy-Item $wind (Join-Path $Dest "bin\wind.exe") -Force
     foreach ($d in @("runtime", "stdlib", "packages", "editors")) {
         $from = Join-Path $src $d
         if (Test-Path $from) {
@@ -51,7 +52,7 @@ try {
         $installed = $true
     }
 } catch {
-    Write-Host "Aucun binaire précompilé n'a pu être téléchargé."
+    Write-Host "Installation depuis la release impossible : $($_.Exception.Message)"
 } finally {
     if (Test-Path $tmp) { Remove-Item -Recurse -Force $tmp -ErrorAction SilentlyContinue }
 }

@@ -20,6 +20,8 @@ jobs:
         run: compiler/target/release/wind version
       - name: Vérifie le cœur AirLang de wind
         run: compiler/target/release/air check wind/core.air
+      - name: Teste l’installateur Linux/macOS
+        run: sh tests/install_script.sh
       - name: Vérifie les sources AirLang vendored
         run: make wind-vendor-check
       - uses: ruby/setup-ruby@v1

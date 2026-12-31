@@ -14,7 +14,7 @@
 #   (ou : export AIRLANG_FROM_SOURCE=1)
 #
 # Installation dans $AIRLANG_HOME (défaut : ~/.airlang) : bin/air + bin/wind + runtime/ + stdlib/ + packages/.
-# Variables de surcharge : AIRLANG_HOME, AIRLANG_REPO (dépôt GitHub « owner/repo » ou chemin local).
+# Variables de surcharge : AIRLANG_HOME, AIRLANG_REPO (dépôt GitHub « owner/repo »).
 set -e
 
 REPO="${AIRLANG_REPO:-RaJharit77/AirLang}"
@@ -59,11 +59,10 @@ detect_target() {
 install_layout() {
     src="$1"
     [ -x "$src/bin/air" ] || { log "Erreur : binaire air introuvable dans $src"; return 1; }
+    [ -x "$src/bin/wind" ] || { log "Erreur : archive incomplète, binaire wind introuvable dans $src"; return 1; }
     mkdir -p "$DEST/bin"
     cp "$src/bin/air" "$DEST/bin/air"
-    if [ -f "$src/bin/wind" ]; then
-        cp "$src/bin/wind" "$DEST/bin/wind"
-    fi
+    cp "$src/bin/wind" "$DEST/bin/wind"
     for d in runtime stdlib packages editors; do
         if [ -d "$src/$d" ]; then
             rm -rf "$DEST/$d"
@@ -143,8 +142,6 @@ install_vscode_extension() {
 }
 
 if [ "$FROM_SOURCE" = "1" ]; then
-    build_from_source && log "AirLang installé dans $DEST." || { log "Installation depuis les sources impossible."; exit 1; }
-elif [ -d "$REPO" ]; then
     build_from_source && log "AirLang installé dans $DEST." || { log "Installation depuis les sources impossible."; exit 1; }
 elif try_release; then
     log "AirLang installé dans $DEST."

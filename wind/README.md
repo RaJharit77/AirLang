@@ -4,12 +4,19 @@
 
 ## Installation
 
+`wind` est inclus dans l’archive AirLang. Installez le SDK sans Git ni Rust :
+
 ```bash
-cargo install --git https://github.com/RaJharit77/AirLang wind
-wind install
+# Linux et macOS
+curl -fsSL https://raw.githubusercontent.com/RaJharit77/AirLang/main/install.sh | sh
 ```
 
-`wind install` télécharge une archive GitHub Releases pour Linux x86_64/AArch64, macOS Intel/Apple Silicon ou Windows x86_64. Utilisez `wind install vX.Y.Z` pour épingler une version et `wind update` pour une mise à jour explicite.
+```powershell
+# Windows (PowerShell)
+iwr https://raw.githubusercontent.com/RaJharit77/AirLang/main/install.ps1 | iex
+```
+
+Vérifiez ensuite l’installation avec `wind doctor`. `wind install vX.Y.Z` réinstalle une version précise et `wind update` effectue une mise à jour explicite. L’archive couvre Linux x86_64/AArch64, macOS Intel/Apple Silicon et Windows x86_64.
 
 L’installation du SDK, la détection de plateforme et les opérations système restent dans le moteur Rust. `AIRLANG_HOME` permet de choisir un autre dossier que `~/.airlang`.
 

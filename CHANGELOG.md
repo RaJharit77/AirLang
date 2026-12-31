@@ -20,6 +20,8 @@
 
 ### Changed
 
+- L’installation principale utilise `install.sh` ou `install.ps1` pour télécharger les binaires sans Git ni Rust ; les instructions `cargo install --git` ne sont plus recommandées aux utilisateurs.
+- `install.sh` ne compile plus automatiquement depuis un dossier local : la compilation reste réservée à l’option explicite `--from-source`.
 - Les archives de release et les installateurs embarquent `air` et `wind` ensemble.
 - Le workspace Cargo compile et teste les deux binaires avec les profils de release centralisés.
 

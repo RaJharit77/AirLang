@@ -2,19 +2,27 @@
 
 ## Installer
 
-Installez `wind` avec [Rust](https://rustup.rs), puis installez le SDK AirLang. gcc ou clang sera nécessaire uniquement pour compiler vos programmes.
+Installez le binaire précompilé avec une seule commande, sans Git, Rust ni clone du dépôt. gcc ou clang sera nécessaire uniquement pour compiler vos programmes.
+
+Linux ou macOS :
 
 ```bash
-cargo install --git https://github.com/RaJharit77/AirLang wind
-wind install
-wind doctor
+curl -fsSL https://raw.githubusercontent.com/RaJharit77/AirLang/main/install.sh | sh
 ```
 
-Vérifiez l'installation :
+Windows (PowerShell) :
+
+```powershell
+iwr https://raw.githubusercontent.com/RaJharit77/AirLang/main/install.ps1 | iex
+```
+
+Le script installe `air` et `wind`. Si une commande `export PATH` est affichée, ajoutez-la à votre shell. Vérifiez ensuite l'installation :
 
 ```bash
 air version
 # air 2.12.0
+
+wind doctor
 ```
 
 ## Votre premier programme
