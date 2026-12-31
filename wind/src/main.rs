@@ -6,14 +6,14 @@ use wind::{air_program, current_target, installation_root, install, packages, ru
 const HELP: &str = "wind — installation et gestion d'AirLang
 
 Usage :
-  wind install [version]       installe la dernière release ou une version exacte
-  wind update [version]        met à jour l'installation AirLang
+  wind install [version]       compatibilité SDK : préférez `gust install`
+  wind update [version]        compatibilité SDK : préférez `gust update`
   wind path                    affiche le dossier d'installation
   wind doctor                  vérifie la plateforme et le binaire air
   wind packages                liste les paquets du projet
   wind add <paquet>            installe un paquet dans le projet
   wind remove <paquet>         désinstalle un paquet du projet
-  wind install-deps            réinstalle les paquets de project.air
+  wind install-deps [--all]    réinstalle project.air ou tous les paquets embarqués
   wind version                 affiche la version de wind
   wind help                    affiche cette aide
 
@@ -67,7 +67,7 @@ fn forward_air(args: &[&str]) -> i32 {
         }
         Err(error) => {
             eprintln!("Erreur : {error}");
-            eprintln!("Installez AirLang avec `wind install` ou vérifiez AIRLANG_HOME.");
+            eprintln!("Installez AirLang avec `gust install` ou vérifiez AIRLANG_HOME.");
             1
         }
     }
@@ -121,8 +121,21 @@ fn remove_package(name: &str) -> i32 {
     }
 }
 
-fn install_dependencies() -> i32 {
-    match packages::install_all() {
+fn install_dependencies(args: &[String]) -> i32 {
+    let all = match args {
+        [] => false,
+        [flag] if flag == "--all" => true,
+        _ => {
+            eprintln!("Erreur : usage : wind install-deps [--all]");
+            return 2;
+        }
+    };
+    let result = if all {
+        packages::install_all_embedded()
+    } else {
+        packages::install_all()
+    };
+    match result {
         Ok(installed) => {
             if installed.is_empty() {
                 println!("Aucun paquet dans project.air ([packages] vide).");
@@ -204,7 +217,7 @@ fn main() {
                 remove_package(&args[1])
             }
         }
-        Some("install-deps") => install_dependencies(),
+        Some("install-deps") => install_dependencies(&args[1..]),
         Some(other) => {
             eprintln!("Erreur : commande inconnue `{other}`\n  = aide : `wind help`");
             2

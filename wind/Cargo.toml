@@ -2,7 +2,7 @@
 name = "wind"
 version = "0.1.0"
 edition = "2021"
-description = "Installe et gère l'environnement AirLang sur Linux, macOS et Windows"
+description = "Installe les dépendances AirLang et fournit le moteur d’installation utilisé par gust"
 license = "MIT"
 
 [dependencies]

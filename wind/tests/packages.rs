@@ -89,6 +89,13 @@ fn embedded_packages_work_without_air() {
     assert!(output.contains("json"));
     assert!(directory.join("air_modules/json.air").is_file());
 
+    let (code, output, error) = run_wind(&directory, &["install-deps", "--all"]);
+    assert_eq!(code, 0, "wind install-deps --all a échoué : {error}");
+    for name in ["csv", "json", "mathx", "stringx"] {
+        assert!(output.contains(name), "{name} absent de {output}");
+        assert!(directory.join(format!("air_modules/{name}.air")).is_file());
+    }
+
     let _ = fs::remove_dir_all(directory);
 }
 
@@ -114,6 +121,12 @@ fn embedded_packages_work_with_airlang_core() {
     let (code, output, error) = run_wind_with_air(&directory, &["install-deps"], &air);
     assert_eq!(code, 0, "wind install-deps avec AirLang a échoué : {error}");
     assert!(output.contains("json"));
+
+    let (code, _, error) = run_wind_with_air(&directory, &["install-deps", "--all"], &air);
+    assert_eq!(code, 0, "wind install-deps --all avec AirLang a échoué : {error}");
+    for name in ["csv", "json", "mathx", "stringx"] {
+        assert!(directory.join(format!("air_modules/{name}.air")).is_file());
+    }
 
     let (code, _, error) = run_wind_with_air(&directory, &["remove", "json"], &air);
     assert_eq!(code, 0, "wind remove avec AirLang a échoué : {error}");

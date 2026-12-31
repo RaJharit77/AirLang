@@ -1,5 +1,5 @@
 [workspace]
-members = ["compiler", "wind"]
+members = ["compiler", "wind", "gust"]
 resolver = "2"
 
 [profile.release]

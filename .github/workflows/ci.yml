@@ -18,6 +18,8 @@ jobs:
         run: cargo test --workspace
       - name: Vérifie le gestionnaire wind
         run: compiler/target/release/wind version
+      - name: Vérifie l’installateur gust
+        run: compiler/target/release/gust version
       - name: Vérifie le cœur AirLang de wind
         run: compiler/target/release/air check wind/core.air
       - name: Teste l’installateur Linux/macOS

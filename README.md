@@ -13,7 +13,7 @@ Fichiers sources : `.air` (la convention ; `.arl`, `.ar` et `.a` sont reconnus p
 Installation **propre** en une commande : uniquement le binaire précompilé publié à chaque
 version — **aucun clone git, aucun compilateur Rust, aucune dépendance de build**. Le binaire
 `air` est autonome (runtime C, stdlib et paquets embarqués, extraits dans `~/.airlang` au
-premier lancement) ; `wind` est fourni à côté pour gérer les versions. Seule exigence pour **compiler vos programmes** : gcc ou clang
+premier lancement) ; `gust` gère les versions et `wind` installe les dépendances des projets. Seule exigence pour **compiler vos programmes** : gcc ou clang
 (Windows : MinGW-w64) — l'installation elle-même n'en a pas besoin.
 
 ### Linux et macOS
@@ -28,8 +28,8 @@ curl -fsSL https://raw.githubusercontent.com/RaJharit77/AirLang/main/install.sh 
 iwr https://raw.githubusercontent.com/RaJharit77/AirLang/main/install.ps1 | iex
 ```
 
-Le script installe `air`, `wind` et leur bibliothèque dans `~/.airlang` (`%USERPROFILE%\.airlang` sous Windows).
-Si l’installateur affiche une commande `export PATH`, ajoutez-la à votre shell pour utiliser `air` et `wind` directement.
+Le script installe `air`, `wind`, `gust` et leur bibliothèque dans `~/.airlang` (`%USERPROFILE%\.airlang` sous Windows).
+Si l’installateur affiche une commande `export PATH`, ajoutez-la à votre shell pour utiliser les commandes directement.
 Plateformes couvertes : Linux x86_64/arm64, macOS Intel/Apple Silicon et Windows x86_64
 ([GitHub Releases](https://github.com/RaJharit77/AirLang/releases)).
 Si l'interface en ligne de commande `code` (VS Code) est détectée, l'extension AirLang
@@ -37,14 +37,19 @@ Si l'interface en ligne de commande `code` (VS Code) est détectée, l'extension
 
 ### Mises à jour et versions
 
-`wind` est inclus dans l’installation. Pour vérifier l’installation, choisir une version précise ou mettre à jour :
+`gust` est inclus dans l’installation. Pour vérifier l’installation, choisir une version précise ou mettre à jour :
 
 ```bash
 air version
-wind doctor
-wind install v2.12.0
-wind update
+gust doctor
+gust install v2.12.0
+gust update
+gust fix
 ```
+
+Pour installer les dépendances d’un projet, utilisez `wind install-deps` ; avec `--all`, `wind` installe aussi tous les paquets AirLang embarqués.
+
+`gust fix` réinstalle la version détectée pour réparer un SDK incomplet ou corrompu.
 
 L’installation se fait dans `~/.airlang` (`%USERPROFILE%\.airlang` sous Windows), ou dans le dossier défini par `AIRLANG_HOME`.
 
@@ -58,7 +63,7 @@ Téléchargez l'archive de votre plateforme depuis
 export PATH="$PWD/airlang-linux-x86_64/bin:$PATH"
 ```
 
-Le dossier contient `air`, `wind` ainsi que `runtime/`, `stdlib/` et `packages/` ; gardez-les ensemble
+Le dossier contient `air`, `wind`, `gust` ainsi que `runtime/`, `stdlib/` et `packages/` ; gardez-les ensemble
 (ou laissez `air` extraire ce qu'il faut dans `~/.airlang` automatiquement).
 
 ### Compiler depuis les sources (contributeurs, sur demande)
@@ -218,7 +223,8 @@ Référence complète et vérifiée par les tests : [docs/spec.md](docs/spec.md)
 | Outil | Langage | Rôle |
 |---|---|---|
 | compilateur (`compiler/src/airc/`) | Rust | lexer → parser → vérificateur de types → génération de C |
-| gestionnaire (`wind/`) | Rust + AirLang | installation du SDK en Rust, cœur de paquets en AirLang et repli Rust natif |
+| gestionnaire de dépendances (`wind/`) | Rust + AirLang | cœur de paquets en AirLang et repli Rust natif |
+| installateur multiplateforme (`gust/`) | Rust | installation et mise à jour du SDK depuis les releases |
 | référence Python (`legacy/python/compiler/`) | Python | référence historique (1.x), mêmes garanties d'erreurs |
 | runtime (`runtime/`) | C | chaînes, listes, maps, GC, sockets TCP et HTTP/1.0 |
 | `airdoc` (`tools/airdoc.rb`) | Ruby | génère `docs/stdlib/*.md` depuis les commentaires `##` |
@@ -231,7 +237,7 @@ Les dépendances Rust, C, sockets et les limites TLS/concurrence sont listées d
 
 ## Stabilité et versions
 
-Les releases stables n’ont pas de date d’expiration et n’imposent pas de mise à jour au 15 janvier 2027. Utilisez `wind install vX.Y.Z` pour figer une version ou `wind update` pour choisir explicitement la release suivante. Les règles de cycle de vie et la matrice des plateformes sont détaillées dans [docs/stability.md](docs/stability.md).
+Les releases stables n’ont pas de date d’expiration et n’imposent pas de mise à jour au 15 janvier 2027. Utilisez `gust install vX.Y.Z` pour figer une version ou `gust update` pour choisir explicitement la release suivante. Les règles de cycle de vie et la matrice des plateformes sont détaillées dans [docs/stability.md](docs/stability.md).
 
 ## Documentation
 
@@ -246,7 +252,8 @@ Les releases stables n’ont pas de date d’expiration et n’imposent pas de m
 
 ```
 compiler/          compilateur Rust + CLI `air` (run, build, check, emit-c, test, fmt, version, add)
-wind/              gestionnaire `wind`, cœur AirLang et sources AirLang vendored dans wind/air/
+wind/              gestionnaire de dépendances `wind`, cœur AirLang et paquets vendored
+gust/              installateur multiplateforme `gust`
 benchmarks/        benchmark reproductible et mesures de performance
 legacy/python/     compilateur Python de référence (1.x) et sa suite de tests ; airc.py est son point d'entrée
 runtime/           runtime C lié à chaque binaire (chaînes, listes, maps, GC, erreurs)

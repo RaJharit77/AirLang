@@ -16,13 +16,13 @@ Windows (PowerShell) :
 iwr https://raw.githubusercontent.com/RaJharit77/AirLang/main/install.ps1 | iex
 ```
 
-Le script installe `air` et `wind`. Si une commande `export PATH` est affichée, ajoutez-la à votre shell. Vérifiez ensuite l'installation :
+Le script installe `air`, `wind` et `gust`. Si une commande `export PATH` est affichée, ajoutez-la à votre shell. Vérifiez ensuite l'installation :
 
 ```bash
 air version
 # air 2.12.0
 
-wind doctor
+gust doctor
 ```
 
 ## Votre premier programme
