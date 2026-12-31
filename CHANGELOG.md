@@ -30,6 +30,12 @@
 - Les archives de release et les installateurs embarquent `air`, `wind` et `gust` ensemble.
 - Le workspace Cargo compile et teste les trois binaires avec les profils de release centralisés.
 
+## 2.12.3
+
+**Préparation des releases**
+- Ajout d’une checklist de release et d’un contrôle de cohérence des versions dans `make release-check`.
+- Documentation des étapes de validation avant publication, sans créer de tag automatiquement.
+
 ## 2.12.2
 
 **Robustesse de `gust` et `wind`**
