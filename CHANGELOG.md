@@ -30,6 +30,12 @@
 - Les archives de release et les installateurs embarquent `air`, `wind` et `gust` ensemble.
 - Le workspace Cargo compile et teste les trois binaires avec les profils de release centralisés.
 
+## 2.12.2
+
+**Robustesse de `gust` et `wind`**
+- Validation du parsing de la version installée par `gust fix` et des arguments de la commande.
+- Tests des options inconnues et de l’idempotence de `wind install-deps --all`.
+
 ## 2.12.1
 
 **Stabilisation du compilateur et des exemples LTS**
