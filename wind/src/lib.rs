@@ -344,6 +344,12 @@ fn stage_layout(source: &Path, staging: &Path) -> Result<(), String> {
         fs::copy(source_binary, staging_bin.join(file_name))
             .map_err(|error| format!("impossible de copier {tool} : {error}"))?;
     }
+    let blast_name = if cfg!(windows) { "blast.exe" } else { "blast" };
+    let source_blast = source.join("bin").join(blast_name);
+    if source_blast.is_file() {
+        fs::copy(&source_blast, staging_bin.join(blast_name))
+            .map_err(|error| format!("impossible de copier blast : {error}"))?;
+    }
     for directory in LAYOUT_DIRECTORIES {
         let source_directory = source.join(directory);
         if source_directory.is_dir() {
@@ -520,6 +526,7 @@ mod tests {
         fs::write(source.join("bin").join(if cfg!(windows) { "air.exe" } else { "air" }), "air").unwrap();
         fs::write(source.join("bin").join(if cfg!(windows) { "wind.exe" } else { "wind" }), "wind").unwrap();
         fs::write(source.join("bin").join(if cfg!(windows) { "gust.exe" } else { "gust" }), "gust").unwrap();
+        fs::write(source.join("bin").join(if cfg!(windows) { "blast.exe" } else { "blast" }), "blast").unwrap();
         fs::write(source.join("runtime/air_runtime.h"), "runtime").unwrap();
         fs::write(source.join("runtime/air_runtime.c"), "runtime").unwrap();
         fs::write(source.join("runtime/air_stdlib.c"), "stdlib").unwrap();
@@ -527,7 +534,27 @@ mod tests {
         assert!(air_executable(&destination).is_file());
         assert!(destination.join("bin").join(if cfg!(windows) { "wind.exe" } else { "wind" }).is_file());
         assert!(destination.join("bin").join(if cfg!(windows) { "gust.exe" } else { "gust" }).is_file());
+        assert!(destination.join("bin").join(if cfg!(windows) { "blast.exe" } else { "blast" }).is_file());
         assert_eq!(fs::read_to_string(destination.join("runtime/air_runtime.h")).unwrap(), "runtime");
+        let _ = fs::remove_dir_all(base);
+    }
+
+    #[test]
+    fn accepts_layout_without_optional_blast() {
+        let base = unique_path("wind-layout-without-blast-test");
+        let source = base.join("source");
+        fs::create_dir_all(source.join("bin")).unwrap();
+        fs::create_dir_all(source.join("runtime")).unwrap();
+        fs::create_dir_all(source.join("stdlib")).unwrap();
+        fs::create_dir_all(source.join("packages")).unwrap();
+        fs::write(source.join("bin").join(if cfg!(windows) { "air.exe" } else { "air" }), "air").unwrap();
+        fs::write(source.join("bin").join(if cfg!(windows) { "wind.exe" } else { "wind" }), "wind").unwrap();
+        fs::write(source.join("bin").join(if cfg!(windows) { "gust.exe" } else { "gust" }), "gust").unwrap();
+        fs::write(source.join("runtime/air_runtime.h"), "runtime").unwrap();
+        fs::write(source.join("runtime/air_runtime.c"), "runtime").unwrap();
+        fs::write(source.join("runtime/air_stdlib.c"), "stdlib").unwrap();
+        stage_layout(&source, &base.join("destination")).unwrap();
+        assert!(!base.join("destination/bin").join(if cfg!(windows) { "blast.exe" } else { "blast" }).exists());
         let _ = fs::remove_dir_all(base);
     }
 
