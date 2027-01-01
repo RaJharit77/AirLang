@@ -5,6 +5,7 @@ Cette page distingue les dépendances réellement utilisées des fonctionnalité
 ## Compilateur, `wind`, `gust` et `blast`
 
 - Le compilateur Rust utilise la bibliothèque standard Rust, sans crate tierce.
+- Le C++ n’est pas une dépendance de la chaîne actuelle ; voir [Analyse de compatibilité C++](cpp-feasibility.md).
 - La génération de programmes natifs nécessite un compilateur C (`gcc`, `clang` ou MinGW-w64), la bibliothèque mathématique système `libm` et, sous Unix, `pthread` pour le module de concurrence.
 - `wind` utilise uniquement la bibliothèque standard Rust, sans crate tierce, pour le repli natif de gestion des paquets ; `gust` réutilise ce moteur pour installer le SDK multiplateforme.
 - `wind install-deps` installe les paquets déclarés dans `project.air` ; `--all` installe aussi tous les paquets AirLang embarqués.
