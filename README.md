@@ -247,7 +247,7 @@ Référence complète et vérifiée par les tests : [docs/spec.md](docs/spec.md)
 
 ## Dépendances
 
-Les dépendances Rust, C, sockets et les limites TLS/concurrence sont listées dans [docs/dependencies.md](docs/dependencies.md).
+Les dépendances Rust, C, sockets et les limites TLS/concurrence sont listées dans [docs/dependencies.md](docs/dependencies.md) ; l’analyse C++ est dans [docs/cpp-feasibility.md](docs/cpp-feasibility.md).
 
 ## Stabilité et versions
 
