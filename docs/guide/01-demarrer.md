@@ -20,7 +20,7 @@ Le script installe `air`, `wind` et `gust`. Si une commande `export PATH` est af
 
 ```bash
 air version
-# air 2.12.0
+# air 2.12.3
 
 gust doctor
 ```

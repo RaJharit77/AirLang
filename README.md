@@ -6,7 +6,7 @@
 > Simple comme respirer. Léger comme l'air.
 
 AirLang est un langage lisible, à typage progressif, qui se compile en C puis en binaire natif.
-Fichiers sources : `.air` (la convention ; `.arl`, `.ar` et `.a` sont reconnus partout — CLI, imports, coloration VS Code, GitHub). État actuel : **2.12.0 (stable)**.
+Fichiers sources : `.air` (la convention ; `.arl`, `.ar` et `.a` sont reconnus partout — CLI, imports, coloration VS Code, GitHub). État actuel : **2.12.3 (stable)**.
 
 ## Installation
 
@@ -42,7 +42,7 @@ Si l'interface en ligne de commande `code` (VS Code) est détectée, l'extension
 ```bash
 air version
 gust doctor
-gust install v2.12.0
+gust install v2.12.3
 gust update
 gust fix
 ```
@@ -255,6 +255,7 @@ Les releases stables n’ont pas de date d’expiration et n’imposent pas de m
 
 ## Documentation
 
+- [Vision du projet](VISION.md) · [Roadmap stratégique](ROADMAP.md)
 - [Guide du langage, pas à pas](docs/guide/README.md) — pour découvrir AirLang chapitre par chapitre
 - [Guide de lisibilité](docs/style-guide.md) — conventions de code simples et lisibles
 - [Spécification](docs/spec.md) · [Référence de la stdlib](docs/stdlib/)
