@@ -2,13 +2,13 @@
 
 AirLang ne doit pas dépendre d’une date d’expiration ou d’une mise à jour forcée. Une version stable reste installable après sa publication ; il n’y a pas de date limite au 15 janvier 2027 ni de migration obligatoire liée à cette date.
 
-La politique de longue durée est détaillée dans [AirLang LTS](lts.md). Elle confirme la compatibilité 1.x et les contrôles attendus pour les versions LTS.
+La politique de longue durée est détaillée dans [AirLang LTS](lts.md). Elle confirme la compatibilité 1.x et les contrôles attendus pour les versions LTS. La direction stratégique est définie dans [VISION.md](../VISION.md) et suivie dans [ROADMAP.md](../ROADMAP.md).
 
 ## Versions et installation
 
 - La version du compilateur est définie dans `compiler/Cargo.toml` et documentée dans `CHANGELOG.md`.
 - Les tags GitHub `vX.Y.Z` sont la référence des releases publiques.
-- `install.sh` (Linux/macOS) et `install.ps1` (Windows) téléchargent les binaires précompilés sans Git, Rust ni clone du dépôt ; `air`, `wind` et `gust` sont inclus dans l’archive.
+- `install.sh` (Linux/macOS) et `install.ps1` (Windows) téléchargent les binaires précompilés sans Git, Rust ni clone du dépôt ; `air`, `wind`, `gust` et `blast` lorsqu’il est disponible sont inclus dans l’archive.
 - `gust install` utilise la release la plus récente.
 - `gust install vX.Y.Z` conserve la possibilité d’installer une version précise, sans dépendre d’une mise à jour automatique.
 - `gust update` est explicite : il ne modifie pas l’installation pendant l’exécution d’un programme.

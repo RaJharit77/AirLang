@@ -22,10 +22,14 @@ jobs:
         run: compiler/target/release/wind version
       - name: Vérifie l’installateur gust
         run: compiler/target/release/gust version
+      - name: Vérifie l’installateur blast optionnel
+        run: compiler/target/release/blast version
       - name: Vérifie le cœur AirLang de wind
         run: compiler/target/release/air check wind/core.air
       - name: Teste l’installateur Linux/macOS
         run: sh tests/install_script.sh
+      - name: Vérifie les métadonnées de release
+        run: make release-check
       - name: Vérifie les sources AirLang vendored
         run: make wind-vendor-check
       - uses: ruby/setup-ruby@v1
@@ -36,13 +40,15 @@ jobs:
       - name: La doc de la stdlib est à jour
         run: ruby tools/airdoc.rb --check stdlib/*.air
       - name: Les exemples sont formatés
-        run: compiler/target/release/air fmt --check examples tests/programs wind/core.air
+        run: make fmt-check
       - name: Linter (nommage et affichage officiel)
-        run: compiler/target/release/air lint examples stdlib packages selfhost wind/core.air
+        run: make lint
       - name: Auto-hébergement (outil de la chaîne écrit en AirLang)
         run: compiler/target/release/air run selfhost/airstats.air
       - name: Mémoire (ASan + UBSan, C généré par le compilateur Rust)
         run: make sanitize
+      - name: Benchmarks reproductibles
+        run: make bench
 
   python-reference:
     name: Compilateur Python (référence 1.x, facultatif)

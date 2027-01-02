@@ -4,6 +4,8 @@
 
 ### Added
 
+- `VISION.md` et une roadmap en cinq phases avec critères de sortie explicites.
+- Synchronisation des versions AirLang dans le README, le guide et la commande `gust` via `make release-check`.
 - Nouveau second installateur `blast` pour les paquets optionnels de `[optional]`, avec repli Rust natif.
 - `blast packages`, `blast add`, `blast remove` et `blast install-deps`, avec préservation des paquets `[packages]`.
 - Politique **AirLang LTS** dans `docs/lts.md`, sans changement de syntaxe 1.x.
